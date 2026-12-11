@@ -1,0 +1,199 @@
+"""Walks a multi-access key: asks the trait that best narrows the candidates, applies answers, goes back.
+
+Deterministic, without a network or a language model: those may later phrase the questions or observe traits,
+but the candidates change only through apply() and restrict(), each with its evidence.
+
+Each candidate taxon has a weight (1 at the start), multiplied by the likelihood of every answer. An answer is
+taken to be right with probability `confidence` and a random state otherwise, so for the answered states A of
+a trait with the states S:
+    likelihood = confidence * P(A | taxon) + (1 - confidence) * |A| / |S|
+where P(A | taxon) is the share of the taxon's states in A (|A| / |S| when the key does not know the trait).
+A sure answer (confidence 1) removes the taxa that cannot show A, an unsure one only lowers them, so a wrong guess
+can be outweighed by later answers instead of ending in a wrong branch. A taxon whose trait is unknown is kept,
+but below the taxa known to show A.
+"""
+import math
+from dataclasses import dataclass
+
+from species_key.model import RANKS
+
+
+@dataclass(frozen=True)
+class Answer:
+    states: frozenset
+    confidence: float
+    origin: str  # user, measurement, ...
+    trait: str = ""  # an answer about a trait, or about the lineage:
+    rank: str = ""
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class Question:
+    trait: object  # model.Trait
+    gain: float  # expected information gain (bits) over the current candidates
+    score: float  # gain per unit of observation cost
+
+
+def _share(known, states, n_states):
+    """P(states | taxon): the share of the taxon's states among `states`; uniform when the trait is unknown."""
+    if known is None:
+        return len(states) / n_states
+    return len(known & states) / len(known)
+
+
+def _entropy(weights):
+    total = sum(weights)
+    if total <= 0:
+        return 0.0
+    return -sum(w / total * math.log2(w / total) for w in weights if w > 0)
+
+
+class KeyEngine:
+    def __init__(self, key, min_ratio=0.05):
+        self.key = key
+        self.min_ratio = min_ratio  # weight, relative to the best taxon, below which a taxon is no longer a candidate
+        self.weights = {t: 1.0 for t in key.taxa}
+        self.answers = []
+        self.skipped = set()
+        self._history = []
+
+    # --- state
+
+    def _push(self):
+        self._history.append((dict(self.weights), list(self.answers), set(self.skipped)))
+
+    def undo(self):
+        """Back one step (answer, restriction or skip); False when there is nothing to undo."""
+        if not self._history:
+            return False
+        self.weights, self.answers, self.skipped = self._history.pop()
+        return True
+
+    def answered(self, trait_id):
+        return next((a for a in reversed(self.answers) if a.trait == trait_id), None)
+
+    # --- answers
+
+    def apply(self, trait_id, states, confidence=1.0, origin="user"):
+        """The specimen shows one of `states` of the trait."""
+        trait = self.key.traits[trait_id]
+        states = frozenset([states] if isinstance(states, str) else states)
+        if not states or not states <= trait.states.keys():
+            raise ValueError(f"unknown states {set(states - trait.states.keys())} of {trait_id}")
+        if not 0 <= confidence <= 1:
+            raise ValueError("confidence must be in [0, 1]")
+        self._push()
+        n = len(trait.states)
+        for tid, taxon in self.key.taxa.items():
+            share = _share(taxon.traits.get(trait_id), states, n)
+            self.weights[tid] *= confidence * share + (1 - confidence) * len(states) / n
+        self.answers.append(Answer(states=states, confidence=confidence, origin=origin, trait=trait_id))
+
+    def restrict(self, rank, name, confidence=1.0, origin="user"):
+        """The specimen belongs to the taxon `name` of `rank` (e.g. the user knows the class).
+
+        Not for the class predicted by the keypoint detector: it was trained on few, little varied examples and
+        may call some Echiniscoidea Eutardigrada, so the key decides from the traits alone."""
+        if rank not in RANKS:
+            raise ValueError(f"unknown rank {rank}")
+        if not self.key.taxa_in(rank, name):
+            raise ValueError(f"no taxon of the key in {rank} {name}")
+        self._push()
+        for tid, taxon in self.key.taxa.items():
+            if taxon.lineage.get(rank) != name:
+                self.weights[tid] *= 1 - confidence
+        self.answers.append(Answer(states=frozenset([name]), confidence=confidence, origin=origin, rank=rank,
+                                   name=name))
+
+    def skip(self, trait_id):
+        """The trait cannot be observed on this specimen: it is not asked again."""
+        self._push()
+        self.skipped.add(trait_id)
+
+    # --- candidates
+
+    def ranking(self):
+        """(taxon, share of the total weight) of all taxa with a weight, best first."""
+        total = sum(self.weights.values())
+        if total <= 0:
+            return []
+        ranked = [(self.key.taxa[t], w / total) for t, w in self.weights.items() if w > 0]
+        return sorted(ranked, key=lambda x: (-x[1], x[0].name))
+
+    def candidates(self):
+        """Taxa whose weight is at least min_ratio of the best one, best first."""
+        ranked = self.ranking()
+        return [t for t, share in ranked if share >= self.min_ratio * ranked[0][1]] if ranked else []
+
+    def conclusion(self):
+        """(rank, name) of the lowest taxon all candidates belong to, e.g. ("family", "Macrobiotidae");
+        None when the candidates differ already in class or there are none."""
+        cands = self.candidates()
+        if not cands:
+            return None
+        found = None
+        for rank in RANKS:
+            names = {c.lineage.get(rank) for c in cands}
+            if len(names) == 1 and None not in names:
+                found = (rank, names.pop())
+            elif None not in names or len(names) > 1:
+                break
+        return found
+
+    def evidence(self, taxon_id):
+        """(answer, taxon states or None when unknown, agrees) for each answer about a trait."""
+        taxon = self.key.taxa[taxon_id]
+        out = []
+        for a in self.answers:
+            if a.trait:
+                known = taxon.traits.get(a.trait)
+                out.append((a, known, None if known is None else bool(known & a.states)))
+            else:
+                out.append((a, None, taxon.lineage.get(a.rank) == a.name))
+        return out
+
+    # --- questions
+
+    def _askable(self, trait, alive):
+        if trait.id in self.skipped or self.answered(trait.id):
+            return False
+        for rid, allowed in trait.requires.items():
+            answer = self.answered(rid)
+            if answer is not None:
+                if not answer.states & allowed:
+                    return False
+            elif any(self.key.taxa[t].traits.get(rid) is not None and not self.key.taxa[t].traits[rid] & allowed
+                     for t in alive):
+                return False  # not yet known whether the trait applies: ask the required trait first
+        return True
+
+    def _gain(self, trait, alive):
+        weights = [self.weights[t] for t in alive]
+        total = sum(weights)
+        n = len(trait.states)
+        posterior = {s: [] for s in trait.states}
+        for t, w in zip(alive, weights):
+            known = self.key.taxa[t].traits.get(trait.id)
+            for s in trait.states:
+                posterior[s].append(w * _share(known, frozenset([s]), n))
+        expected = sum(sum(p) / total * _entropy(p) for p in posterior.values() if sum(p) > 0)
+        return _entropy(weights) - expected
+
+    def questions(self):
+        """Traits that still separate the candidates, the best (most information per effort) first."""
+        alive = [t.id for t in self.candidates()]
+        if len(alive) < 2:
+            return []
+        out = []
+        for trait in self.key.traits.values():
+            if not self._askable(trait, alive):
+                continue
+            gain = self._gain(trait, alive)
+            if gain > 1e-9:
+                out.append(Question(trait=trait, gain=gain, score=gain / trait.observation.cost))
+        return sorted(out, key=lambda q: (-q.score, -q.gain, q.trait.id))
+
+    def next_question(self):
+        qs = self.questions()
+        return qs[0] if qs else None
