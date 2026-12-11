@@ -97,6 +97,7 @@ class UI(CorrectionTool):
                 (self.reportButton, "file-analytics", theme.TEXT), (self.stopButton, "player-stop", theme.DANGER),
                 (self.previousButton, "arrow-left", theme.TEXT), (self.nextButton, "arrow-right", theme.TEXT),
                 (self.instanceButton, "plus", theme.TEXT), (self.deleteButton, "trash", theme.TEXT),
+                (self.identifyButton, "microscope", theme.TEXT),
                 (self.saveButton, "device-floppy", theme.TEXT), (self.actionOpen_Dir, "folder", theme.TEXT),
                 (self.actionChange_Save_Dir, "folder", theme.TEXT), (self.actionSave, "device-floppy", theme.TEXT),
                 (self.actionHelp, "help-circle", theme.TEXT), (self.actionAbout, "info-circle", theme.TEXT)):
@@ -183,6 +184,7 @@ class UI(CorrectionTool):
         # correction tool tab
         self.imagesListWidget.itemDoubleClicked.connect(self.open_image)
         self.deleteButton.clicked.connect(self.delete_selected)
+        self.identifyButton.clicked.connect(self.identify_selected)
         self.saveButton.clicked.connect(self.save_points)
         self.nextButton.pressed.connect(self.next_image)
         self.previousButton.pressed.connect(self.previous_image)

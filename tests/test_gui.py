@@ -404,3 +404,109 @@ def test_splash_screen_before_the_main_window():
     gc.collect()
     assert not sip.isdeleted(splash) and splash.isVisible()
     splash.close()
+
+
+def identification_window(record=None):
+    from PyQt5.QtGui import QPixmap
+    from gui.identification_window import IdentificationWindow
+    from species_key import load_key
+    pixmap = QPixmap(200, 100)
+    pixmap.fill(QColor("white"))
+    return IdentificationWindow(load_key(), pixmap, record)
+
+
+def tick(window, *states):
+    for i in range(window.statesList.count()):
+        item = window.statesList.item(i)
+        item.setCheckState(Qt.Checked if item.data(Qt.UserRole) in states else Qt.Unchecked)
+
+
+def test_identification_window_walks_the_key(window):
+    win = identification_window()
+    assert win.traitComboBox.currentText().endswith("(suggested)")
+    assert not win.answerButton.isEnabled() and not win.undoButton.isEnabled()
+    assert win.candidatesTable.rowCount() == len(win.key.taxa)
+    assert win.record() is None  # nothing answered
+
+    win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("claws"))
+    tick(win, "none")
+    assert win.answerButton.isEnabled()
+    win.answer()
+    names = {win.candidatesTable.item(r, 0).text() for r in range(win.candidatesTable.rowCount())}
+    assert {"Apodibius", "Necopinatum"} <= names and "Milnesium" not in names
+    assert win.answersList.count() == 1 and "Claws on the legs: none" in win.answersList.item(0).text()
+    assert win.traitComboBox.findData("claws") == -1  # answered: not offered again
+
+    win.skip()  # the suggested trait cannot be seen
+    assert win.answersList.count() == 2 and "cannot see" in win.answersList.item(1).text()
+    win.undo()
+    assert win.answersList.count() == 1
+
+    win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("ventral_lamina"))
+    tick(win, "present")
+    win.confidenceComboBox.setCurrentIndex(1)  # probably
+    win.answer()
+    assert win.resultLabel.text().startswith(("Result:", "So far:"))
+    assert win.candidatesTable.item(0, 0).text() == "Apodibius"
+    assert "Apodibius" in win.evidenceLabel.text()
+    record = win.record()
+    assert [a["trait"] for a in record["answers"]] == ["claws", "ventral_lamina"]
+    assert record["answers"][1]["confidence"] == 0.8
+
+    again = identification_window(record)  # reopened: the answers are back
+    assert again.answersList.count() == 2 and again.record() == record
+    again.restart()
+    assert again.record() is None and again.answersList.count() == 0
+
+
+def test_identification_of_an_older_key_is_reported(window):
+    win = identification_window({"answers": [{"trait": "wings", "states": ["present"]}], "skipped": []})
+    assert win.problems and win.record() is None
+
+
+def test_identify_saves_the_answers_with_the_tardigrade(window, tmp_path, monkeypatch):
+    w, _, cv2 = window
+    from PyQt5.QtWidgets import QMessageBox
+    from gui import correction_tool
+    from gui.utils import TardigradeItem
+    cv2.imwrite(str(tmp_path / "0.jpg"), np.full((300, 400, 3), 128, dtype=np.uint8))
+    ann = {"label": 1, "bbox": [50, 50, 150, 100], "keypoints": [[60 + 20 * i, 75] for i in range(5)] + [[110, 60], [110, 90]]}
+    (tmp_path / "0.json").write_text(json.dumps({"path": str(tmp_path / "0.jpg"), "scale_bbox": [], "scale_value": 0.0,
+                                                 "annotations": [ann]}))
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", staticmethod(lambda *a, **k: str(tmp_path)))
+    w.select_folder_in()
+    w.select_folder_out()
+    w.next_image()
+
+    messages = []
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a: messages.append(a[2])))
+    w.scene.clearSelection()
+    w.identify_selected()
+    assert messages and "Select a tardigrade" in messages[0]
+
+    tard = next(i for i in w.scene.items() if isinstance(i, TardigradeItem))
+    tard.get_rectangle().setSelected(True)
+    opened = []
+
+    def answer_and_save(win):
+        opened.append(win)
+        assert win.view.item.pixmap().width() == 130  # the box (100 px) with 15 % on each side
+        win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("claw_type"))
+        tick(win, "macrobiotus")
+        win.answer()
+        return True
+
+    monkeypatch.setattr(correction_tool.IdentificationWindow, "exec", answer_and_save)
+    w.identify_selected()
+    assert opened
+    w.save_points()
+    saved = json.loads((tmp_path / "0.json").read_text())["annotations"][0]
+    assert saved["identification"]["answers"][0]["trait"] == "claw_type"
+    assert saved["keypoints"] == ann["keypoints"]
+
+    w.previous_image()  # the same photo opened again: the identification comes back with it
+    w.imagesListWidget.setCurrentRow(0)
+    w.open_image()
+    tard = next(i for i in w.scene.items() if isinstance(i, TardigradeItem))
+    assert tard.data(0)["identification"]["answers"][0]["states"] == ["macrobiotus"]
+    assert tard.get_rectangle().toolTip().startswith("Identified:")

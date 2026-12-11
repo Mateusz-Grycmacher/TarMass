@@ -20,9 +20,10 @@
 
 | control | what it does |
 |---|---|
-| **Previous**, **Next** | The previous or the next photo of the list. |
+| **Previous photo**, **Next photo** (arrows) | The previous or the next photo of the list. |
 | **Add object** | A new tardigrade or scale: choose the class, then click two corners of its rectangle. |
 | **Delete** | Deletes the selected tardigrade. |
+| **Identify** | Walks the key to the genera for the selected tardigrade; see [Identifying the tardigrades](identifying.md). |
 | **Scale value** and its unit | The real length of the scale bar (nm, µm, mm, cm). |
 | **Scale pixels** | The length of the scale bar in pixels; *none*: no scale. |
 | colour samples | The palette of the classes: Bright, Neon or Deep. |
@@ -62,6 +63,7 @@ The objects of one photo, written by *Detect tardigrades* and changed by the *Co
 | `keypoints` | The 7 keypoints, `[x, y]` in pixels: 1–5 along the body, 6–7 the width. |
 | `score` | The confidence of the model, 0–1 (detections only). |
 | `suspect` | YOLO26 + HRNet or DINOv2 with *Skeleton prior*: `true` when the skeleton breaks the usual geometry of a tardigrade. |
+| `identification` | Set by **Identify**: the key and its version, the answers (trait, states, confidence), the skipped traits, the result (`rank`, `name`; empty while the candidates differ in class) and the best candidates with their share. |
 
 ### `results.csv`
 

@@ -189,3 +189,38 @@ def test_images_need_an_open_licence_and_the_file(raw, tmp_path):
     data["traits"]["claw_type"]["images"] = {"wings": [image]}
     with pytest.raises(KeyFileError, match="unknown state"):
         parse_key(data, images_dir=tmp_path)
+
+
+def test_record_round_trip(key):
+    engine = KeyEngine(key)
+    engine.apply("claw_type", "macrobiotus")
+    engine.apply("eggs", "free_ornamented", confidence=0.7)
+    engine.skip("ventral_lamina")
+    record = engine.to_record()
+    rank, name = engine.conclusion()
+    assert record["result"] == {"rank": rank, "name": name}
+    assert record["candidates"][0]["share"] >= record["candidates"][-1]["share"]
+    assert record["key_version"] == key.version and record["skipped"] == ["ventral_lamina"]
+    again, problems = KeyEngine.from_record(key, record)
+    assert not problems
+    assert again.weights == pytest.approx(engine.weights) and again.skipped == engine.skipped
+    assert again.to_record() == record
+    assert again.undo() and not again.skipped  # the replay can be undone
+
+
+def test_record_from_an_older_key(key):
+    record = {"answers": [{"trait": "wings", "states": ["present"]}, {"trait": "claws", "states": ["none"]},
+                          {"trait": "claws", "states": ["five"]}], "skipped": ["tail"]}
+    engine, problems = KeyEngine.from_record(key, record)
+    assert len(problems) == 3
+    assert [a.trait for a in engine.answers] == ["claws"]
+    assert KeyEngine.from_record(key, None)[0].answers == []
+
+
+def test_answer_removes_taxa_without_what_the_trait_requires(key):
+    engine = KeyEngine(key)
+    engine.apply("claw_type", "macrobiotus")  # implies double claws
+    ids = {t.id for t, _ in engine.ranking()}
+    assert "echiniscidae" not in ids  # simple claws
+    assert "apodibius" not in ids  # no claws
+    assert engine.conclusion() == ("class", "Eutardigrada")

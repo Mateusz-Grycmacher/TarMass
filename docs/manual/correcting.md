@@ -7,7 +7,7 @@ measurement. The changes are saved to the `json` file of the photo in the result
 
 ## Opening the photos
 
-- Double-click a photo in the **Photos** list on the right to open it. **Previous** and **Next** move between the photos.
+- Double-click a photo in the **Photos** list on the right to open it. The arrow buttons (**Previous photo**, **Next photo**) move between the photos.
 - Zoom in and out with **Ctrl + mouse wheel**.
 - With **Autosave** on, the changes are saved when another photo is opened; otherwise use **Save**, **Ctrl+S** or
   **File > Save**.
@@ -34,6 +34,7 @@ measurement. The changes are saved to the `json` file of the photo in the result
   first corner of the rectangle, move the mouse and click again to place the second corner. The 7 keypoints are placed
   in the rectangle; drag them to the body.
 - **Delete** a tardigrade: click its rectangle, label or a keypoint and press **Delete** (or the **Delete** key).
+- **Identify** a tardigrade: click it and press **Identify** (see [Identifying the tardigrades](identifying.md)).
 
 ## The scale
 

@@ -10,7 +10,8 @@ a trait with the states S:
 where P(A | taxon) is the share of the taxon's states in A (|A| / |S| when the key does not know the trait).
 A sure answer (confidence 1) removes the taxa that cannot show A, an unsure one only lowers them, so a wrong guess
 can be outweighed by later answers instead of ending in a wrong branch. A taxon whose trait is unknown is kept,
-but below the taxa known to show A.
+but below the taxa known to show A. A taxon that cannot have the trait at all, because it lacks what the trait
+requires (e.g. a claw type when its claws are simple), counts as not showing A.
 """
 import math
 from dataclasses import dataclass
@@ -86,9 +87,15 @@ class KeyEngine:
         self._push()
         n = len(trait.states)
         for tid, taxon in self.key.taxa.items():
-            share = _share(taxon.traits.get(trait_id), states, n)
+            share = 0.0 if self._lacks_requirement(taxon, trait) else _share(taxon.traits.get(trait_id), states, n)
             self.weights[tid] *= confidence * share + (1 - confidence) * len(states) / n
         self.answers.append(Answer(states=states, confidence=confidence, origin=origin, trait=trait_id))
+
+    @staticmethod
+    def _lacks_requirement(taxon, trait):
+        """The taxon is known not to have what the trait requires, so it cannot show any state of the trait."""
+        return any(taxon.traits.get(rid) is not None and not taxon.traits[rid] & allowed
+                   for rid, allowed in trait.requires.items())
 
     def restrict(self, rank, name, confidence=1.0, origin="user"):
         """The specimen belongs to the taxon `name` of `rank` (e.g. the user knows the class).
@@ -197,3 +204,40 @@ class KeyEngine:
     def next_question(self):
         qs = self.questions()
         return qs[0] if qs else None
+
+    # --- saving
+
+    def to_record(self, top=5):
+        """The identification as plain data (json): the answers to replay it, the result and the best candidates."""
+        answers = []
+        for a in self.answers:
+            item = {"trait": a.trait} if a.trait else {"rank": a.rank, "name": a.name}
+            answers.append({**item, "states": sorted(a.states), "confidence": a.confidence, "origin": a.origin})
+        conclusion = self.conclusion()
+        return {
+            "key": self.key.name, "key_version": self.key.version,
+            "answers": answers, "skipped": sorted(self.skipped),
+            "result": {"rank": conclusion[0], "name": conclusion[1]} if conclusion else None,
+            "candidates": [{"name": t.name, "rank": t.rank, "share": round(share, 4)}
+                           for t, share in self.ranking()[:top]],
+        }
+
+    @classmethod
+    def from_record(cls, key, record):
+        """An engine with the answers of a saved identification replayed. Returns (engine, problems): answers that
+        no longer fit the key (e.g. a trait removed in a newer version) are left out and described in problems."""
+        engine, problems = cls(key), []
+        for a in (record or {}).get("answers", []):
+            try:
+                if "trait" in a:
+                    engine.apply(a["trait"], a["states"], a.get("confidence", 1.0), a.get("origin", "user"))
+                else:
+                    engine.restrict(a["rank"], a["name"], a.get("confidence", 1.0), a.get("origin", "user"))
+            except (KeyError, ValueError) as e:
+                problems.append(f"answer {a} left out: {e}")
+        for trait in (record or {}).get("skipped", []):
+            if trait in key.traits:
+                engine.skip(trait)
+            else:
+                problems.append(f"skipped trait {trait} is not in the key")
+        return engine, problems

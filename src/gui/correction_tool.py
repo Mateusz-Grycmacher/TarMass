@@ -3,10 +3,11 @@ from collections import defaultdict
 import numpy as np
 import ujson
 from PyQt5 import QtGui
-from PyQt5.QtCore import QEvent, QSizeF, Qt
+from PyQt5.QtCore import QEvent, QRect, QSizeF, Qt
 from PyQt5.QtWidgets import (QMainWindow, QGraphicsScene, QGraphicsPixmapItem,
                              QGraphicsItem, QGraphicsItemGroup, QGraphicsRectItem,
-                             QGraphicsTextItem)
+                             QGraphicsTextItem, QMessageBox)
+from gui.identification_window import IdentificationWindow
 from gui.theme import PALETTES
 from gui.utils import (HaloEllipseItem, HaloRectItem, InstanceWindow, LabelItem, OutlinedTextItem,
                        TardigradeItem)
@@ -33,6 +34,7 @@ class CorrectionTool(QMainWindow):
         self.font_size = 13
         self.pen_size = 3
         self.view_size = None
+        self.species_key = None  # loaded when the first tardigrade is identified
 
     def initialize_scene(self):
         self.scene = QGraphicsScene()
@@ -342,13 +344,14 @@ class CorrectionTool(QMainWindow):
             self.create_instance_flag = True
             self.pixmap.setCursor(Qt.CrossCursor)
 
-    def create_tardigrade(self, class_name, bbox, kpts, value):
+    def create_tardigrade(self, class_name, bbox, kpts, value, identification=None):
         """
         Create tardigrade widget and child items
         :param class_name: str
         :param bbox: tuple - (x1, y1, x2, y2) floating point bbox position
         :param kpts: list - list of lists with [x, y] floating point keypoints positions
         :param value: int - tardigrade number
+        :param identification: dict - saved identification with the key (species_key.KeyEngine.to_record) or None
         :return: QGraphicsRectItem - tardigrade bbox
         """
         colour = QtGui.QColor(self.colours[class_name])
@@ -356,10 +359,71 @@ class CorrectionTool(QMainWindow):
         points = [self.add_pt(pt, i, colour=colour) for i, pt in enumerate(kpts)]
         tard_item = TardigradeItem(label, rect_item, points)
         tard_item.setData(0, {"label": class_name,
-                              "value": value})
+                              "value": value,
+                              "identification": identification})
+        self.show_identification(tard_item)
         self.scene.addItem(tard_item)
         self.memory_item = tard_item
         return rect_item
+
+    def selected_tardigrade(self):
+        """The tardigrade one of whose parts (box, label, keypoint) is selected, or None"""
+        for item in self.scene.selectedItems():
+            if isinstance(item.data(1), TardigradeItem):
+                return item.data(1)
+        return None
+
+    def tardigrade_crop(self, tard_item, margin=0.15):
+        """The photo around the box of the tardigrade, with a margin on each side"""
+        x1, y1, x2, y2 = self.get_shifted_position(tard_item.get_rectangle())
+        x1, x2 = sorted((x1, x2))
+        y1, y2 = sorted((y1, y2))
+        dx, dy = (x2 - x1) * margin, (y2 - y1) * margin
+        image = self.pixmap.pixmap()
+        rect = QRect(int(x1 - dx), int(y1 - dy), int(x2 - x1 + 2 * dx), int(y2 - y1 + 2 * dy)).intersected(image.rect())
+        return image.copy(rect) if rect.isValid() else image
+
+    @staticmethod
+    def identification_text(record):
+        if not record:
+            return ""
+        result = record.get("result")
+        if result:
+            return f"Identified: {result['rank']} {result['name']}"
+        return f"Identification started: {len(record.get('answers', []))} answers, no common taxon yet"
+
+    def show_identification(self, tard_item):
+        """The result of the identification in the tooltip of the box and the label of the tardigrade"""
+        text = self.identification_text((tard_item.data(0) or {}).get("identification"))
+        tard_item.get_rectangle().setToolTip(text)
+        tard_item.get_label().setToolTip(text)
+
+    def identify_selected(self):
+        """Connected to the 'Identify' button - walks the key for the selected tardigrade and keeps the answers"""
+        tard_item = self.selected_tardigrade()
+        if tard_item is None:
+            QMessageBox.information(self, "Identify", "Select a tardigrade on the photo first (click its box).")
+            return
+        if self.species_key is None:
+            try:
+                from species_key import load_key
+                self.species_key = load_key()
+            except Exception as e:
+                QMessageBox.warning(self, "Identify", f"The identification key could not be loaded: {e}")
+                return
+        from species_key.model import DATA_DIR
+        data = dict(tard_item.data(0) or {})
+        window = IdentificationWindow(self.species_key, self.tardigrade_crop(tard_item), data.get("identification"),
+                                      title=f"tardigrade {data.get('value', 0) + 1}", images_dir=DATA_DIR / "images",
+                                      parent=self)
+        if window.exec():
+            data["identification"] = window.record()
+            tard_item.setData(0, data)
+            self.show_identification(tard_item)
+            if getattr(self, "auto_save", False):
+                self.save_points()
+            text = self.identification_text(data["identification"]) or "Identification cleared"
+            self.msg_queue.put(f"{text} (tardigrade {data.get('value', 0) + 1}).\n")
 
     def create_scale(self, bbox):
         """
@@ -460,10 +524,13 @@ class CorrectionTool(QMainWindow):
 
         for item in self.scene.items():
             if isinstance(item, TardigradeItem):
-                annotations.append({
+                annotation = {
                     "label": category_list.index(item.get_label().toPlainText()) + 1,
                     "bbox": self.get_shifted_position(item.get_rectangle()),
-                    "keypoints": [self.get_shifted_position(pt) for pt in item.get_keypoints()]})
+                    "keypoints": [self.get_shifted_position(pt) for pt in item.get_keypoints()]}
+                if (item.data(0) or {}).get("identification"):
+                    annotation["identification"] = item.data(0)["identification"]
+                annotations.append(annotation)
 
             elif item.data(0) is not None and item.data(0)["label"] == "scale":
                 img_data["scale_value"] = item.data(0)["value"]
@@ -566,7 +633,8 @@ class CorrectionTool(QMainWindow):
                 self.msg_queue.put(f"No scale in {data_path}, add it with 'Add object' or type its 'Scale pixels'.\n")
             category_list = list(self.category_names.values())
             for i, annot in enumerate(self.image_data["annotations"]):
-                self.create_tardigrade(category_list[annot["label"] - 1], annot["bbox"], annot["keypoints"], i)
+                self.create_tardigrade(category_list[annot["label"] - 1], annot["bbox"], annot["keypoints"], i,
+                                       annot.get("identification"))
                 self.tard_num += 1
         except Exception as e:
             import traceback
