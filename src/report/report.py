@@ -40,9 +40,11 @@ def load_results(results_path):
     df["fitted_points"] = df["fitted_points"].apply(lambda x: np.array(ast.literal_eval(x), dtype=float))
     if "group" not in df:  # results.csv of an older version
         df["group"] = df["class"].map(cfg.training_class)
-    for column, default in (("suspect", False), ("score", np.nan), ("um_per_px", np.nan), ("spline", "quadratic")):
+    for column, default in (("suspect", False), ("score", np.nan), ("um_per_px", np.nan), ("spline", "quadratic"),
+                            ("taxon", ""), ("taxon_rank", "")):
         if column not in df:
             df[column] = default
+    df[["taxon", "taxon_rank"]] = df[["taxon", "taxon_rank"]].fillna("")
     return df
 
 
@@ -103,6 +105,8 @@ def draw_photo(img_path, js, objects, summary):
             right, left = np.asarray(ann["keypoints"][-2:], dtype=float)[:, :2]
             edged_line([tuple(right), tuple(left)], colour)
             label = f"{i + 1}  {measured.iloc[0]['biomass']:.2f} µg"
+            if measured.iloc[0]["taxon"]:
+                label += f"  {measured.iloc[0]['taxon']}"
         else:
             label = f"{i + 1}  not measured"
         if ann.get("suspect"):

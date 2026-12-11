@@ -48,4 +48,7 @@ low magnification, the key usually ends at the class. Photos of the claws and of
 with the next save (at once with **Autosave**). The rectangle of the tardigrade shows the result when you point at it.
 Opening **Identify** again continues from the saved answers.
 
+**2. Measure** writes the result to the columns `taxon` and `taxon_rank` of `results.csv`. **3. Create report** adds
+it to the label of the tardigrade on the photos and lists the identified taxa in a table of `BiomassReport.pdf`.
+
 Running the detection (**1. Detect tardigrades**) again writes new `json` files and removes the identifications.

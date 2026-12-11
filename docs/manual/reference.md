@@ -80,6 +80,7 @@ One row per tardigrade, written by *Measure*.
 | `biomass` | Biomass, µg. |
 | `score` | The confidence of the model, 0–1 (empty for a tardigrade added in *Correction*). |
 | `suspect` | `True` when the skeleton breaks the usual geometry (see the `json` file). |
+| `taxon`, `taxon_rank` | The result of **Identify**: the lowest taxon all remaining candidates share, e.g. `Macrobiotidae`, `family`; empty when not identified. |
 | `um_per_px` | µm per pixel of the photo, from its scale bar. |
 | `spline` | The curve fitted through the body keypoints (*quadratic*, *cubic* or *slinear*). |
 | `fitted_points` | The points of the fitted body curve, in pixels. |

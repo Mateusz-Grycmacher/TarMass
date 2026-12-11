@@ -185,6 +185,23 @@ class ReportPDF(FPDF):
                   "skewed, so the median describes a typical tardigrade better than the mean. Every value is in "
                   "results.csv.")
 
+    def per_taxon(self):
+        """The tardigrades identified with the key (Correction > Identify); nothing when none was identified."""
+        named = self.df[self.df["taxon"] != ""]
+        if not len(named):
+            return
+        self.heading("Identified taxa")
+        rows = []
+        for (rank, taxon), part in named.groupby(["taxon_rank", "taxon"], sort=False):
+            rows.append([f"{taxon} ({rank})", len(part), f"{part['biomass'].sum():.2f}", quartiles(part["length"], 0),
+                         quartiles(part["biomass"])])
+        rows.sort(key=lambda r: -r[1])
+        self.table(["taxon", "n", "biomass [µg]", "length [µm]", "biomass / tardigrade [µg]"], rows,
+                   [56, 12, 24, 44, 50])
+        self.note(f"{len(named)} of {len(self.df)} measured tardigrades identified with the key to the genera in "
+                  f"Correction (Identify); each is counted at the lowest taxon its answers reach. The key decides "
+                  f"from the answers only, not from the class of the detection.")
+
     def distributions(self):
         self.heading("Distributions")
         figure = Figure(figsize=(7.2, 2.4))
@@ -292,6 +309,7 @@ class ReportPDF(FPDF):
         self.key_numbers()
         self.warnings()
         self.per_group()
+        self.per_taxon()
         self.distributions()
         self.per_photo()
         self.photos_pages()

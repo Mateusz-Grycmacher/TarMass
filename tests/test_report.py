@@ -141,3 +141,29 @@ def test_report_of_a_folder_with_polish_letters(tmp_path, icon):
     generate_report(args, icon, q, lambda: False)
     assert (args.output_dir / "report/BiomassReport.pdf").stat().st_size > 1000
     assert "[Error!]" not in drain(q)
+
+
+def test_report_lists_the_identified_taxa(tmp_path, icon, monkeypatch):
+    from report import pdf as report_pdf
+    args = make_dataset(tmp_path)
+    df = pd.read_csv(args.output_dir / "results.csv")
+    df["taxon"], df["taxon_rank"] = ["Macrobiotidae", "", "Milnesium", "Macrobiotidae", "", ""], \
+        ["family", "", "genus", "family", "", ""]
+    df.to_csv(args.output_dir / "results.csv", index=False)
+    tables = []
+    original = report_pdf.ReportPDF.table
+    monkeypatch.setattr(report_pdf.ReportPDF, "table",
+                        lambda self, header, rows, *a, **k: (tables.append((header, rows)), original(self, header, rows, *a, **k))[1])
+    generate_report(args, icon, queue.Queue(), lambda: False)
+    taxa = next(rows for header, rows in tables if header[0] == "taxon")
+    assert [r[:2] for r in taxa] == [["Macrobiotidae (family)", 2], ["Milnesium (genus)", 1]]
+
+
+def test_report_without_identifications_has_no_taxa_table(tmp_path, icon, monkeypatch):
+    from report import pdf as report_pdf
+    args = make_dataset(tmp_path)  # results.csv of an older version: no taxon columns
+    headings = []
+    original = report_pdf.ReportPDF.heading
+    monkeypatch.setattr(report_pdf.ReportPDF, "heading", lambda self, text: (headings.append(text), original(self, text))[1])
+    generate_report(args, icon, queue.Queue(), lambda: False)
+    assert "Per group" in headings and "Identified taxa" not in headings

@@ -53,6 +53,7 @@ def calculate_mass(predicted, scale, img_path, curve_fit_algorithm="quadratic", 
         if queue is not None:
             queue.put(str(error) + "\n")
         return pd.DataFrame(columns=["img_path", "id", "class", "length", "width", "biomass"]), []
+    identifications = predicted.get("identifications") or [None] * len(predicted["bboxes"])
 
     # the bar is the longer side of its box: a level bar or a vertical one
     x1, y1, x2, y2 = scale["bbox"]
@@ -80,6 +81,7 @@ def calculate_mass(predicted, scale, img_path, curve_fit_algorithm="quadratic", 
                 "biomass": mass,
                 "score": float(predicted["scores"][i]) if "scores" in predicted else np.nan,
                 "suspect": bool(predicted["suspect"][i]) if "suspect" in predicted else False,
+                **identified_taxon(identifications[i]),
                 "um_per_px": scale_ratio,
                 "spline": curve_fit_algorithm,
                 "fitted_points": length_pts.tolist()
@@ -88,6 +90,13 @@ def calculate_mass(predicted, scale, img_path, curve_fit_algorithm="quadratic", 
             results.append(info)
 
     return pd.DataFrame(results), lengths_points
+
+
+def identified_taxon(record):
+    """The result of the identification with the key (Correction > Identify), as columns of results.csv: the lowest
+    taxon all candidates share, empty when the tardigrade was not identified."""
+    result = (record or {}).get("result") or {}
+    return {"taxon": result.get("name", ""), "taxon_rank": result.get("rank", "")}
 
 
 def prepare_paths(args):
@@ -216,7 +225,7 @@ def run_calc_mass(args, queue, stop, curve_fit_algorithm="quadratic"):
             "um": annotation_dict.get("scale_value") or 0.0,
             "bbox": annotation_dict.get("scale_bbox") or []
         }
-        predicted = {"keypoints": [], "bboxes": [], "labels": [], "scores": [], "suspect": []}
+        predicted = {"keypoints": [], "bboxes": [], "labels": [], "scores": [], "suspect": [], "identifications": []}
 
         for annot in annotation_dict["annotations"]:
             predicted["keypoints"].append(annot["keypoints"])
@@ -224,6 +233,7 @@ def run_calc_mass(args, queue, stop, curve_fit_algorithm="quadratic"):
             predicted["labels"].append(annot["label"])
             predicted["scores"].append(annot.get("score", np.nan))  # nan: added by hand in the correction tool
             predicted["suspect"].append(annot.get("suspect", False))
+            predicted["identifications"].append(annot.get("identification"))
 
         predicted["keypoints"] = np.round(predicted["keypoints"], 0)
         results_df, lengths_points = calculate_mass(predicted, image_scale, str(img_path),

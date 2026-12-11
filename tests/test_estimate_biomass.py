@@ -58,3 +58,13 @@ def test_run_calc_mass(tmp_path):
     results = pd.read_csv(tmp_path / "results.csv")
     assert list(results["img_path"]) == ["/x/a.jpg"] and results["length"].iloc[0] == pytest.approx(100)
     assert any("Skipping" in m for m in messages) and messages[-1].startswith("Mass calculation finished")
+
+
+def test_identified_taxon_goes_to_the_results():
+    p = predicted(1)
+    p["identifications"] = [{"answers": [], "result": {"rank": "family", "name": "Macrobiotidae"}}]
+    df, _ = eb.calculate_mass(p, SCALE, "x.jpg")
+    assert df["taxon"].iloc[0] == "Macrobiotidae" and df["taxon_rank"].iloc[0] == "family"
+    df, _ = eb.calculate_mass(predicted(1), SCALE, "x.jpg")  # not identified
+    assert df["taxon"].iloc[0] == "" and df["taxon_rank"].iloc[0] == ""
+    assert eb.identified_taxon({"answers": [], "result": None}) == {"taxon": "", "taxon_rank": ""}
