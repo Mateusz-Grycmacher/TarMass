@@ -13,6 +13,9 @@ from gui.utils import (HaloEllipseItem, HaloRectItem, InstanceWindow, LabelItem,
                        TardigradeItem)
 
 SCALE_UNITS = {"nm": 0.001, "µm": 1.0, "mm": 1000.0, "cm": 10000.0}  # in µm
+# fields of the json file written from the scene; the other fields (e.g. score, suspect, inference) are kept as read
+IMAGE_FIELDS = ("path", "scale_value", "scale_bbox", "annotations")
+ANNOTATION_FIELDS = ("label", "bbox", "keypoints", "identification")
 
 
 class CorrectionTool(QMainWindow):
@@ -344,7 +347,7 @@ class CorrectionTool(QMainWindow):
             self.create_instance_flag = True
             self.pixmap.setCursor(Qt.CrossCursor)
 
-    def create_tardigrade(self, class_name, bbox, kpts, value, identification=None):
+    def create_tardigrade(self, class_name, bbox, kpts, value, identification=None, extra=None):
         """
         Create tardigrade widget and child items
         :param class_name: str
@@ -352,6 +355,7 @@ class CorrectionTool(QMainWindow):
         :param kpts: list - list of lists with [x, y] floating point keypoints positions
         :param value: int - tardigrade number
         :param identification: dict - saved identification with the key (species_key.KeyEngine.to_record) or None
+        :param extra: dict - the other fields of the annotation (e.g. score, suspect), kept when it is saved
         :return: QGraphicsRectItem - tardigrade bbox
         """
         colour = QtGui.QColor(self.colours[class_name])
@@ -360,7 +364,9 @@ class CorrectionTool(QMainWindow):
         tard_item = TardigradeItem(label, rect_item, points)
         tard_item.setData(0, {"label": class_name,
                               "value": value,
-                              "identification": identification})
+                              "identification": identification,
+                              "extra": dict(extra or {}),
+                              "loaded": {"bbox": list(bbox), "keypoints": [list(pt) for pt in kpts]}})
         self.show_identification(tard_item)
         self.scene.addItem(tard_item)
         self.memory_item = tard_item
@@ -517,19 +523,26 @@ class CorrectionTool(QMainWindow):
         self.scalePixelsSpinBox.interpretText()  # a number typed, but not confirmed yet
         img_path = self.images_paths[self.current_image]
         data_path = self.labels_path(img_path)
+        # the other fields of the photo (e.g. how it was processed) are kept;
         # the mass calculation needs the scale keys also when the image has no scale
-        img_data = {"path": str(img_path), "scale_value": self.image_data.get("scale_value") or 0.0, "scale_bbox": []}
+        img_data = {k: v for k, v in self.image_data.items() if k not in IMAGE_FIELDS}
+        img_data.update({"path": str(img_path), "scale_value": self.image_data.get("scale_value") or 0.0,
+                         "scale_bbox": []})
         category_list = list(self.category_names.values())
         annotations = []
 
         for item in self.scene.items():
             if isinstance(item, TardigradeItem):
-                annotation = {
+                data = item.data(0) or {}
+                annotation = dict(data.get("extra") or {})  # e.g. the score of the model
+                annotation.update({
                     "label": category_list.index(item.get_label().toPlainText()) + 1,
                     "bbox": self.get_shifted_position(item.get_rectangle()),
-                    "keypoints": [self.get_shifted_position(pt) for pt in item.get_keypoints()]}
-                if (item.data(0) or {}).get("identification"):
-                    annotation["identification"] = item.data(0)["identification"]
+                    "keypoints": [self.get_shifted_position(pt) for pt in item.get_keypoints()]})
+                if self.moved(annotation, data.get("loaded")):
+                    annotation.pop("suspect", None)  # the skeleton was corrected by hand
+                if data.get("identification"):
+                    annotation["identification"] = data["identification"]
                 annotations.append(annotation)
 
             elif item.data(0) is not None and item.data(0)["label"] == "scale":
@@ -539,6 +552,14 @@ class CorrectionTool(QMainWindow):
         img_data["annotations"] = annotations
         ujson.dump(img_data, data_path.open("w"))
         self.msg_queue.put(f"Changes saved to the file: {str(data_path)}.\n")
+
+    @staticmethod
+    def moved(annotation, loaded, tolerance=0.5):
+        """The keypoints of the tardigrade were moved since it was loaded (or it was added by hand)"""
+        if not loaded:
+            return True
+        now, before = np.asarray(annotation["keypoints"], float), np.asarray(loaded["keypoints"], float)
+        return now.shape != before.shape or bool(np.abs(now - before).max(initial=0) > tolerance)
 
     def create_items_group(self, position, data, label_txt, item_type="rect", pen_colour=Qt.blue,
                            brush_colour=None):
@@ -633,8 +654,9 @@ class CorrectionTool(QMainWindow):
                 self.msg_queue.put(f"No scale in {data_path}, add it with 'Add object' or type its 'Scale pixels'.\n")
             category_list = list(self.category_names.values())
             for i, annot in enumerate(self.image_data["annotations"]):
+                extra = {k: v for k, v in annot.items() if k not in ANNOTATION_FIELDS}
                 self.create_tardigrade(category_list[annot["label"] - 1], annot["bbox"], annot["keypoints"], i,
-                                       annot.get("identification"))
+                                       annot.get("identification"), extra)
                 self.tard_num += 1
         except Exception as e:
             import traceback

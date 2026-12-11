@@ -22,7 +22,7 @@ measurement. The changes are saved to the `json` file of the photo in the result
   the third pair of legs (see [Glossary](glossary.md)).
 - **The class**: *Eutardigrada* or *Heterotardigrada*; it selects the biomass equation.
 - With *YOLO26 + HRNet* or *YOLO26 + DINOv2* and *Skeleton prior*, a skeleton that breaks the usual geometry of a tardigrade is marked
-  `"suspect": true` in the `json` file of the photo: check those first.
+  `"suspect": true` in the `json` file of the photo: check those first. Moving its keypoints removes the mark.
 
 ## Editing the objects
 

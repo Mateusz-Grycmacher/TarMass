@@ -510,3 +510,29 @@ def test_identify_saves_the_answers_with_the_tardigrade(window, tmp_path, monkey
     tard = next(i for i in w.scene.items() if isinstance(i, TardigradeItem))
     assert tard.data(0)["identification"]["answers"][0]["states"] == ["macrobiotus"]
     assert tard.get_rectangle().toolTip().startswith("Identified:")
+
+
+def test_saving_keeps_the_fields_of_the_inference(window, tmp_path, monkeypatch):
+    w, _, cv2 = window
+    from gui.utils import TardigradeItem
+    cv2.imwrite(str(tmp_path / "0.jpg"), np.zeros((300, 400, 3), dtype=np.uint8))
+    ann = {"label": 1, "bbox": [50, 50, 150, 100], "keypoints": [[60 + 20 * i, 75] for i in range(5)] + [[110, 60], [110, 90]],
+           "score": 0.91, "suspect": True}
+    inference = {"version": "1.2.0", "model": "yolo_hrnet"}
+    (tmp_path / "0.json").write_text(json.dumps({"path": str(tmp_path / "0.jpg"), "scale_bbox": [], "scale_value": 0.0,
+                                                 "inference": inference, "annotations": [ann]}))
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", staticmethod(lambda *a, **k: str(tmp_path)))
+    w.select_folder_in()
+    w.select_folder_out()
+    w.next_image()
+    w.save_points()
+    saved = json.loads((tmp_path / "0.json").read_text())
+    assert saved["inference"] == inference
+    assert saved["annotations"][0]["score"] == 0.91 and saved["annotations"][0]["suspect"] is True
+
+    tard = next(i for i in w.scene.items() if isinstance(i, TardigradeItem))
+    tard.get_keypoints()[2].moveBy(5, 3)  # the skeleton corrected by hand
+    w.save_points()
+    saved = json.loads((tmp_path / "0.json").read_text())["annotations"][0]
+    assert saved["score"] == 0.91 and "suspect" not in saved
+    assert saved["keypoints"][2] == [105, 78]

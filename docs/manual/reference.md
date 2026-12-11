@@ -62,7 +62,7 @@ The objects of one photo, written by *Detect tardigrades* and changed by the *Co
 | `bbox` | The rectangle, `[x1, y1, x2, y2]` in pixels. |
 | `keypoints` | The 7 keypoints, `[x, y]` in pixels: 1–5 along the body, 6–7 the width. |
 | `score` | The confidence of the model, 0–1 (detections only). |
-| `suspect` | YOLO26 + HRNet or DINOv2 with *Skeleton prior*: `true` when the skeleton breaks the usual geometry of a tardigrade. |
+| `suspect` | YOLO26 + HRNet or DINOv2 with *Skeleton prior*: `true` when the skeleton breaks the usual geometry of a tardigrade. Removed when its keypoints are moved in the *Correction* bookmark. |
 | `identification` | Set by **Identify**: the key and its version, the answers (trait, states, confidence), the skipped traits, the result (`rank`, `name`; empty while the candidates differ in class) and the best candidates with their share. |
 
 ### `results.csv`
