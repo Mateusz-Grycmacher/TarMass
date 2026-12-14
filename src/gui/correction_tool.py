@@ -9,8 +9,8 @@ from PyQt5.QtWidgets import (QMainWindow, QGraphicsScene, QGraphicsPixmapItem,
 from gui.identification_window import IdentificationWindow
 from gui.theme import PALETTES
 from gui.utils import (HaloEllipseItem, HaloRectItem, InstanceWindow, LabelItem, OutlinedTextItem,
-                       TardigradeItem)
-from project.photos import PhotoError, labels_path, read_image, read_json, write_json
+                       TardigradeItem, read_pixmap)
+from project.photos import PhotoError, labels_path, read_json, write_json
 
 SCALE_UNITS = {"nm": 0.001, "µm": 1.0, "mm": 1000.0, "cm": 10000.0}  # in µm
 # fields of the json file written from the scene; the other fields (e.g. score, suspect, inference) are kept as read
@@ -83,12 +83,10 @@ class CorrectionTool(QMainWindow):
         """The photo read as in the detection, so the objects are in their places also on a photo turned by its EXIF
         orientation"""
         try:
-            image = np.ascontiguousarray(read_image(img_path))
+            return read_pixmap(img_path)
         except PhotoError as e:
             self.msg_queue.put(f"[Error!] {e}\n")
             return QtGui.QPixmap()
-        height, width = image.shape[:2]
-        return QtGui.QPixmap.fromImage(QtGui.QImage(image.data, width, height, 3 * width, QtGui.QImage.Format_BGR888))
 
     def palette_shown(self, name):
         """Override this method - called with the name of the chosen palette"""
@@ -435,7 +433,7 @@ class CorrectionTool(QMainWindow):
         data = dict(tard_item.data(0) or {})
         window = IdentificationWindow(self.species_key, self.tardigrade_crop(tard_item), data.get("identification"),
                                       title=f"tardigrade {data.get('value', 0) + 1}", images_dir=DATA_DIR / "images",
-                                      parent=self)
+                                      folder=self.images_paths[self.current_image].parent, parent=self)
         if window.exec():
             data["identification"] = window.record()
             tard_item.setData(0, data)

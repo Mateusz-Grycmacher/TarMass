@@ -1,10 +1,19 @@
+import numpy as np
 from PyQt5 import uic
 from PyQt5.QtCore import QLocale, QPointF, Qt, QThread, pyqtSignal
-from PyQt5.QtGui import QFontMetricsF, QPainter, QPainterPath, QPen
+from PyQt5.QtGui import QFontMetricsF, QImage, QPainter, QPainterPath, QPen, QPixmap
 from PyQt5.QtWidgets import (QDialog, QDoubleSpinBox, QGraphicsEllipseItem, QGraphicsRectItem, QGraphicsTextItem,
                              QGraphicsWidget)
 
 from gui.theme import halo_colour
+from project.photos import read_image
+
+
+def read_pixmap(path):
+    """The photo read as in the detection (letters of the path, EXIF orientation); PhotoError when it cannot be read"""
+    image = np.ascontiguousarray(read_image(path))
+    height, width = image.shape[:2]
+    return QPixmap.fromImage(QImage(image.data, width, height, 3 * width, QImage.Format_BGR888))
 
 
 class MsgWorker(QThread):

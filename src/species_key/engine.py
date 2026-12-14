@@ -90,6 +90,7 @@ class KeyEngine:
             share = 0.0 if self._lacks_requirement(taxon, trait) else _share(taxon.traits.get(trait_id), states, n)
             self.weights[tid] *= confidence * share + (1 - confidence) * len(states) / n
         self.answers.append(Answer(states=states, confidence=confidence, origin=origin, trait=trait_id))
+        self.skipped.discard(trait_id)
 
     @staticmethod
     def _lacks_requirement(taxon, trait):
@@ -160,20 +161,32 @@ class KeyEngine:
                 out.append((a, None, taxon.lineage.get(a.rank) == a.name))
         return out
 
+    def ask_again(self, views):
+        """A new photo: the traits it can show (ids of model.VIEWS) are asked again, also when they were skipped"""
+        self.skipped = {t for t in self.skipped if not set(self.key.traits[t].observation.views) & set(views)}
+
     # --- questions
 
     def _askable(self, trait, alive):
-        if trait.id in self.skipped or self.answered(trait.id):
-            return False
+        return (trait.id not in self.skipped and not self.answered(trait.id)
+                and self._unmet_requirement(trait, alive) is None)
+
+    def _unmet_requirement(self, trait, alive):
         for rid, allowed in trait.requires.items():
             answer = self.answered(rid)
             if answer is not None:
                 if not answer.states & allowed:
-                    return False
+                    return rid
             elif any(self.key.taxa[t].traits.get(rid) is not None and not self.key.taxa[t].traits[rid] & allowed
                      for t in alive):
-                return False  # not yet known whether the trait applies: ask the required trait first
-        return True
+                return rid  # not yet known whether the trait applies: ask the required trait first
+        return None
+
+    def unmet_requirement(self, trait_id):
+        """The trait to answer before this one, or whose answer says that this one does not apply (e.g. the claw type of
+        simple claws); None when the trait can be answered. An answer to such a trait would wrongly remove all the taxa
+        that do not have it."""
+        return self._unmet_requirement(self.key.traits[trait_id], [t.id for t in self.candidates()])
 
     def _gain(self, trait, alive):
         weights = [self.weights[t] for t in alive]
@@ -187,22 +200,32 @@ class KeyEngine:
         expected = sum(sum(p) / total * _entropy(p) for p in posterior.values() if sum(p) > 0)
         return _entropy(weights) - expected
 
-    def questions(self):
-        """Traits that still separate the candidates, the best (most information per effort) first."""
+    def questions(self, views=None):
+        """Traits that still separate the candidates. First those seen on the whole animal, the easiest first, because
+        a person can answer them on any photo; then the details, the most information per effort first.
+        views: ask only about the traits these photos can show (ids of model.VIEWS); None: about all."""
         alive = [t.id for t in self.candidates()]
         if len(alive) < 2:
             return []
         out = []
         for trait in self.key.traits.values():
+            if views is not None and not set(trait.observation.views) & set(views):
+                continue
             if not self._askable(trait, alive):
                 continue
             gain = self._gain(trait, alive)
             if gain > 1e-9:
                 out.append(Question(trait=trait, gain=gain, score=gain / trait.observation.cost))
-        return sorted(out, key=lambda q: (-q.score, -q.gain, q.trait.id))
+        return sorted(out, key=self._order)
 
-    def next_question(self):
-        qs = self.questions()
+    @staticmethod
+    def _order(question):
+        observation = question.trait.observation
+        easy = "whole" in observation.views
+        return not easy, observation.cost if easy else 0, -question.score, -question.gain, question.trait.id
+
+    def next_question(self, views=None):
+        qs = self.questions(views)
         return qs[0] if qs else None
 
     # --- saving

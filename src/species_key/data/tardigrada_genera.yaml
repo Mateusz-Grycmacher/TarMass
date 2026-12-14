@@ -5,7 +5,7 @@
 # Images of trait states (traits.<id>.images) are files in data/images with a credit and an open licence
 # (model.IMAGE_LICENCES); figures of articles that are not under an open licence are never added.
 name: Tardigrada, limnoterrestrial genera
-version: "0.2.0"
+version: "0.3.0"
 scope: >-
   Eutardigrada: 42 genera, from the key of Bingemer & Hohberg (2017) to the eutardigrades of European soils and the
   keys of Pilato & Binda (2010) to the genera of Milnesiidae, Eohypsibiidae, Calohypsibiidae and Macrobiotidae
@@ -52,6 +52,10 @@ sources:
 
 # observation.cost: effort of seeing the trait (1: whole animal at low magnification ... 3: details of the
 # bucco-pharyngeal apparatus at 100x with oil immersion, phase contrast or DIC).
+# observation.views: the photos the trait can be seen on (model.VIEWS): the whole animal, a close-up of the claws, of the
+# mouth and pharynx, or of the eggs. The app asks only about the traits its photos can show.
+# help: what the structure is and what it is mixed up with, for people who do not know the term. General knowledge in our
+# own words, not yet checked by a taxonomist.
 traits:
   dorsal_plates:
     name: Dorsal armour plates
@@ -59,14 +63,22 @@ traits:
     states:
       present: dorsal cuticle divided into plates
       absent: no dorsal plates (cuticle smooth or sculptured, but not divided into plates)
-    observation: {region: whole body, magnification: 10-40x, cost: 1}
+    observation: {region: whole body, magnification: 10-40x, views: [whole], cost: 1}
+    help: >-
+      Plates are thicker fields of the cuticle with clear edges, across the back like the segments of an armour,
+      often dotted or with a net pattern. Folds of a soft skin are not plates: they have no edges and change with
+      the bending of the body. Armoured animals are often orange or red, but the colour alone proves nothing.
   cephalic_cirri:
     name: Cephalic cirri
     question: Are there long lateral cirri (cirrus A) at the sides of the head?
     states:
       present: cirri A present at the sides of the head
       absent: no cephalic cirri
-    observation: {region: head, magnification: 40x, cost: 1}
+    observation: {region: head, magnification: 40x, views: [whole], cost: 1}
+    help: >-
+      Cirri are thin hairs standing out from the head; cirrus A is the long one on each side, near the border of the
+      head and the first plate. Armoured animals may have more hairs along the body. Focus on the outline of the
+      head; debris sticking to the animal can look like a hair.
   claws:
     name: Claws on the legs
     question: Which legs carry claws?
@@ -74,15 +86,24 @@ traits:
       all_legs: claws on all four pairs of legs
       legs_I_III: claws on legs I-III; none or only rudiments on legs IV
       none: no claws on any leg (legs I-III may have minute forceps-like structures)
-    observation: {region: legs, magnification: 40x, cost: 1.5}
+    observation: {region: legs, magnification: 40x, views: [whole, claws], cost: 1.5}
+    help: >-
+      Look at the ends of the legs. The hind pair (IV) points backwards and is often partly hidden under the body.
+      Answer only about the legs you can see well: when the hind legs are hidden, tick 'all legs' and 'legs I III'
+      together.
   claw_kind:
     name: Kind of claws
     question: Is each claw double (a primary and a secondary branch), or are the claws simple?
     states:
       double: double claws, each with a primary and a secondary branch
       simple: simple claws without a secondary branch (spurs may be present)
-    observation: {region: legs, magnification: 40x, cost: 1.5}
+    observation: {region: legs, magnification: 40x, views: [whole, claws], cost: 1.5}
     requires: {claws: [all_legs, legs_I_III]}
+    help: >-
+      A double claw has one base and two branches, like a fork; most legs then carry two such claws. Simple claws
+      are separate hooks, each attached to the leg on its own, usually four on a leg. From the side a second branch
+      can be hidden behind the first one, so compare several legs. Simple claws go together with plates on the back:
+      check both.
   claw_symmetry:
     name: Arrangement of the double claws
     question: >-
@@ -91,23 +112,33 @@ traits:
     states:
       asymmetric: both branches of both claws point in the same direction (2121)
       symmetric: the two primary and the two secondary branches point in opposite directions (2112)
-    observation: {region: legs, magnification: 100x oil, cost: 2}
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2}
     requires: {claw_kind: [double]}
     note: claws can fold or rotate in mounted specimens; check all legs
+    help: >-
+      Needs a leg seen from the front or the back, with both of its claws visible. Number the branches from one
+      side: primary (longer) is 1, secondary is 2. The pattern 2-1-2-1 is asymmetric, 2-1-1-2 is symmetric.
   cephalic_papillae:
     name: Cephalic and peribuccal papillae
     question: Are there two cephalic papillae and six peribuccal papillae around the mouth?
     states:
       present: two cephalic and six peribuccal papillae
       absent: no cephalic papillae
-    observation: {region: head, magnification: 40-100x, cost: 2}
+    observation: {region: head, magnification: 40-100x, views: [whole, mouth], cost: 2}
+    help: >-
+      Papillae are small cones that stand out from the outline of the head: six in a ring around the mouth and one
+      on each side of the head. They differ from cirri, which are thin hairs, and from peribuccal papulae, which are
+      low bumps seen only at 100x. Answer 'absent' only when the outline of the head is sharp.
   snout:
     name: Protrusible snout
     question: Is the mouth at the tip of a protrusible snout, with a long buccal tube?
     states:
       present: mouth on a protrusible snout, buccal tube long
       absent: no snout, buccal tube shorter
-    observation: {region: head, magnification: 40x, cost: 1.5}
+    observation: {region: head, magnification: 40x, views: [whole, mouth], cost: 1.5}
+    help: >-
+      The snout is a narrow cone at the front of the head that the animal can push out, with the mouth at its tip.
+      It can be pulled in on the photo, so 'absent' needs a relaxed, stretched animal.
   claw_type:
     name: Claw type
     question: Which claw type do the legs have?
@@ -136,8 +167,14 @@ traits:
         a right angle (L-shaped)
       hexapodibius: claws similar; branches joined in a broad basal tract with a suture between them
       eohypsibiidae: claws similar; basal section, secondary and primary branch in a row, separated by septa
-    observation: {region: legs, magnification: 100x oil, cost: 2}
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2}
     requires: {claws: [all_legs, legs_I_III], claw_kind: [double]}
+    help: >-
+      Only for double claws; when you see separate single hooks, answer 'Kind of claws' and look for plates on the
+      back. Compare first the shape: Y (branches joined in a common stem), V (joined only at the base), L (the
+      second branch short, at a right angle), or two branches quite apart (Milnesium). Then see if the two claws of
+      a leg are alike or very different. A wide base at the leg is not a branch: what counts is the free end. Tick
+      several types when you are not sure.
   secondary_branches:
     name: Secondary branches of the claws
     question: Are the secondary branches of the claws normally developed, or reduced?
@@ -145,30 +182,45 @@ traits:
       normal: normally developed on all legs
       reduced: reduced to a small spur or absent on all legs
       reduced_hind: reduced only on the hind legs (IV)
-    observation: {region: legs, magnification: 100x oil, cost: 2}
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2}
     requires: {claw_kind: [double]}
+    help: >-
+      The secondary branch is the shorter one of a double claw. 'Reduced' means only a small spur is left. A branch
+      can be hidden behind the other one, so check several legs.
   accessory_points:
     name: Accessory points of the claws
     question: Are the accessory points of the claws normal, or very long and joined to the primary branch by a flexible tract?
     states:
       normal: normally developed
       very_long: very long, joined to the primary branch by a flexible tract
-    observation: {region: legs, magnification: 100x oil, cost: 2.5}
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2.5}
     requires: {claw_type: [calcarobiotus]}
+    help: >-
+      Accessory points are two fine spines next to the tip of the primary branch. They are the smallest detail of
+      the claw and need a claw seen exactly from the side.
   ventral_lamina:
     name: Ventral lamina
     question: Is the buccal tube strengthened by a ventral lamina?
     states:
       present: ventral lamina present (only a ventral apophysis for the stylet muscles, AISM asymmetrical)
       absent: no ventral lamina
-    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, cost: 3}
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    help: >-
+      The ventral lamina is a bar along the belly side of the buccal tube (the tube from the mouth to the pharynx).
+      It is seen on an animal lying on its side as an extra line below the front part of the tube, so the two sides
+      of the tube look different. Without it they look alike. From above it is easy to miss: choose 'Cannot see'
+      then.
   pharyngeal_tube:
     name: Flexible pharyngeal tube
     question: Does the rigid buccal tube continue into a flexible pharyngeal tube with spiral thickening?
     states:
       present: flexible pharyngeal tube with spiral thickening after the rigid buccal tube
       absent: only a rigid buccal tube
-    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, cost: 2.5}
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 2.5}
+    help: >-
+      The tube from the mouth has a rigid part with smooth walls. In some genera a flexible part follows before the
+      pharynx, with a fine spiral like a spring or a hose; it is often bent. Follow the tube from the mouth to the
+      pharynx and look for the place where the spiral starts, behind the stylet supports.
   buccal_dorsal_wall:
     name: Dorsal wall of the buccal tube
     question: Is the dorsal wall of the buccal tube smooth, or does it have a ridge or a hook?
@@ -176,56 +228,80 @@ traits:
       smooth: smooth, without ridge or hook
       ridge: a dorsal ridge, no hook
       hook: a dorsal hook (also on the anterior part of the ventral lamina)
-    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, cost: 3}
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
     requires: {pharyngeal_tube: [absent]}
+    help: >-
+      The dorsal wall is the side of the buccal tube towards the back. The ridge or hook is a small outgrowth at its
+      front end, seen only exactly from the side. Not seeing a hook is not the same as a smooth wall: answer
+      'smooth' only when this wall is sharp.
   armature_ridges:
     name: Transverse ridges of the buccal armature
-    question: Does the buccal armature have one system of dorsal and ventral transverse ridges, or two?
+    question: >-
+      Is there one set of transverse ridges in the mouth cavity (dorsal and ventral together), or two sets, one behind
+      the other?
     states:
       single: one system of transverse ridges
       double: two systems of transverse ridges
-    observation: {region: mouth, magnification: 100x oil, cost: 3}
+    observation: {region: mouth, magnification: 100x oil, views: [mouth], cost: 3}
+    help: >-
+      The buccal armature are the teeth inside the mouth cavity. The ridges on the back side and on the belly side
+      together make ONE system; 'two' means two such sets, one behind the other.
   macroplacoids:
     name: Number of macroplacoids
-    question: How many macroplacoids are in the pharynx?
+    question: How many macroplacoids are in one row of the pharynx, not counting the microplacoid?
     states:
       none: no placoids
       one: one undivided placoid
       two: two macroplacoids
       three: three macroplacoids
-    observation: {region: pharynx, magnification: 40-100x, cost: 2}
+    observation: {region: pharynx, magnification: 40-100x, views: [mouth], cost: 2}
+    help: >-
+      Macroplacoids are hard rods inside the pharynx, the oval muscular bulb behind the mouth tube. They lie in
+      parallel rows, of which usually two are seen: count in ONE row only, from front to back. Do not count the
+      small dot at the end (microplacoid). Two rods with a narrowing in the middle can look like three.
   microplacoid:
     name: Microplacoid
     question: Is there a microplacoid behind the macroplacoids?
     states:
       present: microplacoid present
       absent: no microplacoid
-    observation: {region: pharynx, magnification: 100x oil, cost: 2.5}
+    observation: {region: pharynx, magnification: 100x oil, views: [mouth], cost: 2.5}
     requires: {macroplacoids: [two, three]}
+    help: >-
+      The microplacoid is a small dot or short rod behind the last macroplacoid of a row, much smaller than the
+      others. Answer 'absent' only when the end of the row is sharp.
   microplacoid_position:
     name: Position of the microplacoid
     question: Is the microplacoid close to the last macroplacoid, or further than its own length from it?
     states:
       close: close to the last macroplacoid
       far: further than its own length from the last macroplacoid
-    observation: {region: pharynx, magnification: 100x oil, cost: 2.5}
+    observation: {region: pharynx, magnification: 100x oil, views: [mouth], cost: 2.5}
     requires: {microplacoid: [present]}
+    help: >-
+      Compare the gap between the last macroplacoid and the microplacoid with the length of the microplacoid.
   drop_thickening:
     name: Thickening between buccal and pharyngeal tube
     question: Is there a cuticular thickening, often drop-shaped, between the buccal tube and the pharyngeal tube?
     states:
       present: thickening present
       absent: no thickening
-    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, cost: 3}
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
     requires: {pharyngeal_tube: [present]}
+    help: >-
+      Look at the place where the rigid tube passes into the flexible one with the spiral. The thickening is a small
+      dark drop on the back side of the tube.
   macroplacoid_row:
     name: Row of macroplacoids
     question: Are the macroplacoids in a straight or in a curved row?
     states:
       straight: straight row
       curved: curved row
-    observation: {region: pharynx, magnification: 100x oil, cost: 2.5}
+    observation: {region: pharynx, magnification: 100x oil, views: [mouth], cost: 2.5}
     requires: {macroplacoids: [two, three]}
+    help: >-
+      Look at one row of the rods in the pharynx: do they lie on a straight line or on an arc? Pressure of the cover
+      slip can bend the rows.
   pharyngeal_tube_length:
     name: Length of the pharyngeal tube
     question: Is the pharyngeal tube longer than, about as long as, or shorter than the buccal tube?
@@ -233,23 +309,33 @@ traits:
       longer: clearly longer than the buccal tube
       similar: about as long as the buccal tube
       shorter: clearly shorter than the buccal tube
-    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, cost: 3}
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
     requires: {pharyngeal_tube: [present]}
+    help: >-
+      Compare the rigid part of the tube (from the mouth to the start of the spiral) with the flexible part (from
+      there to the pharynx). Measure along the bend, not straight across.
   buccal_tube_length:
     name: Buccal tube against the stylet muscle apophyses
     question: Is the buccal tube barely longer than the apophyses for the stylet muscles (AISM), or clearly longer?
     states:
       barely_longer: barely longer than the AISM
       clearly_longer: clearly longer than the AISM
-    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, cost: 3}
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
     requires: {pharyngeal_tube: [present]}
+    help: >-
+      The apophyses are the ridges or hooks on the front part of the buccal tube, to which the muscles of the
+      stylets attach. Compare how far they reach with the length of the rigid tube.
   stylet_supports:
     name: Stylet supports
     question: Are there stylet supports (they can be slender and hard to see)?
     states:
       present: stylet supports present
       absent: no stylet supports
-    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, cost: 3}
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    help: >-
+      Stylets are the two needles beside the buccal tube. Their supports are thin arms that join the back end of
+      each stylet with the tube. They can be very thin, so 'absent' needs a sharp photo of the place where the
+      stylets end.
   furca:
     name: Stylet furca
     question: Which shape has the stylet furca?
@@ -262,14 +348,22 @@ traits:
       eohypsibius: Eohypsibius type, branches with slightly swollen apices
       mesocrista: Mesocrista type
       platicrista: Platicrista type
-    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, cost: 3}
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    help: >-
+      The furca is the fork at the back end of each stylet, the needle beside the buccal tube. The differences are
+      in the ends of its two arms. It is only a few micrometres long: without a sharp 100x photo choose 'Cannot
+      see'.
   peribuccal_lamellae:
     name: Peribuccal lamellae
     question: Is the mouth opening surrounded by peribuccal lamellae?
     states:
       present: peribuccal lamellae present
       absent: no peribuccal lamellae
-    observation: {region: mouth, magnification: 100x oil, cost: 2.5}
+    observation: {region: mouth, magnification: 100x oil, views: [mouth], cost: 2.5}
+    help: >-
+      Lamellae are thin flat plates in a ring around the mouth, like petals. From the side they look like fine lines
+      or a fringe at the edge of the mouth. Papulae, in contrast, are low rounded bumps. Answer 'absent' only when
+      the edge of the mouth is sharp.
   peribuccal_papulae:
     name: Peribuccal papulae
     question: How many peribuccal papulae surround the mouth opening?
@@ -277,31 +371,45 @@ traits:
       none: no papulae
       six: six papulae
       ten: ten papulae
-    observation: {region: mouth, magnification: 100x oil, cost: 2.5}
+    observation: {region: mouth, magnification: 100x oil, views: [mouth], cost: 2.5}
+    help: >-
+      Papulae are low rounded bumps in a ring around the mouth, best seen when the mouth faces you. Lamellae are
+      flat plates and papillae are cones that stand out from the outline of the head. Not seeing them is not 'none':
+      answer 'none' only when the edge of the mouth is sharp.
   buccal_tube_bend:
     name: Posterior bend of the buccal tube
     question: Is the buccal tube bent in its posterior part?
     states:
       present: posterior bend present
       absent: straight buccal tube
-    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, cost: 2.5}
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 2.5}
     requires: {pharyngeal_tube: [absent]}
+    help: >-
+      Look at the last part of the rigid tube, just before the pharynx, on an animal seen from the side. A bend of
+      the head or of a flexible tube does not count. A tube crushed by the cover slip cannot be judged.
   legs_IV_claws_modified:
     name: Modified claws on legs IV
     question: Are the claws of legs IV shaped differently from those of legs I-III?
     states:
       present: claws of legs IV modified
       absent: claws of legs IV like those of legs I-III
-    observation: {region: legs, magnification: 100x oil, cost: 2}
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2}
     requires: {claws: [all_legs]}
+    help: >-
+      Compare the claws of the hind legs with those of the other legs: shape and proportions of the branches. The
+      hind claws are often a little larger; that alone does not count.
   eggs:
     name: Eggs
     question: Are the eggs laid freely with an ornamented shell, or smooth and laid in the exuvia (moulted cuticle)?
     states:
       free_ornamented: laid freely, shell with processes or ornamentation
       smooth_in_exuvia: smooth, laid in the exuvia
-    observation: {region: eggs (when found with the animal), magnification: 40x, cost: 2}
+    observation: {region: eggs (when found with the animal), magnification: 40x, views: [eggs], cost: 2}
     note: only when eggs are found together with the animals
+    help: >-
+      Free eggs lie next to the animals and have a shell with spikes, cones or a net. Smooth eggs lie inside an
+      empty skin (exuvia), often several together. Smooth round eggs still inside the body of a female do not tell
+      how they will be laid.
 
 # lineage: the ranks above the taxon, after WoRMS (checked with python -m species_key.check_worms).
 taxa:

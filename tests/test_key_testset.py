@@ -1,9 +1,10 @@
 """The test set of the key (species_key/testset.py)"""
 import json
 
+import numpy as np
 import pytest
 
-from species_key import KeyEngine, load_key
+from species_key import VIEWS, KeyEngine, load_key
 from species_key import testset as ts
 
 LINEAGES = {
@@ -78,3 +79,29 @@ def test_evaluate(key, datasets, tmp_path):
     rows, total = ts.evaluate(key, out)
     assert list(rows) == [name] and total == 4
     assert "identified: 1 of 4 photos" in ts.summary(rows, total) and "right: 1 (family 1)" in ts.summary(rows, total)
+
+
+def test_closeups(key, tmp_path):
+    import cv2
+    import yaml
+    listing = yaml.safe_load(ts.CLOSEUPS.read_text(encoding="utf-8"))
+    for item in listing["sets"]:
+        assert item["photos"][0]["view"] == "whole" and listing["articles"][item["article"]]["license"] == "CC BY 4.0"
+        for photo in item["photos"]:
+            x1, y1, x2, y2 = photo["box"]
+            assert photo["view"] in VIEWS and 0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1
+
+    genera = {ts.genus_of(item["taxon"]) for item in listing["sets"]}
+    lineages = {g: {"class": "Eutardigrada", "genus": g} for g in genera}
+    out = tmp_path / "key_closeups"
+    truth = ts.build_closeups(out, lineages, listing, fetch=lambda *_: np.zeros((400, 600, 3), np.uint8))
+    assert len(truth) == len(listing["sets"])
+    for name, entry in truth.items():
+        text = (out / "photos" / f"{name}.json").read_text()
+        assert not any(genus in text for genus in genera)  # nothing tells the taxon
+        record = json.loads(text)["annotations"][0]["identification"]
+        assert len(record["photos"]) == len(entry["photos"]) - 1
+        assert all(cv2.imread(str(out / "photos" / p["file"])) is not None for p in record["photos"])
+    assert not ts.evaluate(key, out)[0]  # no answers yet
+    with pytest.raises(SystemExit):
+        ts.build_closeups(out, lineages, listing)

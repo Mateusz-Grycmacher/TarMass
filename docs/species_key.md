@@ -1,7 +1,8 @@
 # Identification key (in development)
 
-`src/species_key` holds a multi-access key to tardigrade genera and an engine that walks it. This is stage 0:
-there is no GUI and no image analysis yet, and the app does not use the key.
+`src/species_key` holds a multi-access key to tardigrade genera and an engine that walks it. The app asks its questions
+in the window **Identify** (see the user manual, *Identifying the tardigrades*). There is no image analysis yet: the
+answers come from a person.
 
 ## The key as data
 
@@ -11,7 +12,10 @@ there is no GUI and no image analysis yet, and the app does not use the key.
 - **traits**: e.g. claw type, macroplacoids, ventral lamina. For each trait the file gives:
   - its states;
   - a question;
-  - where and how it is observed (region of the body, magnification, effort);
+  - where and how it is observed: region of the body, magnification, effort and `views`, the photos that can show it
+    (`whole` animal, `claws`, `mouth`, `eggs`);
+  - `help`: what the structure is and what it is mixed up with, for people who do not know the term. These texts are
+    general knowledge in our own words and are not yet checked by a taxonomist;
   - the traits it `requires` (e.g. the claw type is asked only when claws are present);
   - optionally images of its states (see below);
 - **taxa**: each with its rank, lineage, sources and the states it can show. A trait that is not listed for a
@@ -112,6 +116,20 @@ the traits.
 The answers are replayed with the current key, so a change of the key can be checked without answering again. The set
 also has genera that the key does not have: there the right result is a higher rank, and a genus is an error. The taxa
 are the identifications of iNaturalist observations, so some may be wrong.
+
+### Photos with close-ups
+
+On most photos of the whole animal only a few traits can be seen. `python -m species_key.testset closeups` builds a second
+set in `keypoints_detector/datasets/key_closeups`, from figures of open articles (CC BY 4.0). For each animal it has a photo
+of the whole body and close-ups of the claws, the mouth and, where the article shows them, the eggs.
+`testset_closeups.yaml` lists the articles and the page, figure and box of each photo; the figures come from the PDF files
+of the articles in PubMed Central (needs `pdfimages` from poppler-utils). Open `key_closeups/photos` in the app:
+the close-ups are already added to each animal in **Identify**. Then run `python -m species_key.testset evaluate --dir
+keypoints_detector/datasets/key_closeups`.
+
+The photos of one animal are of one species, but not always of one specimen: the articles show the holotype and the
+paratypes. The set is not for measuring, as the keypoints are placeholders. The articles chose
+their best photos, so expect better results here than on everyday photos.
 
 ## Next steps
 

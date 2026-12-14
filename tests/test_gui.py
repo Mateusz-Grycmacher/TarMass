@@ -459,6 +459,94 @@ def test_identification_window_walks_the_key(window):
     assert again.record() is None and again.answersList.count() == 0
 
 
+def test_identification_with_photos_of_the_same_animal(window, tmp_path, monkeypatch):
+    _, _, cv2 = window
+    from PyQt5.QtGui import QPixmap
+    from PyQt5.QtWidgets import QMessageBox
+    from gui.identification_window import IdentificationWindow
+    from species_key import load_key
+    folder, outside = tmp_path / "photos", tmp_path / "elsewhere"
+    (folder / "closeups").mkdir(parents=True)
+    outside.mkdir()
+    for path in (folder / "closeups/a_claws.jpg", outside / "pharynx.png", folder / "closeups/b.jpg"):
+        cv2.imwrite(str(path), np.full((60, 90, 3), 128, dtype=np.uint8))
+    (folder / "broken.jpg").write_text("not an image")
+
+    def open_window(record=None):
+        return IdentificationWindow(load_key(), QPixmap(200, 100), record, folder=folder)
+
+    def suggested(w):
+        return {q.trait.id for q in w.engine.questions(w.views())}
+
+    win = open_window()
+    assert win.photosList.count() == 1 and not win.removePhotoButton.isEnabled()
+    assert "furca" not in suggested(win)  # not visible on a photo of the whole animal
+    win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("furca"))
+    assert "None of the photos" in win.observationLabel.text() and win.helpLabel.text()
+    win.skip()
+    assert "furca" in win.engine.skipped and "cannot see" in win.traitComboBox.itemText(win.traitComboBox.findData("furca"))
+
+    warnings = []
+    monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *a: warnings.append(a[2])))
+    files = [str(folder / "closeups/a_claws.jpg"), str(outside / "pharynx.png"), str(folder / "broken.jpg")]
+    monkeypatch.setattr(QFileDialog, "getOpenFileNames", staticmethod(lambda *a, **k: (files, "")))
+    win.choose_photos()
+    win.choose_photos()  # the same photos are not added twice
+    assert win.photosList.count() == 3 and "broken.jpg" in warnings[0]
+    assert win.views() == {"whole", "claws", "mouth"}
+    assert "furca" not in win.engine.skipped and "furca" in suggested(win)  # asked again: the mouth is visible now
+
+    win.photosList.setCurrentRow(0)
+    win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("furca"))
+    assert win.photosList.currentRow() == 2  # turned to the photo of the mouth
+    assert win.view.item.pixmap().width() == 90
+
+    win.add_photos([str(folder / "closeups/b.jpg")])
+    assert win.viewComboBox.currentData() == "whole"
+    win.viewComboBox.setCurrentIndex(win.viewComboBox.findData("eggs"))
+    win.change_view()
+    assert win.photos[3]["view"] == "eggs" and win.photosList.currentRow() == 3
+
+    record = json.loads(json.dumps(win.record()))
+    assert [p["file"] for p in record["photos"]] == ["closeups/a_claws.jpg", str((outside / "pharynx.png").resolve()),
+                                                     "closeups/b.jpg"]
+    (outside / "pharynx.png").unlink()
+    again = open_window(record)
+    assert again.photosList.item(2).text() == "Not found" and "mouth" not in again.views()
+    assert again.record()["photos"] == record["photos"]  # a photo that is not found is kept
+    again.photosList.setCurrentRow(3)
+    again.remove_photo()
+    assert again.photosList.count() == 3 and (folder / "closeups/b.jpg").exists()
+
+
+def test_traits_that_do_not_apply_cannot_be_answered(window):
+    win = identification_window()
+
+    def entry(trait):
+        i = win.traitComboBox.findData(trait)
+        return win.traitComboBox.itemText(i), win.traitComboBox.model().item(i).isEnabled()
+
+    assert entry("accessory_points") == ("Accessory points of the claws (first answer: Claw type)", False)
+    win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("accessory_points"))
+    tick(win, "normal")
+    win.answer()
+    assert not win.engine.answers
+    win.engine.apply("claws", "all_legs")
+    win.engine.apply("claw_kind", "simple", confidence=0.8)
+    win.refresh()
+    assert entry("claw_symmetry") == ("Arrangement of the double claws (does not apply: Kind of claws)", False)
+    assert entry("macroplacoids")[1]
+
+
+def test_identification_says_which_photo_is_missing(window):
+    win = identification_window()
+    while (q := win.engine.next_question(win.views())) is not None:
+        win.engine.skip(q.trait.id)
+    win.refresh()
+    assert win.current_trait() is None and not win.skipButton.isEnabled()
+    assert "close-up would help" in win.observationLabel.text()
+
+
 def test_identification_of_an_older_key_is_reported(window):
     win = identification_window({"answers": [{"trait": "wings", "states": ["present"]}], "skipped": []})
     assert win.problems and win.record() is None
@@ -491,8 +579,8 @@ def test_identify_saves_the_answers_with_the_tardigrade(window, tmp_path, monkey
     def answer_and_save(win):
         opened.append(win)
         assert win.view.item.pixmap().width() == 130  # the box (100 px) with 15 % on each side
-        win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("claw_type"))
-        tick(win, "macrobiotus")
+        win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("dorsal_plates"))
+        tick(win, "absent")
         win.answer()
         return True
 
@@ -501,14 +589,14 @@ def test_identify_saves_the_answers_with_the_tardigrade(window, tmp_path, monkey
     assert opened
     w.save_points()
     saved = json.loads((tmp_path / "0.json").read_text())["annotations"][0]
-    assert saved["identification"]["answers"][0]["trait"] == "claw_type"
+    assert saved["identification"]["answers"][0]["trait"] == "dorsal_plates"
     assert saved["keypoints"] == ann["keypoints"]
 
     w.previous_image()  # the same photo opened again: the identification comes back with it
     w.imagesListWidget.setCurrentRow(0)
     w.open_image()
     tard = next(i for i in w.scene.items() if isinstance(i, TardigradeItem))
-    assert tard.data(0)["identification"]["answers"][0]["states"] == ["macrobiotus"]
+    assert tard.data(0)["identification"]["answers"][0]["states"] == ["absent"]
     assert tard.get_rectangle().toolTip().startswith("Identified:")
 
 

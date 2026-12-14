@@ -3,7 +3,7 @@ import copy
 import pytest
 import yaml
 
-from species_key import DEFAULT_KEY, KeyEngine, KeyFileError, load_key, parse_key
+from species_key import DEFAULT_KEY, VIEWS, KeyEngine, KeyFileError, load_key, parse_key
 
 
 @pytest.fixture(scope="module")
@@ -131,10 +131,49 @@ def test_skipped_and_answered_traits_are_not_asked_again(key):
     assert {first, second}.isdisjoint(q.trait.id for q in engine.questions())
 
 
-def test_questions_prefer_cheap_traits(key):
+def test_questions_start_with_the_whole_animal(key):
     qs = KeyEngine(key).questions()
-    assert all(a.score >= b.score for a, b in zip(qs, qs[1:]))
+    easy = ["whole" in q.trait.observation.views for q in qs]
+    assert easy == sorted(easy, reverse=True)
+    details = [q for q, e in zip(qs, easy) if not e]
+    assert details and all(a.score >= b.score for a, b in zip(details, details[1:]))
     assert all(q.gain > 0 for q in qs)
+    assert {qs[0].trait.id, qs[1].trait.id} == {"dorsal_plates", "cephalic_cirri"}
+
+
+def test_questions_of_the_photos(key):
+    engine = KeyEngine(key)
+    engine.apply("claws", "all_legs")
+    assert all("whole" in q.trait.observation.views for q in engine.questions({"whole"}))
+    assert all("claws" in q.trait.observation.views for q in engine.questions({"claws"}))
+    # the kind of claws comes before their type, also when the armoured animals are already excluded
+    engine.apply("dorsal_plates", "absent", confidence=0.8)
+    ids = [q.trait.id for q in engine.questions({"whole", "claws"})]
+    assert "claw_kind" in ids and ("claw_type" not in ids or ids.index("claw_kind") < ids.index("claw_type"))
+
+    engine.skip("furca")
+    engine.skip("claw_kind")
+    engine.ask_again({"mouth"})  # a photo of the mouth was added
+    assert engine.skipped == {"claw_kind"}
+    engine.apply("claw_kind", "double")  # a skipped trait can still be answered
+    assert not engine.skipped
+
+
+def test_traits_that_do_not_apply(key):
+    engine = KeyEngine(key)
+    assert engine.unmet_requirement("accessory_points") == "claw_type"  # not answered yet
+    assert engine.unmet_requirement("dorsal_plates") is None
+    engine.apply("claws", "all_legs")
+    engine.apply("claw_kind", "simple", confidence=0.8)
+    engine.apply("pharyngeal_tube", "absent", confidence=0.8)
+    assert engine.unmet_requirement("claw_type") == "claw_kind"
+    assert engine.unmet_requirement("pharyngeal_tube_length") == "pharyngeal_tube"
+    assert engine.unmet_requirement("buccal_tube_bend") is None
+
+
+def test_every_trait_has_views_and_help(key):
+    for trait in key.traits.values():
+        assert set(trait.observation.views) <= VIEWS.keys() and trait.help, trait.id
 
 
 def test_evidence(key):

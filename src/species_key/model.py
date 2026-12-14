@@ -11,6 +11,8 @@ import yaml
 RANKS = ("class", "order", "superfamily", "family", "subfamily", "genus")
 DATA_DIR = Path(__file__).resolve().parent / "data"
 DEFAULT_KEY = DATA_DIR / "tardigrada_genera.yaml"
+# What a photo can show; a trait lists the views it is seen on.
+VIEWS = {"whole": "Whole animal", "claws": "Claws", "mouth": "Mouth and pharynx", "eggs": "Eggs"}
 # Licences under which an image may be shipped with the key: open ones, or drawn or photographed by the project.
 IMAGE_LICENCES = ("CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "own")
 
@@ -30,10 +32,12 @@ class Source:
 
 @dataclass(frozen=True)
 class Observation:
-    """Where and how a trait is seen: the region of the body, the magnification and the effort (cost >= 1)."""
+    """Where and how a trait is seen: the region of the body, the magnification, the effort (cost >= 1) and the photos
+    that can show it (ids of VIEWS)."""
     region: str
     magnification: str
     cost: float = 1.0
+    views: tuple = ("whole",)
 
 
 @dataclass(frozen=True)
@@ -54,6 +58,7 @@ class Trait:
     requires: dict = field(default_factory=dict)  # trait id -> states one of which must hold to ask this trait
     images: dict = field(default_factory=dict)  # state id -> tuple of Image
     note: str = ""
+    help: str = ""  # what the structure is and what it is mixed up with
 
 
 @dataclass(frozen=True)
@@ -108,11 +113,14 @@ def parse_key(data, images_dir=None):
     sources = {s["id"]: Source(**s) for s in data["sources"]}
     traits = {}
     for tid, t in data["traits"].items():
+        observation = Observation(**{**t["observation"], "views": tuple(t["observation"].get("views", ("whole",)))})
+        if not observation.views or set(observation.views) - VIEWS.keys():
+            raise KeyFileError(f"trait {tid}: unknown views {observation.views}, not of {tuple(VIEWS)}")
         traits[tid] = Trait(id=tid, name=t["name"], question=t["question"], states=dict(t["states"]),
-                            observation=Observation(**t["observation"]),
+                            observation=observation,
                             requires={k: _states(v) for k, v in t.get("requires", {}).items()},
                             images=_images(tid, t["states"], t.get("images", {}), images_dir),
-                            note=t.get("note", ""))
+                            note=t.get("note", ""), help=t.get("help", ""))
     for t in traits.values():
         for rid, states in t.requires.items():
             if rid not in traits:

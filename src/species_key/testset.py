@@ -2,23 +2,34 @@
 
 build:    copies the photos under neutral names, each with a json file for the correction tool, and writes the taxa to
           truth.json, outside the folder with the photos. Needs the internet (the lineages come from WoRMS).
+closeups: a second set, from figures of open articles: for each animal a photo of the whole body and close-ups of the
+          claws, the mouth and the eggs, listed in testset_closeups.yaml. The photos of one set are of one species, not
+          always of one specimen.
 evaluate: replays the saved answers with the current key and compares the results with truth.json. A change of the
           key can so be checked again without new answers.
 
-The taxa come from the observations on iNaturalist: they are identifications by other people, not a certain truth.
-Run from src:  python -m species_key.testset build | evaluate
+The taxa of the first set come from the observations on iNaturalist: they are identifications by other people, not a
+certain truth. Those of the close-ups are the identifications of the articles.
+Run from src:  python -m species_key.testset build | closeups | evaluate [--dir ...]
 """
 import argparse
 import json
 import random
+import re
 import shutil
+import subprocess
+import tempfile
+import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import yaml
+
 from species_key.engine import KeyEngine
-from species_key.model import DEFAULT_KEY, RANKS, load_key
+from species_key.model import DEFAULT_KEY, RANKS, VIEWS, load_key
 
 DATASETS = Path(__file__).resolve().parents[1] / "keypoints_detector/datasets"
+CLOSEUPS = Path(__file__).resolve().with_name("testset_closeups.yaml")
 SOURCES = ("annotate_eutar", "annotate_heter")
 CLASSES = ("Eutardigrada", "Heterotardigrada")
 PLACEHOLDER_LABEL = 6  # the same class for every tardigrade: the real one would tell the answer
@@ -79,6 +90,84 @@ def build(out_dir, lineages, per_genus, datasets=DATASETS):
         genus = genus_of(image["taxon"])
         truth[photo.stem] = {"taxon": image["taxon"], "lineage": lineages[genus],
                              **{k: image.get(k) for k in ("file_name", "dataset", "author", "license", "source_page")}}
+    (out_dir / "truth.json").write_text(json.dumps(truth, indent=1, ensure_ascii=False), encoding="utf-8")
+    return truth
+
+
+# ---------------------------------------------------------------- photos from articles
+def fetch_pdf(article, path):
+    """The PDF of an article (PMC id) from the open data set of PubMed Central"""
+    bucket = "https://pmc-oa-opendata.s3.amazonaws.com/"
+
+    def get(url):
+        request = urllib.request.Request(url, headers={"User-Agent": "python-urllib"})
+        with urllib.request.urlopen(request, timeout=120) as response:
+            return response.read()
+
+    keys = re.findall("<Key>(.*?)</Key>", get(f"{bucket}?list-type=2&prefix={article}.").decode())
+    key = next((k for k in sorted(keys, reverse=True) if re.fullmatch(rf"({article}\.\d+)/\1\.pdf", k)), None)
+    if key is None:
+        raise SystemExit(f"{article}: no PDF in {bucket}")
+    data = get(bucket + key)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
+def fetch_figure(article, page, number, cache):
+    """The figure (the number-th large image) of a page of the article as a BGR array. Needs pdfimages (poppler-utils).
+    The files are kept in `cache`."""
+    import cv2
+    path = cache / f"{article}.pdf"
+    if not path.exists():
+        fetch_pdf(article, path)
+    images_dir = cache / f"{article}_{page}"
+    if not images_dir.exists():
+        with tempfile.TemporaryDirectory(dir=cache) as temporary:
+            # -png and not the raw jpeg files: some are stored as negatives, and only the PDF says so
+            subprocess.run(["pdfimages", "-png", "-f", str(page), "-l", str(page), str(path), f"{temporary}/image"],
+                           check=True)
+            shutil.copytree(temporary, images_dir)
+    images = [cv2.imread(str(p), cv2.IMREAD_COLOR) for p in sorted(images_dir.iterdir())]
+    return [image for image in images if min(image.shape[:2]) > 300][number - 1]  # without logos
+
+
+def build_closeups(out_dir, lineages, listing, fetch=fetch_figure, seed=0):
+    """One photo of the whole animal per set, with its close-ups already added to the identification"""
+    import cv2
+    photos_dir = out_dir / "photos"
+    if photos_dir.exists():  # it may have answers
+        raise SystemExit(f"{photos_dir} exists; move it away first")
+    sets = list(listing["sets"])
+    random.Random(seed).shuffle(sets)
+    truth = {}
+    for n, item in enumerate(sets, start=1):
+        name = f"animal_{n:02d}"
+        article = listing["articles"][item["article"]]
+        files, counts = [], Counter()
+        for photo in item["photos"]:
+            if photo["view"] not in VIEWS:
+                raise SystemExit(f"{item['taxon']}: unknown view {photo['view']}")
+            image = fetch(item["article"], photo["page"], photo.get("image", 1), out_dir / "articles")
+            height, width = image.shape[:2]
+            x1, y1, x2, y2 = photo["box"]  # as fractions of the figure
+            crop = image[round(y1 * height):round(y2 * height), round(x1 * width):round(x2 * width)]
+            counts[photo["view"]] += 1
+            file = f"{name}.png" if not files else f"closeups/{name}_{photo['view']}_{counts[photo['view']]}.png"
+            (photos_dir / file).parent.mkdir(parents=True, exist_ok=True)
+            cv2.imwrite(str(photos_dir / file), crop)
+            files.append({"file": file, **photo})
+            if len(files) == 1:
+                h, w = crop.shape[:2]
+        # the box is the whole photo; the keypoints are only a line in the middle: the set is not for measuring
+        points = [[w * (0.1 + 0.2 * i), h / 2] for i in range(5)] + [[w / 2, h * 0.3], [w / 2, h * 0.7]]
+        record = {"answers": [], "skipped": [], "result": None, "view": files[0]["view"],
+                  "photos": [{"file": f["file"], "view": f["view"]} for f in files[1:]]}
+        (photos_dir / f"{name}.json").write_text(json.dumps({
+            "path": str(photos_dir / files[0]["file"]), "scale_value": 0.0, "scale_bbox": [],
+            "annotations": [{"label": PLACEHOLDER_LABEL, "bbox": [0.01 * w, 0.01 * h, 0.99 * w, 0.99 * h],
+                             "keypoints": points, "identification": record}]}))
+        truth[name] = {"taxon": item["taxon"], "lineage": lineages[genus_of(item["taxon"])],
+                       "article": item["article"], **article, "photos": files}
     (out_dir / "truth.json").write_text(json.dumps(truth, indent=1, ensure_ascii=False), encoding="utf-8")
     return truth
 
@@ -156,16 +245,23 @@ def worms_lineages(names):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=("build", "evaluate"))
-    parser.add_argument("--dir", type=Path, default=DATASETS / "key_test")
+    parser.add_argument("command", choices=("build", "closeups", "evaluate"))
+    parser.add_argument("--dir", type=Path,
+                        help="folder of the set (default: key_test, for closeups: key_closeups, in the datasets)")
     parser.add_argument("--per_genus", type=int, default=4, help="build: the most photos of one genus")
     parser.add_argument("--key", default=DEFAULT_KEY, help="evaluate: key file (default: the key of the app)")
     args = parser.parse_args()
+    args.dir = args.dir or DATASETS / ("key_closeups" if args.command == "closeups" else "key_test")
     if args.command == "build":
         names = {genus_of(image.get("taxon")) for source in SOURCES
                  for image in json.loads((DATASETS / source / "annotations.json").read_text(encoding="utf-8"))["images"]}
         truth = build(args.dir, worms_lineages(names), args.per_genus)
         print(f"{len(truth)} photos of {len({t['lineage']['genus'] for t in truth.values()})} genera "
+              f"in {args.dir / 'photos'}")
+    elif args.command == "closeups":
+        listing = yaml.safe_load(CLOSEUPS.read_text(encoding="utf-8"))
+        truth = build_closeups(args.dir, worms_lineages({genus_of(s["taxon"]) for s in listing["sets"]}), listing)
+        print(f"{len(truth)} animals with {sum(len(t['photos']) for t in truth.values())} photos "
               f"in {args.dir / 'photos'}")
     else:
         print(summary(*evaluate(load_key(args.key), args.dir)))
