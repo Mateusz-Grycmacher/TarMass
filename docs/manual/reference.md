@@ -4,13 +4,13 @@
 
 | control | what it does |
 |---|---|
-| **Photos – Browse…** | The folder with the photos (`png`, `tif`, `jpg`, `jpeg`). |
+| **Photos – Browse…** | The folder with the photos (`png`, `tif`, `tiff`, `jpg`, `jpeg`). |
 | **Results – Browse…** | The folder of the results: the `json` files, `results.csv` and the `report` folder. |
 | **Detection model** | YOLO26m pose, YOLO26 + HRNet or YOLO26 + DINOv2; see [Models and options](models.md). |
 | **Skeleton prior** | YOLO26 + HRNet and YOLO26 + DINOv2 only: the most plausible skeleton; see [Skeleton prior](models.md#skeleton-prior). |
 | **Scale detection** | Scale bar classifier or Contours + rules (older). |
 | **Body curve fit** | Quadratic, Cubic or Linear. |
-| **1. Detect tardigrades** | Finds the tardigrades and the scale in all photos of the folder; one `json` file per photo. |
+| **1. Detect tardigrades** | Finds the tardigrades and the scale in all photos of the folder; one `json` file per photo. Asks before it replaces corrected or reviewed photos. |
 | **2. Measure** | Length, width and biomass of every tardigrade: `results.csv`. |
 | **3. Create report** | The `report` folder: `BiomassReport.pdf` and the photos with the results. |
 | **Stop** | Stops the running step. |
@@ -30,6 +30,7 @@
 | **Autosave** | Saves the changes when another photo is opened. |
 | **Save** | Saves the changes of the photo. |
 | **Photos** list | Double-click a photo to open it. |
+| **Reviewed** | Marks the photo as checked: a new detection does not replace it without asking. |
 
 ## Keyboard and mouse
 
@@ -49,7 +50,8 @@ All in the results folder.
 
 ### `<photo>.json`
 
-The objects of one photo, written by *Detect tardigrades* and changed by the *Correction* bookmark.
+The objects of one photo, written by *Detect tardigrades* and changed by the *Correction* bookmark. When two photos
+differ only in the extension (`a.jpg`, `a.png`), the second one has the extension in the name: `a.png.json`.
 
 | field | meaning |
 |---|---|
@@ -57,6 +59,8 @@ The objects of one photo, written by *Detect tardigrades* and changed by the *Co
 | `scale_value` | The real length of the scale bar, µm (0: no scale). |
 | `scale_bbox` | The rectangle of the scale bar, `[x1, y1, x2, y2]` in pixels (empty: no scale). |
 | `inference` | How the photo was processed: the TarMass version, the model, the skeleton prior and the scale reading (shown in the report). |
+| `edited` | `true` when the scale or the tardigrades were changed in the *Correction* bookmark; for a tardigrade: when its class, rectangle or keypoints were changed, or it was added by hand. |
+| `reviewed` | `true` when the photo is marked as *Reviewed*. |
 | `annotations` | The tardigrades, each with the fields below. |
 | `label` | The class: 1 Eutardigrada black, 2 Heterotardigrada Echiniscus, 3 Eutardigrada translucent, 4 Heterotardigrada aquatic, 5 Heterotardigrada other, 6 Eutardigrada, 7 Heterotardigrada. |
 | `bbox` | The rectangle, `[x1, y1, x2, y2]` in pixels. |

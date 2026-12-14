@@ -917,6 +917,16 @@
                </property>
               </widget>
              </item>
+             <item>
+              <widget class="QCheckBox" name="reviewedBox">
+               <property name="text">
+                <string>Reviewed</string>
+               </property>
+               <property name="toolTip">
+                <string>This photo is checked: a new detection does not replace it without asking</string>
+               </property>
+              </widget>
+             </item>
             </layout>
            </widget>
           </item>

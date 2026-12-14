@@ -233,7 +233,7 @@ def test_skeleton_prior_box_only_for_top_down_models_and_passed_to_the_inference
     w.structuredBox.setChecked(False)
     w.stop_flag = False
     w.inference_worker(lambda: False)
-    assert calls[0][3] == "yolo_hrnet" and calls[0][-1] is False
+    assert calls[0][3] == "yolo_hrnet" and calls[0][6] is False and calls[0][7] is False
     w.structuredBox.setChecked(True)
     w.detectionComboBox.setCurrentIndex(0)
 
@@ -536,3 +536,135 @@ def test_saving_keeps_the_fields_of_the_inference(window, tmp_path, monkeypatch)
     saved = json.loads((tmp_path / "0.json").read_text())["annotations"][0]
     assert saved["score"] == 0.91 and "suspect" not in saved
     assert saved["keypoints"][2] == [105, 78]
+
+
+ANNOTATION = {"label": 6, "bbox": [50, 50, 150, 100], "score": 0.9,
+              "keypoints": [[60 + 20 * i, 75] for i in range(5)] + [[110, 60], [110, 90]]}
+
+
+@pytest.fixture
+def detected(window, tmp_path, monkeypatch):
+    """Two photos with the results of a detection, the first one opened"""
+    w, run_gui_app, cv2 = window
+    for k in range(2):
+        cv2.imwrite(str(tmp_path / f"{k}.jpg"), np.zeros((300, 400, 3), dtype=np.uint8))
+        (tmp_path / f"{k}.json").write_text(json.dumps({
+            "path": str(tmp_path / f"{k}.jpg"), "scale_bbox": [10, 10, 110, 20], "scale_value": 200.0,
+            "inference": {"model": "yolo"}, "annotations": [ANNOTATION, {**ANNOTATION, "bbox": [160, 50, 260, 100]}]}))
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", staticmethod(lambda *a, **k: str(tmp_path)))
+    w.select_folder_in()
+    w.select_folder_out()
+    w.next_image()
+    yield w, run_gui_app, tmp_path
+    w.first_image = True  # nothing to save in the next test
+
+
+def read(folder, name="0.json"):
+    return json.loads((folder / name).read_text())
+
+
+def test_looking_at_the_photos_does_not_write_them(detected):
+    w, _, folder = detected
+    before = [(p.read_text(), p.stat().st_mtime_ns) for p in sorted(folder.glob("*.json"))]
+    w.next_image()
+    w.previous_image()
+    w.save_points()
+    assert [(p.read_text(), p.stat().st_mtime_ns) for p in sorted(folder.glob("*.json"))] == before
+
+
+def test_photo_without_results_gets_no_empty_json(detected):
+    w, _, folder = detected
+    (folder / "1.json").unlink()
+    w.next_image()
+    w.previous_image()
+    assert not (folder / "1.json").exists()
+
+
+def test_corrected_tardigrade_is_marked_and_the_order_stays(detected):
+    from gui.utils import TardigradeItem
+    w, _, folder = detected
+    tard = next(i for i in w.scene.items() if isinstance(i, TardigradeItem) and i.data(0)["value"] == 1)
+    tard.get_keypoints()[0].moveBy(0, 4)
+    w.save_points()
+    saved = read(folder)
+    assert saved["edited"] is True and "reviewed" not in saved
+    assert [a.get("edited", False) for a in saved["annotations"]] == [False, True]
+    assert [a["bbox"][0] for a in saved["annotations"]] == [50, 160]
+
+
+@pytest.mark.parametrize("change", ["delete", "scale"])
+def test_other_corrections_mark_the_photo(detected, change):
+    from gui.utils import TardigradeItem
+    w, _, folder = detected
+    if change == "delete":
+        next(i for i in w.scene.items() if isinstance(i, TardigradeItem)).get_rectangle().setSelected(True)
+        w.delete_selected()
+    else:
+        w.scaleSpinBox.setValue(100)
+    w.save_points()
+    assert read(folder)["edited"] is True and not any("edited" in a for a in read(folder)["annotations"])
+
+
+def test_reviewed_photo(detected):
+    w, _, folder = detected
+    w.reviewedBox.setChecked(True)
+    w.next_image()
+    assert not w.reviewedBox.isChecked()
+    assert read(folder)["reviewed"] is True and "edited" not in read(folder)
+    w.previous_image()
+    assert w.reviewedBox.isChecked()
+    w.reviewedBox.setChecked(False)
+    w.save_points()
+    assert "reviewed" not in read(folder)
+
+
+@pytest.mark.parametrize("answer, started", [(False, True), (True, True), (None, False)])
+def test_detection_asks_about_the_corrected_photos(detected, monkeypatch, answer, started):
+    w, run_gui_app, folder = detected
+    asked, calls = [], []
+    monkeypatch.setattr(w, "ask_redetect", lambda count: asked.append(count) or answer)
+    monkeypatch.setattr(run_gui_app, "run_inference", lambda *args: calls.append(args[-1]))
+    w.reviewedBox.setChecked(True)  # not saved yet
+    w.start_inference()
+    if started:
+        w.inference_thread.join()
+        QApplication.processEvents()
+    assert asked == [1] and calls == ([answer] if started else []) and w.stop_flag
+
+
+def test_detection_without_corrections_does_not_ask(detected, monkeypatch):
+    w, run_gui_app, folder = detected
+    monkeypatch.setattr(w, "ask_redetect", lambda count: pytest.fail("asked"))
+
+    def detect(*args):  # new results of the opened photo
+        data = read(folder)
+        (folder / "0.json").write_text(json.dumps({**data, "annotations": data["annotations"][:1]}))
+    monkeypatch.setattr(run_gui_app, "run_inference", detect)
+    w.start_inference()
+    w.inference_thread.join()
+    QApplication.processEvents()
+    assert len(w.scene_state()["tardigrades"]) == 1  # shown, and not replaced by the old ones
+    w.save_points()
+    assert len(read(folder)["annotations"]) == 1
+
+
+def test_the_question_about_the_corrections(window, monkeypatch):
+    from PyQt5.QtWidgets import QMessageBox
+    w, *_ = window
+    for text, answer in (("Keep corrections", False), ("Detect again", True), ("Cancel", None)):
+        def click(box):
+            assert box.defaultButton().text() == "Keep corrections"
+            next(b for b in box.buttons() if b.text().replace("&", "") == text).click()
+        monkeypatch.setattr(QMessageBox, "exec", click)
+        assert w.ask_redetect(2) is answer
+
+
+def test_photo_turned_by_exif_is_shown_as_detected(window, tmp_path, monkeypatch):
+    from PIL import Image
+    w, *_ = window
+    exif = Image.Exif()
+    exif[274] = 6
+    Image.new("RGB", (81, 40), (255, 0, 0)).save(tmp_path / "ż.png", exif=exif)
+    pixmap = w.load_pixmap(tmp_path / "ż.png")
+    assert (pixmap.width(), pixmap.height()) == (40, 81) and pixmap.toImage().pixelColor(5, 5).name() == "#ff0000"
+    assert w.load_pixmap(tmp_path / "missing.png").isNull()

@@ -14,6 +14,7 @@ from gui import theme
 from gui.correction_tool import CorrectionTool
 from gui.help_window import HelpWindow
 from gui.utils import MsgWorker
+from project.photos import list_photos, protected_photos
 from version import VERSION
 
 
@@ -49,6 +50,8 @@ class UI(CorrectionTool):
         self.start_msg_thread()
         self.spline_interpolation_algorithm = None
         self.inference_model_name = None
+        self.redetect = False  # detect also the corrected photos, chosen in start_inference
+        self.reload_photo = False  # the detection may have written new results of the opened photo
         self.structured_decoding = True  # YOLO26 + HRNet / DINOv2: the skeleton prior (structuredBox)
         self.scale_method = None
 
@@ -150,6 +153,10 @@ class UI(CorrectionTool):
         self.status_label.setText("Ready")
         self.progress_label.clear()
         self.update_buttons()
+        if self.reload_photo:
+            self.reload_photo = False
+            if self.photo_opened() and not self.has_unsaved_changes():
+                self.set_scene(self.images_paths[self.current_image])
 
     def update_buttons(self):
         for button in (self.inferenceButton, self.calculateButton, self.reportButton):
@@ -258,13 +265,10 @@ class UI(CorrectionTool):
         self.imagesListWidget.clear()
         self._folder_path_in = Path(folder)
         self.first_image = True
-        images_extensions = ("png", "tif", "jpg", "jpeg")
-        for ext in images_extensions:
-            ext_paths = sorted(self._folder_path_in.glob(f"*.{ext}"))
-            self.images_paths.extend(ext_paths)
-            for pth in ext_paths:
-                self.imagesListWidget.addItem(pth.name)
-                self.imagesListWidget.item(self.imagesListWidget.count() - 1).setToolTip(str(pth))
+        for pth in list_photos(self._folder_path_in):
+            self.images_paths.append(pth)
+            self.imagesListWidget.addItem(pth.name)
+            self.imagesListWidget.item(self.imagesListWidget.count() - 1).setToolTip(str(pth))
         self.photosEdit.setText(str(self._folder_path_in))
         self.photosEdit.setToolTip(str(self._folder_path_in))
         self.update_photos_count()
@@ -274,9 +278,13 @@ class UI(CorrectionTool):
         path = self.dialog_dir(self._folder_path_out, self._folder_path_in)
         folder = QFileDialog.getExistingDirectory(self, "Choose output directory", path, QFileDialog.ShowDirsOnly)
         if folder:  # cancelled: keep the previous directory
+            if self.auto_save:
+                self.save_points()  # the opened photo, still in the previous directory
             self._folder_path_out = Path(folder)
             self.resultsEdit.setText(str(self._folder_path_out))
             self.resultsEdit.setToolTip(str(self._folder_path_out))
+            if self.photo_opened() and not self.has_unsaved_changes():  # its results in the new directory
+                self.set_scene(self.images_paths[self.current_image])
 
     def update_photos_count(self):
         n = len(self.images_paths)
@@ -326,9 +334,36 @@ class UI(CorrectionTool):
         """Override this method - generate final report"""
         pass
 
+    def save_before_run(self):
+        """The changes of the opened photo go to the step that starts; without Autosave they are only mentioned"""
+        if self.auto_save:
+            self.save_points()
+        elif self.has_unsaved_changes():
+            self.msg_queue.put("The changes of the opened photo are not saved, this step does not see them.\n")
+
+    def ask_redetect(self, count):
+        """Photos with corrections are about to be detected
+        :return: bool - True: detect them again, False: keep them; None: cancelled"""
+        box = QMessageBox(QMessageBox.Question, "Detect tardigrades",
+                          f"{count} photo(s) have corrections or are marked as reviewed.", parent=self)
+        box.setInformativeText("Keep them and detect only the other photos, or detect them again? Detecting again "
+                               "replaces the corrections; a copy is kept in the backup folder of the results.")
+        keep = box.addButton("Keep corrections", QMessageBox.AcceptRole)
+        again = box.addButton("Detect again", QMessageBox.DestructiveRole)
+        box.addButton(QMessageBox.Cancel)
+        box.setDefaultButton(keep)
+        box.exec()
+        return {keep: False, again: True}.get(box.clickedButton())
+
     def start_inference(self):
         """Connected to the 'Detect tardigrades' button - runs inference thread"""
         if self.stop_flag and self.check_folders():
+            self.save_before_run()
+            protected = protected_photos(list_photos(self._folder_path_in), self._folder_path_out)
+            self.redetect = self.ask_redetect(len(protected)) if protected else False
+            if self.redetect is None:
+                return
+            self.reload_photo = True
             self.set_running("Detecting tardigrades")
             self.msg_queue.put("Inference started.\n")
             self.inference_thread = Thread(target=self.inference_worker, daemon=True, args=(lambda: self.stop_proc_threads_flag,))
@@ -337,6 +372,7 @@ class UI(CorrectionTool):
     def start_calc_mass(self):
         """Connected to the 'Measure' button - runs calc mass thread"""
         if self.stop_flag and self.check_folders():
+            self.save_before_run()
             self.set_running("Measuring")
             self.msg_queue.put("Calculating biomass started.\n")
             self.mass_calc_thread = Thread(target=self.calc_mass_worker, daemon=True, args=(lambda: self.stop_proc_threads_flag,))
@@ -345,6 +381,7 @@ class UI(CorrectionTool):
     def start_report(self):
         """Connected to the 'Create report' button - runs report thread"""
         if self.stop_flag and self.check_folders():
+            self.save_before_run()
             self.set_running("Creating the report")
             self.msg_queue.put("Report generation started.\n")
             self.report_thread = Thread(target=self.report_worker, daemon=True, args=(lambda: self.stop_proc_threads_flag,))

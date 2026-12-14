@@ -17,10 +17,20 @@ Check the scale first: an error of the scale changes the biomass about three tim
 measured too short. Then check the keypoints: the width points should be behind the third pair of legs, on the edges of
 the body.
 
-## "Loading labels from file … failed"
+## "No detection results for …"
 
 The photo has no `json` file in the results folder: run *Detect tardigrades* first, or choose the results folder where
 it was run (**File > Choose results folder…**). The objects can still be added by hand.
+
+## "Loading labels from file … failed"
+
+The `json` file of the photo is damaged. Run *Detect tardigrades* again; an older copy may be in the `backup` folder of
+the results.
+
+## "… corrected or detected again after 'Measure'"
+
+The report uses the lengths and biomass of `results.csv`, which is older than the corrections. Run *Measure* and
+*Create report* again.
 
 ## The detection is slow
 

@@ -68,3 +68,74 @@ def test_identified_taxon_goes_to_the_results():
     df, _ = eb.calculate_mass(predicted(1), SCALE, "x.jpg")  # not identified
     assert df["taxon"].iloc[0] == "" and df["taxon_rank"].iloc[0] == ""
     assert eb.identified_taxon({"answers": [], "result": None}) == {"taxon": "", "taxon_rank": ""}
+
+
+@pytest.fixture
+def detection(tmp_path, monkeypatch):
+    """run_inference with a model that finds one tardigrade, in a folder with the photos a.jpg, a.png and b.TIF"""
+    import cv2
+    in_dir, out_dir = tmp_path / "in", tmp_path / "out"
+    in_dir.mkdir()
+    for name in ("a.jpg", "a.png", "b.TIF"):
+        (in_dir / name).write_bytes(cv2.imencode(name[-4:].lower(), np.zeros((50, 60, 3), np.uint8))[1].tobytes())
+    found = {"labels": np.array([6]), "bboxes": np.array([[90, 70, 310, 130]], float),
+             "keypoints": np.array([KPTS], float), "scores": np.array([0.9])}
+    monkeypatch.setattr(eb, "load_yolo", lambda: None)
+    monkeypatch.setattr(eb, "predict_yolo", lambda model, img: found)
+
+    def run(**options):
+        q = queue.Queue()
+        eb.run_inference(Namespace(input_dir=in_dir, output_dir=out_dir), q, lambda: False, "yolo", SCALE, **options)
+        return "".join(q.get() for _ in range(q.qsize()))
+    run.in_dir, run.out_dir = in_dir, out_dir
+    return run
+
+
+def test_detection_writes_a_json_for_every_photo(detection):
+    detection()
+    owners = {p.name: json.loads(p.read_text())["path"].split("/")[-1].split("\\")[-1]
+              for p in detection.out_dir.glob("*.json")}
+    assert owners == {"a.json": "a.jpg", "a.png.json": "a.png", "b.json": "b.TIF"}
+
+
+def test_detection_again_keeps_the_corrections(detection):
+    detection()
+    path = detection.out_dir / "a.json"
+    corrected = {**json.loads(path.read_text()), "annotations": [], "edited": True}
+    path.write_text(json.dumps(corrected))
+    messages = detection()
+    assert json.loads(path.read_text()) == corrected and "1 corrected or reviewed photo(s) kept" in messages
+    assert not (detection.out_dir / "backup").exists()
+
+    messages = detection(redetect=True)
+    assert len(json.loads(path.read_text())["annotations"]) == 1 and "replaced corrections" in messages
+    copies = list((detection.out_dir / "backup").glob("*/*.json"))  # only of the corrected photo
+    assert [c.name for c in copies] == ["a.json"] and json.loads(copies[0].read_text()) == corrected
+
+
+def test_correction_made_during_the_detection_is_kept(detection, monkeypatch):
+    detection()
+    path = detection.out_dir / "b.json"
+    original = eb.predict_yolo
+
+    def correct_meanwhile(model, img):
+        path.write_text(json.dumps({**json.loads(path.read_text()), "annotations": [], "edited": True}))
+        return original(model, img)
+    monkeypatch.setattr(eb, "predict_yolo", correct_meanwhile)
+    assert "Corrections kept" in detection()
+    assert json.loads(path.read_text())["annotations"] == []
+
+
+def test_nothing_to_detect_does_not_load_the_model(detection, monkeypatch):
+    detection()
+    for path in detection.out_dir.glob("*.json"):
+        path.write_text(json.dumps({**json.loads(path.read_text()), "reviewed": True}))
+    monkeypatch.setattr(eb, "load_yolo", lambda: pytest.fail("loaded"))
+    assert "No photos to detect" in detection()
+
+
+def test_damaged_photo_does_not_stop_the_detection(detection):
+    (detection.in_dir / "a.jpg").write_bytes(b"damaged")
+    messages = detection()
+    assert "a.jpg cannot be read" in messages and "Traceback" not in messages
+    assert len(list(detection.out_dir.glob("*.json"))) == 2 and messages.rstrip().endswith("Inference finished.")

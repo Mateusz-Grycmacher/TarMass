@@ -42,7 +42,7 @@ class ReportPDF(FPDF):
     def __init__(self, df, photos, photo_images, settings, folder, icon_path):
         """df: the tardigrades of results.csv; photos: a row per photo (report.photo_summary); photo_images: the
         annotated photos (JPEG bytes, (width, height)) in the order of photos; settings: version, model,
-        skeleton_prior, scale_method, spline"""
+        skeleton_prior, scale_method, spline, changed (names of the photos changed after the measurement)"""
         super().__init__()
         self.df, self.photos, self.photo_images = df, photos, photo_images
         self.settings, self.folder, self.icon_path = settings, folder, icon_path
@@ -144,6 +144,11 @@ class ReportPDF(FPDF):
     def warnings(self):
         photos = self.photos
         messages = []
+        changed = self.settings.get("changed") or []
+        if changed:
+            messages.append(f"{len(changed)} photo(s) were corrected or detected again after the measurement; their "
+                            f"values here are out of date: {shorten(', '.join(changed), 300)}. Run Measure and create "
+                            f"the report again.")
         if len(photos):
             no_scale = photos[photos["scale_um"].isna()]
             if len(no_scale):
@@ -258,7 +263,7 @@ class ReportPDF(FPDF):
             names = [shorten(name, 34) for name in measured["photo"]]
             left = np.zeros(len(measured))
             for group in GROUPS:
-                values = np.array([self.df[(self.df["img_path"].map(lambda p: Path(p).name) == name)
+                values = np.array([self.df[(self.df["photo"] == name)
                                            & (self.df["group"] == group)]["biomass"].sum()
                                    for name in measured["photo"]])
                 ax.barh(names, values, left=left, color=GROUP_COLOURS[group], label=GROUP_NAMES[group],

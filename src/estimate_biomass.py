@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 import logging
+import os
 import time
 import traceback
 from functools import partial
@@ -9,13 +10,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pandas as pd
-import ujson
 
 import keypoints_detector.config as cfg
 from keypoints_detector.morphometry import biomass, calc_dimensions, spline_points
 from keypoints_detector.hrnet.predict import TopDownKeypointDetector, default_pose_model_path, \
     predict as predict_yolo_hrnet
 from keypoints_detector.yolo.predict import load_model as load_yolo, predict as predict_yolo
+from project.photos import (Backup, PhotoError, is_protected, labels_path, list_photos, protected_photos, read_image,
+                            read_json, write_json, write_text)
 from scale_detector.scale_detector import read_scale
 from version import VERSION
 
@@ -101,14 +103,7 @@ def identified_taxon(record):
 
 def prepare_paths(args):
     args.output_dir.mkdir(exist_ok=True, parents=True)
-    images_extensions = ("png", "tif", "jpg", "jpeg")
-
-    images_paths = []
-    for ext in images_extensions:
-        ext_paths = list(args.input_dir.glob(f"*.{ext}"))
-        images_paths.extend(ext_paths)
-
-    return images_paths
+    return list_photos(args.input_dir)
 
 
 def log_error_and_queue(queue, info):
@@ -120,9 +115,20 @@ TOP_DOWN = ("yolo_hrnet", "yolo_dinov2")  # YOLO boxes, then a keypoint model in
 
 
 def run_inference(args, queue, stop, model_name="yolo_hrnet", image_scale=None, scale_method="classifier",
-                  structured=True):
-    """structured: the top-down models decode the heatmaps with the skeleton prior (hrnet/topdown.structured_decode)."""
+                  structured=True, redetect=False):
+    """structured: the top-down models decode the heatmaps with the skeleton prior (hrnet/topdown.structured_decode).
+    redetect: also the photos corrected or reviewed by a person, after a copy of their json to backup/; otherwise they
+    are left as they are."""
     images_paths = prepare_paths(args)
+    if not redetect:
+        kept = set(protected_photos(images_paths, args.output_dir))
+        if kept:
+            images_paths = [path for path in images_paths if path not in kept]
+            queue.put(f"{len(kept)} corrected or reviewed photo(s) kept, not detected again.\n")
+        if not images_paths:
+            queue.put("No photos to detect. Inference finished.\n")
+            return
+    backup = Backup(args.output_dir)
 
     inference_params = {
         "yolo": {
@@ -150,7 +156,10 @@ def run_inference(args, queue, stop, model_name="yolo_hrnet", image_scale=None, 
         for i, img_path in enumerate(images_paths, start=1):
             if stop():
                 break
-            detections[img_path] = model.detect(cv2.imread(str(img_path), 1))
+            try:
+                detections[img_path] = model.detect(read_image(img_path))
+            except PhotoError:  # reported below, with the other photos
+                continue
             queue.put(f"[{i}/{len(images_paths)}] Objects detected: {str(img_path)}\n")
         model.release_roi_model()
 
@@ -160,7 +169,7 @@ def run_inference(args, queue, stop, model_name="yolo_hrnet", image_scale=None, 
             break
 
         try:
-            img = cv2.imread(str(img_path), 1)
+            img = read_image(img_path)
 
             # each image can have a different magnification, so the scale is read per image
             if image_scale is not None:
@@ -195,19 +204,28 @@ def run_inference(args, queue, stop, model_name="yolo_hrnet", image_scale=None, 
                     result_dict["suspect"] = bool(predicted["suspect"][j])
                 out_dict["annotations"].append(result_dict)
 
-            out_path = args.output_dir / (img_path.stem + ".json")
-            ujson.dump(out_dict, out_path.open("w"))
+            out_path = labels_path(img_path, args.output_dir)
+            if is_protected(out_path):
+                if not redetect:  # corrected while the detection was running
+                    queue.put(f"[{i}/{len(images_paths)}] Corrections kept: {str(img_path)}\n")
+                    continue
+                backup.add(out_path)
+            write_json(out_path, out_dict)
             queue.put(f"[{i}/{len(images_paths)}] Image inferenced: {str(img_path)}\n")
 
+        except PhotoError as e:
+            log_error_and_queue(queue, f"[Error!] {e}")
         except:
             log_error_and_queue(queue, traceback.format_exc())
 
+    if backup.folder.is_dir():
+        queue.put(f"The replaced corrections are in {backup.folder}\n")
     if not stop():
         queue.put(f"Inference finished.\n")
 
 
 def run_calc_mass(args, queue, stop, curve_fit_algorithm="quadratic"):
-    json_paths = list(args.output_dir.glob(f"*.json"))
+    json_paths = sorted(args.output_dir.glob("*.json"))
     frames = []
 
     for i, json_path in enumerate(json_paths, start=1):
@@ -216,8 +234,9 @@ def run_calc_mass(args, queue, stop, curve_fit_algorithm="quadratic"):
             break
 
         try:
-            annotation_dict = ujson.load(json_path.open("r"))
-            img_path = Path(annotation_dict["path"])
+            annotation_dict = read_json(json_path)
+            img_path = annotation_dict["path"]
+            annotations = annotation_dict["annotations"]
         except Exception as e:  # not a file of the inference (or broken): skip it
             log_error_and_queue(queue, f"[Error!] Skipping {json_path}: {e}")
             continue
@@ -227,7 +246,7 @@ def run_calc_mass(args, queue, stop, curve_fit_algorithm="quadratic"):
         }
         predicted = {"keypoints": [], "bboxes": [], "labels": [], "scores": [], "suspect": [], "identifications": []}
 
-        for annot in annotation_dict["annotations"]:
+        for annot in annotations:
             predicted["keypoints"].append(annot["keypoints"])
             predicted["bboxes"].append(annot["bbox"])
             predicted["labels"].append(annot["label"])
@@ -244,7 +263,7 @@ def run_calc_mass(args, queue, stop, curve_fit_algorithm="quadratic"):
     # photos without tardigrades give empty frames, which pandas does not want in a concat (FutureWarning)
     filled = [frame for frame in frames if not frame.empty]
     df = pd.concat(filled) if filled else (frames[0] if frames else pd.DataFrame())
-    df.to_csv(args.output_dir / "results.csv", index=False)
+    write_text(args.output_dir / "results.csv", df.to_csv(index=False, lineterminator=os.linesep))
 
     if not stop():
         queue.put(f"Mass calculation finished.\n")
@@ -257,7 +276,7 @@ def visualize(args):
     for img_path in images_paths:
         try:
             start = time.time()
-            img = cv2.imread(str(img_path), 1)
+            img = read_image(img_path)
             image_scale, img = read_scale(img, device="cpu", visualize=True, method="classifier")
             predicted = predict_yolo_hrnet(model, img, model.detect(img))
             results_df, lengths_points = calculate_mass(predicted, image_scale, img_path)

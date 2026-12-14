@@ -10,7 +10,18 @@ measurement. The changes are saved to the `json` file of the photo in the result
 - Double-click a photo in the **Photos** list on the right to open it. The arrow buttons (**Previous photo**, **Next photo**) move between the photos.
 - Zoom in and out with **Ctrl + mouse wheel**.
 - With **Autosave** on, the changes are saved when another photo is opened; otherwise use **Save**, **Ctrl+S** or
-  **File > Save**.
+  **File > Save**. A photo that was only looked at is not written.
+- Tick **Reviewed** under the list when the photo is checked, also if nothing had to be corrected.
+
+## Detecting again
+
+When some photos have corrections, an identification or the *Reviewed* mark, **1. Detect tardigrades** asks what to do:
+
+- **Keep corrections** detects only the other photos;
+- **Detect again** replaces them too, after a copy of their `json` files to `backup/<date and time>` in the results
+  folder. To go back, copy the files from there to the results folder.
+
+The `json` files of version 1.2.0 and older do not say whether they were corrected, so they may be listed as well.
 
 ## What to check
 

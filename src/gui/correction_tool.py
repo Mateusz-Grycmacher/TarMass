@@ -1,7 +1,6 @@
 from collections import defaultdict
 
 import numpy as np
-import ujson
 from PyQt5 import QtGui
 from PyQt5.QtCore import QEvent, QRect, QSizeF, Qt
 from PyQt5.QtWidgets import (QMainWindow, QGraphicsScene, QGraphicsPixmapItem,
@@ -11,10 +10,11 @@ from gui.identification_window import IdentificationWindow
 from gui.theme import PALETTES
 from gui.utils import (HaloEllipseItem, HaloRectItem, InstanceWindow, LabelItem, OutlinedTextItem,
                        TardigradeItem)
+from project.photos import PhotoError, labels_path, read_image, read_json, write_json
 
 SCALE_UNITS = {"nm": 0.001, "µm": 1.0, "mm": 1000.0, "cm": 10000.0}  # in µm
 # fields of the json file written from the scene; the other fields (e.g. score, suspect, inference) are kept as read
-IMAGE_FIELDS = ("path", "scale_value", "scale_bbox", "annotations")
+IMAGE_FIELDS = ("path", "scale_value", "scale_bbox", "annotations", "reviewed")
 ANNOTATION_FIELDS = ("label", "bbox", "keypoints", "identification")
 
 
@@ -38,6 +38,7 @@ class CorrectionTool(QMainWindow):
         self.pen_size = 3
         self.view_size = None
         self.species_key = None  # loaded when the first tardigrade is identified
+        self.saved_state = None  # scene_state() of the opened photo when it was loaded or saved
 
     def initialize_scene(self):
         self.scene = QGraphicsScene()
@@ -60,7 +61,7 @@ class CorrectionTool(QMainWindow):
         # the objects of the previous image go with its scene: an object being drawn must not be followed any more
         self.stop_drawing()
         self.initialize_scene()
-        pixmap = QtGui.QPixmap(str(img_path))
+        pixmap = self.load_pixmap(img_path)
         size = max(pixmap.width(), pixmap.height())
         # visible when the whole photo is shown, but not covering the tardigrade when zoomed
         self.point_size, self.font_size = max(7, round(size / 200)), max(13, round(size / 130))
@@ -75,6 +76,19 @@ class CorrectionTool(QMainWindow):
         self.update_scale_pixels()
         if len(self.image_data):
             self.update_scale_value()
+        self.reviewedBox.setChecked(bool(self.image_data.get("reviewed")))
+        self.saved_state = self.scene_state()
+
+    def load_pixmap(self, img_path):
+        """The photo read as in the detection, so the objects are in their places also on a photo turned by its EXIF
+        orientation"""
+        try:
+            image = np.ascontiguousarray(read_image(img_path))
+        except PhotoError as e:
+            self.msg_queue.put(f"[Error!] {e}\n")
+            return QtGui.QPixmap()
+        height, width = image.shape[:2]
+        return QtGui.QPixmap.fromImage(QtGui.QImage(image.data, width, height, 3 * width, QtGui.QImage.Format_BGR888))
 
     def palette_shown(self, name):
         """Override this method - called with the name of the chosen palette"""
@@ -516,41 +530,71 @@ class CorrectionTool(QMainWindow):
         kpts = [[mouse_x, mouse_y] for _ in range(7)]
         return self.create_tardigrade(class_name, bbox, kpts, self.tard_num)
 
-    def save_points(self):
-        """Save all item changes to the json file corresponding to the current image"""
-        if self.first_image or not self.images_paths:  # no image opened yet
-            return
+    def scene_state(self):
+        """What a person can change on the photo, to see if anything was changed since it was loaded or saved"""
+        category_list = list(self.category_names.values())
+        state = {"reviewed": self.reviewedBox.isChecked(), "scale_value": self.image_data.get("scale_value") or 0.0,
+                 "scale_bbox": [], "tardigrades": {}}
+        for item in self.scene.items():
+            data = item.data(0)
+            if isinstance(item, TardigradeItem):
+                state["tardigrades"][data["value"]] = {
+                    "label": category_list.index(item.get_label().toPlainText()) + 1,
+                    "bbox": self.get_shifted_position(item.get_rectangle()),
+                    "keypoints": [self.get_shifted_position(pt) for pt in item.get_keypoints()],
+                    "identification": data.get("identification")}
+            elif data is not None and data["label"] == "scale":
+                state["scale_value"] = data["value"] or 0.0
+                state["scale_bbox"] = self.get_shifted_position(item)
+        return state
+
+    def photo_opened(self):
+        return bool(self.images_paths) and not self.first_image
+
+    def has_unsaved_changes(self):
+        if not self.photo_opened():
+            return False
         self.scalePixelsSpinBox.interpretText()  # a number typed, but not confirmed yet
+        return self.scene_state() != self.saved_state
+
+    def save_points(self):
+        """Save the changes to the json file of the current image. A photo that was only looked at is not written: it
+        stays as the detection left it."""
+        if not self.has_unsaved_changes():
+            return
+        state = self.scene_state()
+        before = self.saved_state
         img_path = self.images_paths[self.current_image]
         data_path = self.labels_path(img_path)
         # the other fields of the photo (e.g. how it was processed) are kept;
         # the mass calculation needs the scale keys also when the image has no scale
         img_data = {k: v for k, v in self.image_data.items() if k not in IMAGE_FIELDS}
-        img_data.update({"path": str(img_path), "scale_value": self.image_data.get("scale_value") or 0.0,
-                         "scale_bbox": []})
-        category_list = list(self.category_names.values())
-        annotations = []
+        img_data.update({"path": str(img_path), "scale_value": state["scale_value"],
+                         "scale_bbox": state["scale_bbox"]})
+        if any(state[field] != before[field] for field in ("scale_value", "scale_bbox", "tardigrades")):
+            img_data["edited"] = True  # by a person: the detection does not replace this photo without asking
+        if state["reviewed"]:
+            img_data["reviewed"] = True
 
-        for item in self.scene.items():
-            if isinstance(item, TardigradeItem):
-                data = item.data(0) or {}
-                annotation = dict(data.get("extra") or {})  # e.g. the score of the model
-                annotation.update({
-                    "label": category_list.index(item.get_label().toPlainText()) + 1,
-                    "bbox": self.get_shifted_position(item.get_rectangle()),
-                    "keypoints": [self.get_shifted_position(pt) for pt in item.get_keypoints()]})
-                if self.moved(annotation, data.get("loaded")):
-                    annotation.pop("suspect", None)  # the skeleton was corrected by hand
-                if data.get("identification"):
-                    annotation["identification"] = data["identification"]
-                annotations.append(annotation)
+        items = {item.data(0)["value"]: item for item in self.scene.items() if isinstance(item, TardigradeItem)}
+        img_data["annotations"] = []
+        for value in sorted(items):  # the order of the file, so the numbers in results.csv stay
+            data, now, old = items[value].data(0), state["tardigrades"][value], before["tardigrades"].get(value)
+            annotation = dict(data.get("extra") or {})  # e.g. the score of the model
+            annotation.update({field: now[field] for field in ("label", "bbox", "keypoints")})
+            if old is None or any(now[field] != old[field] for field in ("label", "bbox", "keypoints")):
+                annotation["edited"] = True
+            if self.moved(annotation, data.get("loaded")):
+                annotation.pop("suspect", None)  # the skeleton was corrected by hand
+            if now["identification"]:
+                annotation["identification"] = now["identification"]
+            items[value].setData(0, {**data, "extra": {k: v for k, v in annotation.items()
+                                                       if k not in ANNOTATION_FIELDS}})
+            img_data["annotations"].append(annotation)
 
-            elif item.data(0) is not None and item.data(0)["label"] == "scale":
-                img_data["scale_value"] = item.data(0)["value"]
-                img_data["scale_bbox"] = self.get_shifted_position(item)
-
-        img_data["annotations"] = annotations
-        ujson.dump(img_data, data_path.open("w"))
+        write_json(data_path, img_data)
+        self.image_data = img_data
+        self.saved_state = state
         self.msg_queue.put(f"Changes saved to the file: {str(data_path)}.\n")
 
     @staticmethod
@@ -637,8 +681,7 @@ class CorrectionTool(QMainWindow):
     def labels_path(self, img_path):
         """The json file with the objects of an image: in the save directory, where the inference writes it and the
         mass calculation reads it (in the image directory if no save directory is chosen)"""
-        out_dir = getattr(self, "_folder_path_out", None)
-        return (out_dir if out_dir else img_path.parent) / (img_path.stem + ".json")
+        return labels_path(img_path, getattr(self, "_folder_path_out", None) or img_path.parent)
 
     def create_img_objects(self, img_path):
         """
@@ -646,8 +689,12 @@ class CorrectionTool(QMainWindow):
         :param img_path: Path
         """
         data_path = self.labels_path(img_path)
+        if not data_path.is_file():
+            self.image_data = {"path": str(img_path), "scale_value": 0.0, "scale_bbox": [], "annotations": []}
+            self.msg_queue.put(f"No detection results for {img_path.name} yet.\n")
+            return
         try:
-            self.image_data = ujson.load(data_path.open("rb"))
+            self.image_data = read_json(data_path)
             if len(self.image_data.get("scale_bbox") or []) == 4:
                 self.create_scale(self.image_data["scale_bbox"])
             else:  # the scale was not found: the tardigrades can still be corrected, the scale added

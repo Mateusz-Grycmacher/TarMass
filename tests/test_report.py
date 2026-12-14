@@ -167,3 +167,59 @@ def test_report_without_identifications_has_no_taxa_table(tmp_path, icon, monkey
     monkeypatch.setattr(report_pdf.ReportPDF, "heading", lambda self, text: (headings.append(text), original(self, text))[1])
     generate_report(args, icon, queue.Queue(), lambda: False)
     assert "Per group" in headings and "Identified taxa" not in headings
+
+
+def report_of(args, icon):
+    q = queue.Queue()
+    generate_report(args, icon, q, lambda: False)
+    return drain(q), pd.read_csv(args.output_dir / "report/summary_per_photo.csv")
+
+
+def test_measurements_are_found_after_the_folder_is_moved(tmp_path, icon):
+    args = make_dataset(tmp_path)
+    moved = tmp_path / "moved"
+    args.input_dir.rename(moved)
+    _, summary = report_of(Args(moved, args.output_dir), icon)
+    assert list(summary["measured"]) == [3, 3]
+
+
+def test_photo_of_the_same_name_in_another_folder_has_no_measurements(tmp_path, icon):
+    args = make_dataset(tmp_path)
+    other = tmp_path / "other"
+    other.mkdir()
+    cv2.imwrite(str(other / "img0.jpg"), np.zeros((300, 500, 3), np.uint8))
+    _, summary = report_of(Args(other, args.output_dir), icon)
+    assert list(summary["measured"]) == [0]
+
+
+def test_warning_when_a_photo_was_corrected_after_the_measurement(tmp_path, icon, monkeypatch):
+    import os
+    from report import pdf as report_pdf
+    args = make_dataset(tmp_path)
+    measured = (args.output_dir / "results.csv").stat().st_mtime
+    for k in range(2):
+        os.utime(args.output_dir / f"img{k}.json", (measured - 5, measured - 5))
+    assert "after 'Measure'" not in report_of(args, icon)[0]
+    os.utime(args.output_dir / "img1.json", (measured + 5, measured + 5))
+    texts = []
+    original = report_pdf.ReportPDF.multi_cell
+    monkeypatch.setattr(report_pdf.ReportPDF, "multi_cell",
+                        lambda self, w, h, text, *a, **k: (texts.append(text), original(self, w, h, text, *a, **k))[1])
+    assert "1 photo(s) were corrected or detected again after 'Measure'" in report_of(args, icon)[0]
+    assert any("out of date: img1" in text for text in texts)
+
+
+def test_report_of_a_turned_photo_and_of_two_photos_of_one_name(tmp_path, icon):
+    from PIL import Image
+    args = make_dataset(tmp_path)
+    exif = Image.Exif()
+    exif[274] = 6
+    Image.new("RGB", (600, 400)).save(args.input_dir / "img0.jpg", exif=exif)  # shown 400 x 600
+    Image.new("RGB", (600, 400)).save(args.input_dir / "img0.png")
+    js = ujson.load((args.output_dir / "img0.json").open())
+    for name, target in (("img0.jpg", "img0.json"), ("img0.png", "img0.png.json")):
+        (args.output_dir / target).write_text(ujson.dumps({**js, "path": str(args.input_dir / name)}))
+    report_of(args, icon)
+    images = args.output_dir / "report/images"
+    assert Image.open(images / "img0_results.jpg").size == (400, 600)
+    assert Image.open(images / "img0.png_results.jpg").size == (600, 400)

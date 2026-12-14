@@ -1,6 +1,6 @@
 # Quick start
 
-From a folder of photos to the biomass report. The photos can be `png`, `tif`, `jpg` or `jpeg`; each should show the
+From a folder of photos to the biomass report. The photos can be `png`, `tif`, `tiff`, `jpg` or `jpeg`; each should show the
 scale bar of the microscope with its value, or the scale has to be entered by hand
 (see [Photos without a scale bar](correcting.md#photos-without-a-scale-bar)).
 
