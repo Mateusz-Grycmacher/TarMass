@@ -10,7 +10,7 @@ from species_key import testset as ts
 
 LINEAGES = {
     "Macrobiotus": {"class": "Eutardigrada", "family": "Macrobiotidae", "genus": "Macrobiotus"},
-    "Dianea": {"class": "Eutardigrada", "family": "Hypsibiidae", "genus": "Dianea"},
+    "Halobiotus": {"class": "Eutardigrada", "family": "Halobiotidae", "genus": "Halobiotus"},
     "Echiniscus": {"class": "Heterotardigrada", "family": "Echiniscidae", "genus": "Echiniscus"},
     "Batillipes": {"class": "Heterotardigrada", "family": "Batillipedidae", "genus": "Batillipes"},
 }
@@ -23,7 +23,7 @@ def key():
 
 @pytest.fixture
 def datasets(tmp_path):
-    taxa = {"annotate_eutar": ["Macrobiotus", "Macrobiotus hufelandi", "Macrobiotus", "Dianea", "Parachela"],
+    taxa = {"annotate_eutar": ["Macrobiotus", "Macrobiotus hufelandi", "Macrobiotus", "Halobiotus", "Parachela"],
             "annotate_heter": ["Echiniscus testudo", "Batillipes"]}
     for name, names in taxa.items():
         (tmp_path / name).mkdir()
@@ -41,7 +41,7 @@ def datasets(tmp_path):
 def test_build(datasets, tmp_path):
     out = tmp_path / "key_test"
     truth = ts.build(out, LINEAGES, 4, datasets)
-    assert sorted(t["lineage"]["genus"] for t in truth.values()) == ["Dianea", "Echiniscus", "Macrobiotus", "Macrobiotus"]
+    assert sorted(t["lineage"]["genus"] for t in truth.values()) == ["Echiniscus", "Halobiotus", "Macrobiotus", "Macrobiotus"]
     for name in truth:  # nothing in the folder of the photos tells the taxon
         text = (out / "photos" / f"{name}.json").read_text()
         annotation, = json.loads(text)["annotations"]
@@ -49,7 +49,7 @@ def test_build(datasets, tmp_path):
         assert annotation["label"] == ts.PLACEHOLDER_LABEL and not any(genus in text for genus in LINEAGES)
     with pytest.raises(SystemExit):
         ts.build(out, LINEAGES, 4, datasets)
-    assert len(ts.select([{"file_name": str(i), "taxon": "Dianea"} for i in range(9)], LINEAGES, 4)) == 4
+    assert len(ts.select([{"file_name": str(i), "taxon": "Halobiotus"} for i in range(9)], LINEAGES, 4)) == 4
 
 
 def record(key, *answers):
@@ -65,7 +65,7 @@ def test_judge(key):
     assert right["outcome"] == "right" and right["result"] == ("family", "Echiniscidae") and right["kept"]
     wrong = ts.judge(key, plates, LINEAGES["Macrobiotus"])
     assert wrong["outcome"] == "wrong" and wrong["contradicting"] == ["dorsal_plates"] and wrong["kept"] is False
-    unknown = ts.judge(key, record(key, ("dorsal_plates", "absent")), LINEAGES["Dianea"])
+    unknown = ts.judge(key, record(key, ("cephalic_cirri", "absent")), LINEAGES["Halobiotus"])
     assert unknown["outcome"] == "right" and unknown["result"][0] == "class" and unknown["in_key"] is False
 
 
@@ -104,7 +104,7 @@ def test_closeups(key, tmp_path):
         assert len(animal.record["photos"]) == len(truth[animal.id]["photos"])
         assert all(cv2.imread(str(f)) is not None for f in specimen_files(animal))
     assert not ts.evaluate(key, out)[0]  # no answers yet
-    animals[0].record.update(record(key, ("dorsal_plates", "absent")))
+    animals[0].record.update(record(key, ("cephalic_cirri", "absent")))
     save_specimens(out / "results", animals)
     rows, _ = ts.evaluate(key, out)
     assert rows[animals[0].id]["outcome"] == "right"

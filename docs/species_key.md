@@ -25,15 +25,25 @@ Coverage:
 
 | Group | Level | Source |
 | --- | --- | --- |
-| Eutardigrada | 42 of the 80 genera accepted in WoRMS | Bingemer & Hohberg (2017), key to the eutardigrades of European soils; Pilato & Binda (2010), keys to the genera of Milnesiidae, Eohypsibiidae, Calohypsibiidae, Macrobiotidae and the claw types of Murrayidae; later articles for single genera, named in the key |
-| Heterotardigrada | family Echiniscidae only | Gąsiorek & Michalczyk (2020), Gąsiorek et al. (2020) |
+| Eutardigrada | 78 of the 80 genera accepted in WoRMS | Bingemer & Hohberg (2017), key to the eutardigrades of European soils; Pilato & Binda (2010), keys to the genera of Milnesiidae, Eohypsibiidae, Calohypsibiidae, Macrobiotidae and the claw types of Murrayidae; Gąsiorek et al. (2019), genera of Isohypsibioidea; later articles for single genera, named in the key |
+| Heterotardigrada of the land | 23 of 24 genera: 22 of Echiniscidae, and Oreella | Gąsiorek & Michalczyk (2020), Claxton & Kristensen (2011), and articles on single genera, named in the key |
 | All | ranks above the genus | WoRMS (World List of Tardigrada) |
 
 Limits of the current key:
 
-- Most genera of Hypsibiidae and Isohypsibiidae outside European soils are missing, e.g. Thulinius, Pseudobiotus,
-  Dianea, Acutuncus and Mixibius.
-- The genera of Echiniscidae (Echiniscus, Pseudechiniscus, ...) are missing, so an echiniscid ends in the family.
+- Marine tardigrades are not in the key, so an aquatic heterotardigrade gets a wrong result or none.
+- Genera that are left out: Fujiscon (Pilato & Binda do not accept it), Emydium (a doubtful name from 1840) and Halobiotus
+  (lives in the sea).
+- Genera described in articles but not yet in WoRMS, such as Parahypsibius and Arctodiphascon, are not in the key. Their
+  animals end in the older genus or near it (Hypsibius, Diphascon).
+- Rare genera with only a few known traits: Cryoconicus, Insulobius, Kararehius, Kopakaius, Microhypsibius, Thalerius and
+  Zealandiscus. Their full descriptions are not open, so the key knows only what an abstract or a later article says.
+- The genera of Echiniscidae differ in small details of the plates, the eyes and the colour. The colour and often the
+  eyes are lost on a slide, so a mounted animal often ends in the family.
+- Some traits of the new genera come from an abstract or from the description of one species, named in the sources.
+- Pairs that the key can hardly tell apart: Acutuncus and Mixibius, Bertolanius and Austeruseus, Macrobiotus and
+  Sisubiotus, Ramazzottius and Notahypsibius, Itaquascon and Raribius, Adropion, Guidettion
+  and Kararehius, Astatumen and Insulobius.
 - Macrobiotus and Mesobiotus are separated by the number of macroplacoids (two or three), so a wrong count gives the other
   genus. Macrobiotus is meant in its present, narrower sense: older works put species of Mesobiotus in it.
 - Ramazzottius and Sarascon differ in the key only in the shape of the claws.
@@ -106,6 +116,13 @@ The class predicted by the keypoint detector (eutar/heter) is not an input of th
 from few, little varied examples, so it may call some Echiniscoidea Eutardigrada. The key decides the class from
 the traits.
 
+### Common and rare genera
+
+The same answers often fit a common genus and a few rare ones. The ranking therefore also counts how often a genus is
+found: its number of records in GBIF (`records`), as the fourth root, so a genus with 10 records counts about 5 times
+less than one with 10 000. This only orders the candidates and the questions. Which genera are still candidates, and so the
+result, depends on the answers alone.
+
 ## Test set
 
 `species_key/testset.py` tests the key on the annotated internet photos whose genus is known (from src):
@@ -139,6 +156,6 @@ their best photos, so expect better results here than on everyday photos.
 
 ## Next steps
 
-- Add the genera of Echiniscidae and other Heterotardigrada from open sources.
+- Have the traits of the genera checked by a taxonomist, first those of Echiniscidae.
 - Add drawings or photos of the trait states.
 - Answer the test set and extend the key where it fails.

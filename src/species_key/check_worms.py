@@ -26,8 +26,8 @@ def _get(path):
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
                 return json.load(response) if response.status == 200 else []
-        except urllib.error.HTTPError as e:  # WoRMS sometimes answers 500 to a query it answers a moment later
-            if e.code < 500 or attempt == ATTEMPTS - 1:
+        except urllib.error.URLError as e:  # WoRMS sometimes times out or answers 500 to a query it answers a moment later
+            if getattr(e, "code", 500) < 500 or attempt == ATTEMPTS - 1:
                 raise
             time.sleep(3 * (attempt + 1))
 

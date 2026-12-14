@@ -70,6 +70,7 @@ class Taxon:
     traits: dict  # trait id -> frozenset of states the taxon can show; a trait not listed is unknown
     sources: tuple
     note: str = ""
+    records: int = 0  # occurrences in GBIF: how often the taxon is found
 
 
 @dataclass(frozen=True)
@@ -147,8 +148,11 @@ def parse_key(data, images_dir=None):
         for sid in x["sources"]:
             if sid not in sources:
                 raise KeyFileError(f"taxon {xid}: unknown source {sid}")
+        records = x.get("records", 0)
+        if not isinstance(records, int) or records < 0:
+            raise KeyFileError(f"taxon {xid}: records must be a number of occurrences, not {records!r}")
         taxa[xid] = Taxon(id=xid, name=x["name"], rank=x["rank"], lineage=lineage, traits=values,
-                          sources=tuple(x["sources"]), note=x.get("note", ""))
+                          sources=tuple(x["sources"]), note=x.get("note", ""), records=records)
     return Key(name=data["name"], version=str(data["version"]), scope=data["scope"], sources=sources,
                traits=traits, taxa=taxa)
 

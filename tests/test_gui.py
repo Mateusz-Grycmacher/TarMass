@@ -441,6 +441,12 @@ def test_identification_panel_walks_the_key(window):
     assert win.candidatesTable.rowCount() == len(win.key.taxa)
     assert win.record() is None  # nothing answered
 
+    trait = win.current_trait().id
+    win.skip()  # the suggested trait cannot be seen
+    assert "cannot see" in win.trait_item(trait).text() and win.current_trait().id != trait
+    win.undo()
+    assert win.current_trait().id == trait and not answered_traits(win)
+
     win.choose_trait("claws")
     tick(win, "none")
     assert win.answerButton.isEnabled()
@@ -448,13 +454,7 @@ def test_identification_panel_walks_the_key(window):
     names = {win.candidatesTable.item(r, 0).text() for r in range(win.candidatesTable.rowCount())}
     assert {"Apodibius", "Necopinatum"} <= names and "Milnesium" not in names
     assert win.trait_item("claws").text() == "Claws on the legs\nnone" and answered_traits(win) == ["claws"]
-    assert win.current_trait().id != "claws"  # answered: not suggested again
-
-    trait = win.current_trait().id
-    win.skip()  # the suggested trait cannot be seen
-    assert "cannot see" in win.trait_item(trait).text() and win.current_trait().id != trait
-    win.undo()
-    assert win.current_trait().id == trait and answered_traits(win) == ["claws"]
+    assert win.current_trait() is None  # only two clawless genera are left, told apart by their mouth parts
 
     win.choose_trait("ventral_lamina")
     tick(win, "present")
@@ -670,14 +670,14 @@ def test_animal_from_several_photos(animals):
     assert tab.animalsList.count() == 1 and tab.panel.isEnabled()
     assert [p["view"] for p in tab.panel.photos] == ["claws", "mouth", "whole"]
     assert "Animal 1" in tab.photosList.item(0).text() and "Animal 1" not in tab.photosList.item(2).text()
-    answer(tab, "dorsal_plates", "absent")
+    answer(tab, "cephalic_cirri", "absent")
     assert "class Eutardigrada" in tab.animalsList.item(0).text()
 
     make_animal(tab, 2)  # another animal has its own answers
     assert tab.animalsList.currentRow() == 1 and not answered_traits(tab.panel)
     answer(tab, "dorsal_plates", "present")
     tab.animalsList.setCurrentRow(0)
-    assert "absent" in tab.panel.trait_item("dorsal_plates").text()
+    assert "absent" in tab.panel.trait_item("cephalic_cirri").text()
     tab.photosList.item(2).setSelected(True)
     tab.add_to_animal()
     assert len(tab.panel.photos) == 4 and tab.photosList.item(2).text().endswith("Animal 1, Animal 2")
@@ -689,7 +689,7 @@ def test_animal_from_several_photos(animals):
     assert [s["identification"]["result"]["name"] for s in saved] == ["Eutardigrada", "Echiniscidae"]
     w.tabWidget.setCurrentWidget(w.controlTab)
     w.tabWidget.setCurrentWidget(w.identificationTab)  # read again
-    assert tab.animalsList.count() == 2 and answered_traits(tab.panel) == ["dorsal_plates"]
+    assert tab.animalsList.count() == 2 and answered_traits(tab.panel) == ["cephalic_cirri"]
 
 
 def test_identification_panel_fits_in_the_tab(animals):
@@ -780,7 +780,7 @@ def test_identify_a_detected_tardigrade(animals, monkeypatch):
     assert w.tabWidget.currentWidget() is w.identificationTab and "tardigrade 2" in tab.panel.titleLabel.text()
     assert tab.panel.view.item.pixmap().width() == 260  # the box (200 px) with 15 % on each side
     assert not tab.panel.removePhotoButton.isEnabled()
-    answer(tab, "dorsal_plates", "absent")
+    answer(tab, "cephalic_cirri", "absent")
     assert taxa(path) == [None, {"rank": "class", "name": "Eutardigrada"}]
     assert tard.get_rectangle().toolTip().startswith("Identified:")
     assert not (results / "identification/specimens.json").exists()  # only in the json of the photo
@@ -803,7 +803,7 @@ def test_identify_without_autosave(animals):
     w.autosaveBox.setChecked(False)
     open_photo(w, 2)
     identify(w, 0)
-    answer(tab, "dorsal_plates", "absent")
+    answer(tab, "cephalic_cirri", "absent")
     assert "Autosave is off" in tab.panel.titleLabel.text() and taxa(results / "2.json") == [None, None]
     w.save_points()
     assert taxa(results / "2.json")[0]["name"] == "Eutardigrada"
@@ -816,7 +816,7 @@ def test_identification_tab_after_the_photos_are_detected_again(animals):
     identify(w, 0)
     w.reload_photo = True
     w.set_finished()
-    answer(tab, "dorsal_plates", "absent")
+    answer(tab, "cephalic_cirri", "absent")
     assert taxa(results / "2.json")[0]["name"] == "Eutardigrada"
 
 

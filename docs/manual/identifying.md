@@ -8,8 +8,9 @@ The **Identification** bookmark walks an identification key to the genera for on
 the animal; the key asks one trait at a time, shows which genera remain, and saves your answers. The photos need no
 detection, so close-ups of the claws or the mouth can be used as they are.
 
-The key covers 42 genera of Eutardigrada, after Bingemer & Hohberg (2017) and Pilato & Binda (2010). Heterotardigrada
-go only to the family Echiniscidae, because its genera are not in the key yet. The class found by the detection is not
+The key covers 101 genera, almost all that live on land: 78 of Eutardigrada and 23 of Heterotardigrada (22 armoured
+genera of Echiniscidae, and Oreella). Marine tardigrades are not in it. An animal of a genus that the key does not have can end
+in a similar one. The class found by the detection is not
 used: the key decides from your answers only. Check the result against the sources named in the bookmark.
 
 ## One animal from several photos
@@ -84,10 +85,13 @@ photos show nothing more that separates the genera, the bookmark names the close
 
 ## The candidates
 
-- The table lists the remaining genera with their share of the weight, best first.
+- The table lists the remaining genera with their shares, best first. Of genera that fit the answers equally well, the one
+  found more often (by its records in GBIF) comes first; a rare genus is never removed for being rare.
 - The line above it shows the lowest taxon all of them belong to, e.g. *So far: family Macrobiotidae*.
 - Click a genus to see its classification, how each answer agrees with it (✓ agrees, ✗ disagrees, ? not known in the
   key) and its sources.
+- The genera of armoured tardigrades differ in the plates, the eyes and the colour. The colour, and often the eyes, are lost
+  on a slide, so note them while the animal is fresh.
 - A genus whose trait is not known in the key is kept, usually below the genera known to show it. A few genera have only a
   few traits in the key, so the result may stay above the genus.
 

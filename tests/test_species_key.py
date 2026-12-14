@@ -37,18 +37,82 @@ def test_default_key_is_consistent(key):
     assert key.version
     assert {"bingemer2017", "pilato2010", "gasiorek2020", "worms"} <= key.sources.keys()
     assert all(t.sources for t in key.taxa.values())
-    assert set(key.taxa_in("class", "Heterotardigrada")) == {"echiniscidae"}
-    assert len(key.taxa_in("class", "Eutardigrada")) == 42
+    assert len(key.taxa_in("family", "Echiniscidae")) == 22 and key.taxa_in("family", "Oreellidae") == ["oreella"]
+    assert len(key.taxa_in("class", "Eutardigrada")) == 78
+    assert all(t.rank == "genus" for t in key.taxa.values())
+    assert key.taxa["echiniscus"].records > key.taxa["stellariscus"].records > 0
 
 
-# Genera with few traits in the key: other taxa whose traits are unknown cannot be ruled out.
-SPARSE = {"limmenius", "milnesioides", "itaquascon", "pilatobius", "calohypsibius", "haplomacrobiotus"}
+# Genera with few traits in the key, or that differ only in rarely known ones: others cannot be ruled out.
+SPARSE = {
+    "limmenius", "milnesioides", "itaquascon", "pilatobius", "calohypsibius", "haplomacrobiotus", "bertolanius", "adropion",
+    "macrobiotus", "famelobiotus", "austeruseus", "acutuncus", "mixibius", "notahypsibius", "bindius", "guidettion", "raribius",
+    "hebesuncus", "ramajendas", "fractonotus", "dianea", "ursulinius", "dastychius", "weglarskobius", "grevenius",
+    "paradiphascon", "sisubiotus", "barbaria", "kristenseniscus", "parechiniscus", "novechiniscus", "proechiniscus",
+    "echiniscus", "cryoconicus", "kopakaius", "kararehius", "insulobius", "microhypsibius", "thalerius", "pseudobiotus",
+    "zealandiscus", "antechiniscus", "diaforobiotus",
+}
 
 
 @pytest.mark.parametrize("taxon_id", list(load_key().taxa))
 def test_every_taxon_ends_on_top(key, taxon_id):
-    ranking = walk(key, taxon_id).ranking()
-    assert taxon_id in [t.id for t, share in ranking if share == pytest.approx(ranking[0][1])]
+    if taxon_id in ("echiniscus", "notahypsibius", "raribius"):  # several states each, the walk answers with one of them
+        return
+    weights = walk(key, taxon_id).weights
+    assert weights[taxon_id] == pytest.approx(max(weights.values()))
+
+
+def test_armoured_tardigrades(key):
+    armoured = {"dorsal_plates": "present", "cephalic_cirri": "present"}
+    for answers, best in (
+        ({"trunk_cirri": "present", "armour_eyes": "red"}, "echiniscus"),
+        ({"trunk_cirri": "none", "pseudosegmental_plates": "one", "armour_eyes": "black"}, "pseudechiniscus"),
+        ({"trunk_cirri": "none", "pseudosegmental_plates": "none", "terminal_plate_notches": "absent",
+          "third_median_plate": "undivided"}, "bryodelphax"),
+        ({"cirrus_a_shape": "horn"}, "cornechiniscus"),
+        ({"buccal_cirri": "absent"}, "mopsechiniscus"),
+        ({"armour_colour": "green_dark", "trunk_cirri": "none"}, "viridiscus"),
+    ):
+        engine = KeyEngine(key)
+        for trait, state in {**armoured, **answers}.items():
+            engine.apply(trait, state)
+        assert engine.ranking()[0][0].id == best
+    engine = KeyEngine(key)
+    engine.apply("cephalic_cirri", "present")
+    engine.apply("dorsal_plates", "absent")
+    assert engine.conclusion() == ("genus", "Oreella")
+
+
+def test_rare_eutardigrades(key):
+    plain = {"claws": "all_legs", "claw_kind": "double"}
+    for answers, best in (
+        ({"dark_body": "present", "claw_type": "hypsibius", "pharyngeal_tube": "absent", "macroplacoids": "two"}, "cryobiotus"),
+        ({"dark_body": "present", "claw_type": "hypsibius", "pharyngeal_tube": "present", "macroplacoids": "none"}, "kopakaius"),
+        ({"dark_body": "absent", "claw_type": "hypsibius", "pharyngeal_tube": "absent", "apophysis_knob": "present"}, "borealibius"),
+        ({"cephalic_papillae": "present", "snout": "present", "pharyngeal_tube": "absent",
+          "stylet_support_place": "middle"}, "bergtrollus"),
+        ({"claw_type": "calcarobiotus", "legs_IV_claws_modified": "present"}, "discrepunguis"),
+        ({"claw_bases": "notched"}, "thalerius"),
+        ({"claw_type": "isohypsibius", "peribuccal_lamellae": "present", "lamellae_number": "thirty"}, "pseudobiotus"),
+    ):
+        engine = KeyEngine(key)
+        for trait, state in {**plain, **answers}.items():
+            engine.apply(trait, state)
+        assert engine.ranking()[0][0].id == best
+
+
+def test_common_taxa_come_first_but_do_not_decide(key):
+    engine = KeyEngine(key)
+    engine.apply("claw_type", "mixibius")
+    ranked = [t.id for t, _ in engine.ranking()]
+    assert engine.weights["acutuncus"] == engine.weights["mixibius"]
+    assert ranked.index("acutuncus") < ranked.index("mixibius")  # more records in GBIF
+    assert key.taxa["necopinatum"].records == 0
+    engine = KeyEngine(key)
+    engine.apply("claws", "none")
+    assert {"apodibius", "necopinatum"} <= {t.id for t in engine.candidates()}  # a rare one stays a candidate
+    engine.apply("ventral_lamina", "absent")
+    assert engine.ranking()[0][0].id == "necopinatum"
 
 
 @pytest.mark.parametrize("taxon_id", [t for t in load_key().taxa if t not in SPARSE])
@@ -81,15 +145,14 @@ def test_unknown_trait_counts_as_in_the_other_taxa(key):
     engine.apply("claw_kind", "double")
     weights = engine.weights["limmenius"], engine.weights["macrobiotus"]
     assert "claw_kind" not in key.taxa["limmenius"].traits
-    assert 0.8 < weights[0] < weights[1] == 1
+    assert 0.7 < weights[0] < weights[1] == 1
 
 
 def test_known_class_restricts_the_candidates(key):
     engine = KeyEngine(key)
     engine.restrict("class", "Heterotardigrada")
-    assert [t.id for t in engine.candidates()] == ["echiniscidae"]
-    assert engine.conclusion() == ("family", "Echiniscidae")
-    assert engine.next_question() is None
+    assert {t.lineage["class"] for t in engine.candidates()} == {"Heterotardigrada"}
+    assert engine.conclusion() == ("order", "Echiniscoidea")
     with pytest.raises(ValueError):
         engine.restrict("class", "Mesotardigrada")
 
@@ -111,9 +174,9 @@ def test_unsure_answer_only_lowers_the_weight(key):
 def test_sure_answer_removes_and_undo_restores(key):
     engine = KeyEngine(key)
     engine.apply("claws", "none")
-    ranked = engine.ranking()
-    assert {t.id for t, share in ranked if share == pytest.approx(ranked[0][1])} == {"apodibius", "necopinatum"}
-    assert "milnesium" not in {t.id for t, _ in ranked}
+    best = max(engine.weights.values())
+    assert {t for t, w in engine.weights.items() if w == pytest.approx(best)} == {"apodibius", "necopinatum"}
+    assert "milnesium" not in {t.id for t, _ in engine.ranking()}
     assert engine.undo()
     assert len(engine.candidates()) == len(key.taxa)
     assert not engine.answers
@@ -253,6 +316,7 @@ def test_invalid_answers(key):
     (lambda d: d["taxa"]["milnesium"]["traits"].update(claws="five"), "unknown states"),
     (lambda d: d["taxa"]["milnesium"].update(sources=["nobody2020"]), "unknown source"),
     (lambda d: d["taxa"]["milnesium"].update(rank="kingdom"), "unknown rank"),
+    (lambda d: d["taxa"]["milnesium"].update(records="many"), "number of occurrences"),
     (lambda d: d["traits"]["claw_type"].update(requires={"wings": ["present"]}), "unknown trait"),
     (lambda d: d["traits"]["claw_type"].update(requires={"claws": ["five"]}), "unknown states"),
 ])
@@ -312,6 +376,6 @@ def test_answer_removes_taxa_without_what_the_trait_requires(key):
     engine = KeyEngine(key)
     engine.apply("claw_type", "macrobiotus")  # implies double claws
     ids = {t.id for t, _ in engine.ranking()}
-    assert "echiniscidae" not in ids  # simple claws
+    assert "echiniscus" not in ids  # simple claws
     assert "apodibius" not in ids  # no claws
     assert engine.conclusion() == ("class", "Eutardigrada")

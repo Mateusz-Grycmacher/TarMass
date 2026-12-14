@@ -64,7 +64,7 @@ image ──► scale detection ──► species detection + anatomical keypoin
 - Automatic scale reading, so no manual calibration is needed
 - Interactive correction and annotation tool (PyQt5)
 - PDF reports with biomass statistics
-- Experimental: identification with a key to 42 genera of Eutardigrada, from photos of one animal and your answers about its traits; the key has [not been checked by a taxonomist yet](docs/species_key.md)
+- Experimental: identification with a key to 101 genera of Eutardigrada and land Heterotardigrada, from photos of one animal and your answers about its traits; the key has [not been checked by a taxonomist yet](docs/species_key.md)
 - Runs in Docker, or installed on Windows (PyInstaller + Inno Setup, the ONNX models on the CPU); without a GPU the models run with ONNX Runtime
 
 ## ML engineering

@@ -13,6 +13,10 @@ A sure answer (confidence 1) removes the taxa that cannot show A, an unsure one 
 can be outweighed by later answers instead of ending in a wrong branch. A taxon whose trait is unknown is kept,
 but below the taxa known to show A. A taxon that cannot have the trait at all, because it lacks what the trait
 requires (e.g. a claw type when its claws are simple), counts as not showing A.
+
+Many genera differ in traits that are rarely seen on a photo, so the same answers often fit a common genus and a few rare
+ones. The ranking therefore also counts how often a taxon is found (_prior), which only orders the taxa: what is
+still a candidate, and so the conclusion, depends on the answers alone.
 """
 import math
 from dataclasses import dataclass
@@ -58,6 +62,13 @@ def _typical(trait, taxa):
     return {s: n / total for s, n in seen.items()}
 
 
+def _prior(taxa):
+    """taxon id -> how common it is against the most common one (0-1), from its number of records. The fourth root keeps the
+    difference small: a genus with 10 records counts about 5 times less than one with 10 000."""
+    most = max(t.records for t in taxa) + 10
+    return {t.id: ((t.records + 10) / most) ** 0.25 for t in taxa}
+
+
 def _entropy(weights):
     total = sum(weights)
     if total <= 0:
@@ -70,7 +81,8 @@ class KeyEngine:
         self.key = key
         self.min_ratio = min_ratio  # weight, relative to the best taxon, below which a taxon is no longer a candidate
         self.typical = {tid: _typical(trait, key.taxa.values()) for tid, trait in key.traits.items()}
-        self.weights = {t: 1.0 for t in key.taxa}
+        self.prior = _prior(key.taxa.values())
+        self.weights = {t: 1.0 for t in key.taxa}  # from the answers alone
         self.answers = []
         self.skipped = set()
         self._history = []
@@ -178,17 +190,18 @@ class KeyEngine:
     # --- candidates
 
     def ranking(self):
-        """(taxon, share of the total weight) of all taxa with a weight, best first."""
-        total = sum(self.weights.values())
+        """(taxon, share) of all taxa with a weight, best first: the weight and how common the taxon is."""
+        scores = {t: w * self.prior[t] for t, w in self.weights.items()}
+        total = sum(scores.values())
         if total <= 0:
             return []
-        ranked = [(self.key.taxa[t], w / total) for t, w in self.weights.items() if w > 0]
+        ranked = [(self.key.taxa[t], x / total) for t, x in scores.items() if x > 0]
         return sorted(ranked, key=lambda x: (-x[1], x[0].name))
 
     def candidates(self):
-        """Taxa whose weight is at least min_ratio of the best one, best first."""
-        ranked = self.ranking()
-        return [t for t, share in ranked if share >= self.min_ratio * ranked[0][1]] if ranked else []
+        """Taxa whose weight is at least min_ratio of the best one, in the order of the ranking."""
+        limit = self.min_ratio * max(self.weights.values())
+        return [t for t, _ in self.ranking() if self.weights[t.id] >= limit]
 
     def conclusion(self):
         """(rank, name) of the lowest taxon all candidates belong to, e.g. ("family", "Macrobiotidae");
@@ -245,7 +258,7 @@ class KeyEngine:
         return self._unmet_requirement(self.key.traits[trait_id], [t.id for t in self.candidates()])
 
     def _gain(self, trait, alive):
-        weights = [self.weights[t] for t in alive]
+        weights = [self.weights[t] * self.prior[t] for t in alive]
         total = sum(weights)
         posterior = {s: [] for s in trait.states}
         for t, w in zip(alive, weights):
