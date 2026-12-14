@@ -45,7 +45,8 @@ The `json` files of version 1.2.0 and older do not say whether they were correct
   first corner of the rectangle, move the mouse and click again to place the second corner. The 7 keypoints are placed
   in the rectangle; drag them to the body.
 - **Delete** a tardigrade: click its rectangle, label or a keypoint and press **Delete** (or the **Delete** key).
-- **Identify** a tardigrade: click it and press **Identify** (see [Identifying the tardigrades](identifying.md)).
+- **Identify** a tardigrade: click it and press **Identify**; it opens in the **Identification** bookmark
+  (see [Identifying the tardigrades](identifying.md)).
 
 ## The scale
 

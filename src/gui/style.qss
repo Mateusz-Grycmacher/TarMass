@@ -1,6 +1,6 @@
 /* @ICONS@ is replaced with the folder of the icons (theme.py) */
 QWidget { color: #1F2933; font-size: 13px; }
-QMainWindow, QWidget#controlTab, QWidget#correctionToolTab, QWidget#leftPanel { background: #F5F7F8; }
+QMainWindow, QWidget#controlTab, QWidget#correctionToolTab, QWidget#identificationTab, QWidget#leftPanel { background: #F5F7F8; }
 QScrollArea { background: transparent; border: 0; }
 QLabel { background: transparent; }
 QLabel[role="heading"] { font-weight: 600; font-size: 14px; }

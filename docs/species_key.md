@@ -1,7 +1,7 @@
 # Identification key (in development)
 
 `src/species_key` holds a multi-access key to tardigrade genera and an engine that walks it. The app asks its questions
-in the window **Identify** (see the user manual, *Identifying the tardigrades*). There is no image analysis yet: the
+in the bookmark **Identification** (see the user manual, *Identifying the tardigrades*). There is no image analysis yet: the
 answers come from a person.
 
 ## The key as data
@@ -108,8 +108,8 @@ the traits.
 1. `python -m species_key.testset build` copies the photos to `keypoints_detector/datasets/key_test/photos` under neutral
    names, at most 4 per genus and one per observation. The taxa go to `key_test/truth.json`. Every tardigrade has the
    label `eutar`, also the Heterotardigrada, so that the label does not tell the class.
-2. Open `key_test/photos` in the app as the folder of the photos and of the results, and answer **Identify** for the
-   tardigrade of each photo without looking into `truth.json`.
+2. Open `key_test/photos` in the app as the folder of the photos and of the results, select a photo
+   and its tardigrade in **Correction**, click **Identify** and answer without looking into `truth.json`.
 3. `python -m species_key.testset evaluate` reports how often the result is right and at which rank, whether the true
    taxon is still among the candidates, and which answers disagree with the key for the true taxon.
 
@@ -123,8 +123,9 @@ On most photos of the whole animal only a few traits can be seen. `python -m spe
 set in `keypoints_detector/datasets/key_closeups`, from figures of open articles (CC BY 4.0). For each animal it has a photo
 of the whole body and close-ups of the claws, the mouth and, where the article shows them, the eggs.
 `testset_closeups.yaml` lists the articles and the page, figure and box of each photo; the figures come from the PDF files
-of the articles in PubMed Central (needs `pdfimages` from poppler-utils). Open `key_closeups/photos` in the app:
-the close-ups are already added to each animal in **Identify**. Then run `python -m species_key.testset evaluate --dir
+of the articles in PubMed Central (needs `pdfimages` from poppler-utils). In the app choose `key_closeups/photos` as
+the folder of the photos and `key_closeups/results` as the folder of the results: the animals are ready in the bookmark
+**Identification**. Then run `python -m species_key.testset evaluate --dir
 keypoints_detector/datasets/key_closeups`.
 
 The photos of one animal are of one species, but not always of one specimen: the articles show the holotype and the

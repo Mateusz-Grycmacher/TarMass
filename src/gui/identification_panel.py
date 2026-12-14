@@ -1,27 +1,21 @@
-"""Window that walks the identification key for one tardigrade: its photos (the animal and the close-ups of its claws,
+"""Panel that walks the identification key for one tardigrade: its photos (the animal and the close-ups of its claws,
 mouth or eggs), the current question, the candidates with the evidence, and the answers given so far. The key
 decides only from the answered traits; the class predicted by the detector is not used."""
 from pathlib import Path
 
 from PyQt5 import QtGui
-from PyQt5.QtCore import Qt, QSize
-from PyQt5.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
-                             QGraphicsPixmapItem, QGraphicsScene, QGraphicsView, QHBoxLayout, QHeaderView, QLabel,
-                             QListView, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QScrollArea, QSplitter,
-                             QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+from PyQt5.QtCore import QSize, Qt, pyqtSignal
+from PyQt5.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QFrame, QGraphicsPixmapItem, QGraphicsScene,
+                             QGraphicsView, QHBoxLayout, QHeaderView, QLabel, QListView, QListWidget, QListWidgetItem,
+                             QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSplitter, QTableWidget,
+                             QTableWidgetItem, QVBoxLayout, QWidget)
 
 from gui.utils import read_pixmap
 from project.photos import PHOTO_EXTENSIONS, PhotoError
+from project.specimens import guess_view, relative_file
 from species_key import VIEWS, KeyEngine
 
 CONFIDENCES = (("Sure", 1.0), ("Probably", 0.8), ("Not sure", 0.5))
-# parts of file names that tell what a photo shows; the person can change it
-VIEW_NAMES = {"claws": ("claw",), "mouth": ("mouth", "bucc", "pharyn"), "eggs": ("egg",)}
-
-
-def guess_view(path):
-    name = Path(path).stem.lower()
-    return next((view for view, words in VIEW_NAMES.items() if any(w in name for w in words)), "whole")
 
 
 class ZoomView(QGraphicsView):
@@ -105,7 +99,7 @@ class HelpText(QScrollArea):
 
     def fit(self):
         # a small window needs the room for the states and the candidates
-        limit = self.max_height if self.window().height() >= 800 else round(self.max_height * 0.6)
+        limit = self.max_height if self.window().height() >= 880 else round(self.max_height * 0.6)
         self.setFixedHeight(min(self.label.heightForWidth(self.viewport().width()) + 2, limit)
                             if self.text() else 0)
 
@@ -114,44 +108,67 @@ class HelpText(QScrollArea):
         self.fit()
 
 
-class IdentificationWindow(QDialog):
-    """folder: the folder of the photo; close-ups inside it are saved with a path relative to it, so that the folder can
-    be moved."""
-    def __init__(self, key, pixmap, record=None, title="Tardigrade", images_dir=None, folder=None, parent=None):
+class IdentificationPanel(QWidget):
+    changed = pyqtSignal()  # an answer, a skip or the photos: record() has something new to save
+
+    def __init__(self, key, images_dir=None, parent=None):
         super().__init__(parent)
         self.key = key
         self.images_dir = images_dir
-        self.engine, self.problems = KeyEngine.from_record(key, record)
-        self.setWindowTitle(f"Identify: {title}")
-        screen = QtGui.QGuiApplication.primaryScreen().availableGeometry()
-        self.setMinimumSize(min(960, screen.width() - 40), min(660, screen.height() - 60))
-        self.resize(min(1280, screen.width() - 40), min(900, screen.height() - 60))
-        self.folder = Path(folder) if folder else None
+        self.engine, self.problems = KeyEngine(key), []
+        self.folder = None
+        self.photos = []
+        self.build()
+        self.setEnabled(False)
+
+    def open_record(self, record=None, folder=None, pixmap=None, title=""):
+        """Shows an animal.
+        :param record: dict - saved identification (record()), None: a new one
+        :param folder: Path - the folder the files of the photos are relative to
+        :param pixmap: QPixmap - the tardigrade cut out of the photo of the detection: the first photo, without a file
+        """
         record = record or {}
-        # the first photo is the animal on the photo of the detection, without a file of its own
-        view = record.get("view")
-        self.photos = [{"file": None, "view": view if view in VIEWS else "whole", "pixmap": pixmap}]
+        self.engine, self.problems = KeyEngine.from_record(self.key, record)
+        self.folder = Path(folder) if folder else None
+        self.photos = []
+        if pixmap is not None:
+            self.photos.append({"file": None, "view": self.known_view(record.get("view")), "pixmap": pixmap})
         for saved in record.get("photos", []):
-            view = saved.get("view")
-            photo = {"file": saved["file"], "view": view if view in VIEWS else "whole", "pixmap": None}
+            photo = {"file": saved["file"], "view": self.known_view(saved.get("view")), "pixmap": None}
             try:
                 photo["pixmap"] = read_pixmap(self.photo_path(saved["file"]))
             except PhotoError:
                 pass  # kept and shown as not found
             self.photos.append(photo)
-        self.build(pixmap)
+        self.titleLabel.setText(title)
+        self.problemsLabel.setText("The key has changed since this identification was saved; some answers were "
+                                   "left out: " + "; ".join(self.problems))
+        self.problemsLabel.setVisible(bool(self.problems))
+        self.confidenceComboBox.setCurrentIndex(0)
+        self.setEnabled(True)
         self.show_photos(0)
         self.refresh()
 
+    def clear(self, hint=""):
+        """No animal is opened"""
+        self.open_record()
+        self.view.set_pixmap(QtGui.QPixmap())
+        self.titleLabel.setText(hint)
+        self.setEnabled(False)
+
+    @staticmethod
+    def known_view(view):
+        return view if view in VIEWS else "whole"
+
     # --- layout
 
-    def build(self, pixmap):
+    def build(self):
         splitter = QSplitter(Qt.Horizontal, self)
 
         left = QWidget()
         left_layout = QVBoxLayout(left)
         left_layout.setContentsMargins(0, 0, 0, 0)
-        self.view = ZoomView(pixmap)
+        self.view = ZoomView(QtGui.QPixmap())
         self.view.setMinimumSize(QSize(320, 200))
         left_layout.addWidget(self.view, 5)
         self.photosList = QListWidget()
@@ -180,6 +197,8 @@ class IdentificationWindow(QDialog):
         answers_card, answers_layout = _card()
         answers_layout.addWidget(_label("Answers", "heading"))
         self.answersList = QListWidget()
+        self.answersList.setMinimumHeight(60)
+        self.answersList.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Ignored)  # the room goes to the photo
         answers_layout.addWidget(self.answersList)
         buttons = QHBoxLayout()
         self.undoButton = QPushButton("Undo")
@@ -201,6 +220,9 @@ class IdentificationWindow(QDialog):
         header.addWidget(_label("Trait", "hint", wrap=False))
         self.traitComboBox = QComboBox()
         self.traitComboBox.setToolTip("The suggested trait comes first; any other trait can be answered too")
+        # not as wide as the longest trait: the panel would not fit in the window
+        self.traitComboBox.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.traitComboBox.setMinimumContentsLength(20)
         header.addWidget(self.traitComboBox, 1)
         q.addLayout(header)
         self.questionLabel = _label(role="heading")
@@ -235,7 +257,7 @@ class IdentificationWindow(QDialog):
         # a splitter keeps the least heights of the cards, and the person can give more room to one of them
         cards = QSplitter(Qt.Vertical)
         cards.setChildrenCollapsible(False)
-        question_card.setMinimumHeight(370)
+        question_card.setMinimumHeight(350)
         cards.addWidget(question_card)
         right_layout.addWidget(cards, 1)
 
@@ -257,7 +279,7 @@ class IdentificationWindow(QDialog):
         self.evidenceLabel = HelpText(role="hint")
         self.evidenceLabel.label.setTextFormat(Qt.RichText)
         r.addWidget(self.evidenceLabel)
-        result_card.setMinimumHeight(200)
+        result_card.setMinimumHeight(180)
         cards.addWidget(result_card)
         cards.setSizes([500, 320])
         cards.setStretchFactor(0, 3)
@@ -269,14 +291,14 @@ class IdentificationWindow(QDialog):
         splitter.setStretchFactor(0, 2)
         splitter.setStretchFactor(1, 3)
 
-        self.buttonBox = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 12, 14, 12)
+        layout.setContentsMargins(0, 0, 0, 0)
+        # not wrapped labels: with them the scroll area of the tab would give the panel more than its least height
+        self.titleLabel = HelpText(max_height=40, role="heading")
+        layout.addWidget(self.titleLabel)
+        self.problemsLabel = HelpText(max_height=60, role="hint")
+        layout.addWidget(self.problemsLabel)
         layout.addWidget(splitter, 1)
-        if self.problems:
-            layout.addWidget(_label("The key has changed since this identification was saved; some answers were "
-                                    "left out: " + "; ".join(self.problems), "hint"))
-        layout.addWidget(self.buttonBox)
 
         self.photosList.currentRowChanged.connect(self.show_photo)
         self.viewComboBox.activated.connect(self.change_view)
@@ -289,8 +311,6 @@ class IdentificationWindow(QDialog):
         self.restartButton.clicked.connect(self.restart)
         self.candidatesTable.itemSelectionChanged.connect(self.show_evidence)
         self.statesList.itemChanged.connect(self.update_answer_button)
-        self.buttonBox.accepted.connect(self.accept)
-        self.buttonBox.rejected.connect(self.reject)
 
     # --- photos
 
@@ -321,7 +341,7 @@ class IdentificationWindow(QDialog):
         photo = self.photos[row]
         self.view.set_pixmap(photo["pixmap"] or QtGui.QPixmap())
         self.viewComboBox.setCurrentIndex(self.viewComboBox.findData(photo["view"]))
-        self.removePhotoButton.setEnabled(photo["file"] is not None)
+        self.removePhotoButton.setEnabled(photo["file"] is not None and len(self.photos) > 1)
 
     def choose_photos(self):
         pattern = " ".join(f"*{e} *{e.upper()}" for e in PHOTO_EXTENSIONS)
@@ -340,9 +360,7 @@ class IdentificationWindow(QDialog):
             except PhotoError as e:
                 problems.append(str(e))
                 continue
-            file = str(path)
-            if self.folder and path.is_relative_to(self.folder.resolve()):
-                file = path.relative_to(self.folder.resolve()).as_posix()
+            file = relative_file(path, self.folder) if self.folder else str(path)
             added.append({"file": file, "view": guess_view(path), "pixmap": pixmap})
             present.add(path)
         if added:
@@ -350,15 +368,17 @@ class IdentificationWindow(QDialog):
             self.engine.ask_again({photo["view"] for photo in added})
             self.refresh()
             self.show_photos(len(self.photos) - len(added))
+            self.changed.emit()
         if problems:
             QMessageBox.warning(self, "Add photos", "\n".join(problems))
 
     def remove_photo(self):
         row = self.photosList.currentRow()
-        if row > 0:
+        if row >= 0 and self.photos[row]["file"] and len(self.photos) > 1:
             del self.photos[row]
             self.refresh()
-            self.show_photos(row - 1)
+            self.show_photos(max(0, row - 1))
+            self.changed.emit()
 
     def change_view(self, _=None):
         row = self.photosList.currentRow()
@@ -368,6 +388,7 @@ class IdentificationWindow(QDialog):
             self.engine.ask_again({view})
             self.refresh()
             self.show_photos(row)
+            self.changed.emit()
 
     def show_photo_of(self, trait):
         """Turns to a photo that can show the trait, unless the current one can"""
@@ -545,28 +566,34 @@ class IdentificationWindow(QDialog):
         self.engine.apply(trait.id, states, confidence=self.confidenceComboBox.currentData())
         self.confidenceComboBox.setCurrentIndex(0)
         self.refresh()
+        self.changed.emit()
 
     def skip(self):
         trait = self.current_trait()
         if trait is not None:
             self.engine.skip(trait.id)
             self.refresh()
+            self.changed.emit()
 
     def undo(self):
         if self.engine.undo():
             self.refresh()
+            self.changed.emit()
 
     def restart(self):
         self.engine = KeyEngine(self.key)
         self.problems = []
         self.refresh()
+        self.changed.emit()
 
     def record(self):
         """The identification to save with the tardigrade, or None when nothing was answered and no photo added."""
         photos = [{"file": photo["file"], "view": photo["view"]} for photo in self.photos if photo["file"]]
         if not self.engine.answers and not self.engine.skipped and not photos:
             return None
-        record = {**self.engine.to_record(), "view": self.photos[0]["view"]}
+        record = self.engine.to_record()
+        if self.photos and not self.photos[0]["file"]:
+            record["view"] = self.photos[0]["view"]
         if photos:
             record["photos"] = photos
         return record

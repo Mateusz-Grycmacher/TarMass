@@ -1,6 +1,6 @@
 import numpy as np
 from PyQt5 import uic
-from PyQt5.QtCore import QLocale, QPointF, Qt, QThread, pyqtSignal
+from PyQt5.QtCore import QLocale, QPointF, QRect, Qt, QThread, pyqtSignal
 from PyQt5.QtGui import QFontMetricsF, QImage, QPainter, QPainterPath, QPen, QPixmap
 from PyQt5.QtWidgets import (QDialog, QDoubleSpinBox, QGraphicsEllipseItem, QGraphicsRectItem, QGraphicsTextItem,
                              QGraphicsWidget)
@@ -14,6 +14,15 @@ def read_pixmap(path):
     image = np.ascontiguousarray(read_image(path))
     height, width = image.shape[:2]
     return QPixmap.fromImage(QImage(image.data, width, height, 3 * width, QImage.Format_BGR888))
+
+
+def crop_box(pixmap, bbox, margin=0.15):
+    """The photo around a box (x1, y1, x2, y2), with a margin on each side"""
+    x1, x2 = sorted((bbox[0], bbox[2]))
+    y1, y2 = sorted((bbox[1], bbox[3]))
+    dx, dy = (x2 - x1) * margin, (y2 - y1) * margin
+    rect = QRect(int(x1 - dx), int(y1 - dy), int(x2 - x1 + 2 * dx), int(y2 - y1 + 2 * dy)).intersected(pixmap.rect())
+    return pixmap.copy(rect) if rect.isValid() else pixmap
 
 
 class MsgWorker(QThread):

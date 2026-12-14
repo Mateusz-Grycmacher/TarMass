@@ -23,7 +23,7 @@
 | **Previous photo**, **Next photo** (arrows) | The previous or the next photo of the list. |
 | **Add object** | A new tardigrade or scale: choose the class, then click two corners of its rectangle. |
 | **Delete** | Deletes the selected tardigrade. |
-| **Identify** | Walks the key to the genera for the selected tardigrade; see [Identifying the tardigrades](identifying.md). |
+| **Identify** | Opens the selected tardigrade in the **Identification** bookmark. |
 | **Scale value** and its unit | The real length of the scale bar (nm, µm, mm, cm). |
 | **Scale pixels** | The length of the scale bar in pixels; *none*: no scale. |
 | colour samples | The palette of the classes: Bright, Neon or Deep. |
@@ -31,6 +31,24 @@
 | **Save** | Saves the changes of the photo. |
 | **Photos** list | Double-click a photo to open it. |
 | **Reviewed** | Marks the photo as checked: a new detection does not replace it without asking. |
+
+## Identification bookmark
+
+See [Identifying the tardigrades](identifying.md).
+
+| control | what it does |
+|---|---|
+| **Photos** list | The photos of the folder; select those of one animal. Double-click shows a photo large. |
+| **New animal** | Makes an animal from the selected photos. |
+| **Add to animal** | Adds the selected photos to the opened animal. |
+| **From folder…** | Makes an animal from all photos of a folder, or one from each of its subfolders. |
+| **Animals** list | Opens an animal. |
+| **Rename**, **Delete** | The name of the animal; removes the animal and its answers, not the photos. |
+| **Export** | Writes `identification/identifications.csv`. |
+| **Shows** | What the photo shows: only traits visible on the photos are suggested. |
+| **Add photos**, **Remove** | Adds files from any folder to the animal; takes a photo off it. |
+| **Answer**, **Cannot see** | Keeps the ticked states; skips the trait. |
+| **Undo**, **Start again** | Takes back the last answer or skip; clears all answers. |
 
 ## Keyboard and mouse
 
@@ -68,6 +86,23 @@ differ only in the extension (`a.jpg`, `a.png`), the second one has the extensio
 | `score` | The confidence of the model, 0–1 (detections only). |
 | `suspect` | YOLO26 + HRNet or DINOv2 with *Skeleton prior*: `true` when the skeleton breaks the usual geometry of a tardigrade. Removed when its keypoints are moved in the *Correction* bookmark. |
 | `identification` | Set by **Identify**: the key and its version, the answers (trait, states, confidence), the skipped traits, the result (`rank`, `name`; empty while the candidates differ in class) and the best candidates with their share. |
+
+### `identification`
+
+A folder with the animals made from photos in the *Identification* bookmark:
+
+- `specimens.json`: the animals with their photos and answers. Do not change it by hand.
+- `identifications.csv`: written by **Export**, one row per animal, also for the identified tardigrades of the photos:
+
+| Column | Meaning |
+|---|---|
+| `animal` | The name of the animal. |
+| `taxon`, `taxon_rank` | The lowest taxon common to the remaining genera, and its rank. |
+| `candidates` | The best remaining genera with their shares. |
+| `answers` | The number of answers. |
+| `photos` | The files of the photos. |
+| `detected_on`, `tardigrade` | For a detected tardigrade: its photo and its number on it (from 1); else empty. |
+| `key_version` | The version of the key that was used. |
 
 ### `results.csv`
 

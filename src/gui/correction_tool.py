@@ -2,14 +2,13 @@ from collections import defaultdict
 
 import numpy as np
 from PyQt5 import QtGui
-from PyQt5.QtCore import QEvent, QRect, QSizeF, Qt
+from PyQt5.QtCore import QEvent, QSizeF, Qt
 from PyQt5.QtWidgets import (QMainWindow, QGraphicsScene, QGraphicsPixmapItem,
                              QGraphicsItem, QGraphicsItemGroup, QGraphicsRectItem,
                              QGraphicsTextItem, QMessageBox)
-from gui.identification_window import IdentificationWindow
 from gui.theme import PALETTES
 from gui.utils import (HaloEllipseItem, HaloRectItem, InstanceWindow, LabelItem, OutlinedTextItem,
-                       TardigradeItem, read_pixmap)
+                       TardigradeItem, crop_box, read_pixmap)
 from project.photos import PhotoError, labels_path, read_json, write_json
 
 SCALE_UNITS = {"nm": 0.001, "µm": 1.0, "mm": 1000.0, "cm": 10000.0}  # in µm
@@ -37,7 +36,6 @@ class CorrectionTool(QMainWindow):
         self.font_size = 13
         self.pen_size = 3
         self.view_size = None
-        self.species_key = None  # loaded when the first tardigrade is identified
         self.saved_state = None  # scene_state() of the opened photo when it was loaded or saved
 
     def initialize_scene(self):
@@ -391,15 +389,11 @@ class CorrectionTool(QMainWindow):
                 return item.data(1)
         return None
 
-    def tardigrade_crop(self, tard_item, margin=0.15):
-        """The photo around the box of the tardigrade, with a margin on each side"""
-        x1, y1, x2, y2 = self.get_shifted_position(tard_item.get_rectangle())
-        x1, x2 = sorted((x1, x2))
-        y1, y2 = sorted((y1, y2))
-        dx, dy = (x2 - x1) * margin, (y2 - y1) * margin
-        image = self.pixmap.pixmap()
-        rect = QRect(int(x1 - dx), int(y1 - dy), int(x2 - x1 + 2 * dx), int(y2 - y1 + 2 * dy)).intersected(image.rect())
-        return image.copy(rect) if rect.isValid() else image
+    def tardigrade_items(self):
+        return [item for item in self.scene.items() if isinstance(item, TardigradeItem)]
+
+    def tardigrade_crop(self, tard_item):
+        return crop_box(self.pixmap.pixmap(), self.get_shifted_position(tard_item.get_rectangle()))
 
     @staticmethod
     def identification_text(record):
@@ -417,31 +411,28 @@ class CorrectionTool(QMainWindow):
         tard_item.get_label().setToolTip(text)
 
     def identify_selected(self):
-        """Connected to the 'Identify' button - walks the key for the selected tardigrade and keeps the answers"""
+        """Connected to the 'Identify' button - opens the selected tardigrade in the 'Identification' tab"""
         tard_item = self.selected_tardigrade()
         if tard_item is None:
-            QMessageBox.information(self, "Identify", "Select a tardigrade on the photo first (click its box).")
+            QMessageBox.information(self, "Identify", "Select a tardigrade on the photo first (click its box). To "
+                                                      "identify an animal from several photos, use the "
+                                                      "Identification tab.")
             return
-        if self.species_key is None:
-            try:
-                from species_key import load_key
-                self.species_key = load_key()
-            except Exception as e:
-                QMessageBox.warning(self, "Identify", f"The identification key could not be loaded: {e}")
-                return
-        from species_key.model import DATA_DIR
-        data = dict(tard_item.data(0) or {})
-        window = IdentificationWindow(self.species_key, self.tardigrade_crop(tard_item), data.get("identification"),
-                                      title=f"tardigrade {data.get('value', 0) + 1}", images_dir=DATA_DIR / "images",
-                                      folder=self.images_paths[self.current_image].parent, parent=self)
-        if window.exec():
-            data["identification"] = window.record()
-            tard_item.setData(0, data)
-            self.show_identification(tard_item)
-            if getattr(self, "auto_save", False):
-                self.save_points()
-            text = self.identification_text(data["identification"]) or "Identification cleared"
-            self.msg_queue.put(f"{text} (tardigrade {data.get('value', 0) + 1}).\n")
+        if getattr(self, "_folder_path_out", None) is None:
+            QMessageBox.information(self, "Identify", "Choose the results folder first: the answers are saved there.")
+            return
+        self.show_identification_tab(tard_item)
+
+    def show_identification_tab(self, tard_item):
+        """Override this method - opens the tardigrade in the 'Identification' tab"""
+        pass
+
+    def keep_identification(self, tard_item, record):
+        """The answers about a tardigrade of the opened photo, from the 'Identification' tab"""
+        tard_item.setData(0, {**(tard_item.data(0) or {}), "identification": record})
+        self.show_identification(tard_item)
+        if getattr(self, "auto_save", False):
+            self.save_points()
 
     def create_scale(self, bbox):
         """
@@ -548,6 +539,10 @@ class CorrectionTool(QMainWindow):
 
     def photo_opened(self):
         return bool(self.images_paths) and not self.first_image
+
+    def opened_photo(self):
+        """The photo whose objects are in the scene, or None"""
+        return self.images_paths[self.current_image] if self.photo_opened() else None
 
     def has_unsaved_changes(self):
         if not self.photo_opened():

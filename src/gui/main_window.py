@@ -13,6 +13,7 @@ from PyQt5.QtWidgets import (QApplication, QComboBox, QFileDialog, QLabel, QMess
 from gui import theme
 from gui.correction_tool import CorrectionTool
 from gui.help_window import HelpWindow
+from gui.identification_tab import IdentificationTab
 from gui.utils import MsgWorker
 from project.photos import list_photos, protected_photos
 from version import VERSION
@@ -80,6 +81,8 @@ class UI(CorrectionTool):
             'Linear': 'slinear'
         }
 
+        self.identification = IdentificationTab(self)
+        self.identificationLayout.addWidget(self.identification)
         self.tabWidget.tabBar().setDrawBase(False)
         self.set_icons()
         self.create_status_bar()
@@ -157,6 +160,7 @@ class UI(CorrectionTool):
             self.reload_photo = False
             if self.photo_opened() and not self.has_unsaved_changes():
                 self.set_scene(self.images_paths[self.current_image])
+            self.reload_identification()  # the tardigrades of the photos are other now
 
     def update_buttons(self):
         for button in (self.inferenceButton, self.calculateButton, self.reportButton):
@@ -188,6 +192,7 @@ class UI(CorrectionTool):
         self.detectionComboBox.currentTextChanged.connect(self.detection_algorithm_change)
         self.structuredBox.toggled.connect(self.structured_decoding_change)
         self.scaleComboBox.currentTextChanged.connect(self.scale_method_change)
+        self.tabWidget.currentChanged.connect(lambda: self.reload_identification())
         # correction tool tab
         self.imagesListWidget.itemDoubleClicked.connect(self.open_image)
         self.deleteButton.clicked.connect(self.delete_selected)
@@ -272,6 +277,7 @@ class UI(CorrectionTool):
         self.photosEdit.setText(str(self._folder_path_in))
         self.photosEdit.setToolTip(str(self._folder_path_in))
         self.update_photos_count()
+        self.reload_identification()
 
     def select_folder_out(self):
         """Set output folder for the 'Inference' and 'Calculate statistics' processes"""
@@ -285,6 +291,16 @@ class UI(CorrectionTool):
             self.resultsEdit.setToolTip(str(self._folder_path_out))
             if self.photo_opened() and not self.has_unsaved_changes():  # its results in the new directory
                 self.set_scene(self.images_paths[self.current_image])
+            self.reload_identification()
+
+    def reload_identification(self):
+        """Shows the current folders and answers in the 'Identification' tab, when it is opened"""
+        if self.tabWidget.currentWidget() is self.identificationTab:
+            self.identification.reload()
+
+    def show_identification_tab(self, tard_item):
+        self.tabWidget.setCurrentWidget(self.identificationTab)
+        self.identification.open_tardigrade(self.opened_photo(), tard_item)
 
     def update_photos_count(self):
         n = len(self.images_paths)
@@ -313,7 +329,8 @@ class UI(CorrectionTool):
 
     def open_context_help(self):
         """F1: the page of the manual about the current bookmark"""
-        self.help_window.open("correcting" if self.tabWidget.currentWidget() is self.correctionToolTab else "quick-start")
+        pages = {self.correctionToolTab: "correcting", self.identificationTab: "identifying"}
+        self.help_window.open(pages.get(self.tabWidget.currentWidget(), "quick-start"))
 
     def show_about(self):
         QMessageBox.about(self, "About TarMass", (

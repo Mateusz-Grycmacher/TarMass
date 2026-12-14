@@ -345,7 +345,10 @@ def test_objects_are_drawn_in_two_colours(window):
 
 def test_window_fits_a_small_screen(window):
     w, *_ = window
+    w.tabWidget.setCurrentWidget(w.identificationTab)  # with its panel loaded
     assert w.minimumSizeHint().width() <= 1280  # the default width of the window
+    assert w.minimumSizeHint().height() <= 690  # 90 % of a screen of 768 px
+    w.tabWidget.setCurrentWidget(w.controlTab)
 
 
 def test_manual_page_from_the_disk_or_online(tmp_path):
@@ -371,11 +374,11 @@ def test_f1_opens_the_page_of_the_bookmark(window, monkeypatch):
     w, *_ = window
     pages = []
     monkeypatch.setattr(w.help_window, "open", lambda page="index", anchor="": pages.append(page))
-    for tab in (w.controlTab, w.correctionToolTab):
+    for tab in (w.controlTab, w.correctionToolTab, w.identificationTab):
         w.tabWidget.setCurrentWidget(tab)
         w.open_context_help()
     w.open_help()
-    assert pages == ["quick-start", "correcting", "index"]
+    assert pages == ["quick-start", "correcting", "identifying", "index"]
     w.tabWidget.setCurrentWidget(w.controlTab)
 
 
@@ -406,13 +409,15 @@ def test_splash_screen_before_the_main_window():
     splash.close()
 
 
-def identification_window(record=None):
+def identification_panel(record=None):
     from PyQt5.QtGui import QPixmap
-    from gui.identification_window import IdentificationWindow
+    from gui.identification_panel import IdentificationPanel
     from species_key import load_key
     pixmap = QPixmap(200, 100)
     pixmap.fill(QColor("white"))
-    return IdentificationWindow(load_key(), pixmap, record)
+    panel = IdentificationPanel(load_key())
+    panel.open_record(record, pixmap=pixmap)
+    return panel
 
 
 def tick(window, *states):
@@ -421,8 +426,8 @@ def tick(window, *states):
         item.setCheckState(Qt.Checked if item.data(Qt.UserRole) in states else Qt.Unchecked)
 
 
-def test_identification_window_walks_the_key(window):
-    win = identification_window()
+def test_identification_panel_walks_the_key(window):
+    win = identification_panel()
     assert win.traitComboBox.currentText().endswith("(suggested)")
     assert not win.answerButton.isEnabled() and not win.undoButton.isEnabled()
     assert win.candidatesTable.rowCount() == len(win.key.taxa)
@@ -453,7 +458,7 @@ def test_identification_window_walks_the_key(window):
     assert [a["trait"] for a in record["answers"]] == ["claws", "ventral_lamina"]
     assert record["answers"][1]["confidence"] == 0.8
 
-    again = identification_window(record)  # reopened: the answers are back
+    again = identification_panel(record)  # reopened: the answers are back
     assert again.answersList.count() == 2 and again.record() == record
     again.restart()
     assert again.record() is None and again.answersList.count() == 0
@@ -463,7 +468,7 @@ def test_identification_with_photos_of_the_same_animal(window, tmp_path, monkeyp
     _, _, cv2 = window
     from PyQt5.QtGui import QPixmap
     from PyQt5.QtWidgets import QMessageBox
-    from gui.identification_window import IdentificationWindow
+    from gui.identification_panel import IdentificationPanel
     from species_key import load_key
     folder, outside = tmp_path / "photos", tmp_path / "elsewhere"
     (folder / "closeups").mkdir(parents=True)
@@ -473,7 +478,9 @@ def test_identification_with_photos_of_the_same_animal(window, tmp_path, monkeyp
     (folder / "broken.jpg").write_text("not an image")
 
     def open_window(record=None):
-        return IdentificationWindow(load_key(), QPixmap(200, 100), record, folder=folder)
+        panel = IdentificationPanel(load_key())
+        panel.open_record(record, folder, QPixmap(200, 100))
+        return panel
 
     def suggested(w):
         return {q.trait.id for q in w.engine.questions(w.views())}
@@ -520,7 +527,7 @@ def test_identification_with_photos_of_the_same_animal(window, tmp_path, monkeyp
 
 
 def test_traits_that_do_not_apply_cannot_be_answered(window):
-    win = identification_window()
+    win = identification_panel()
 
     def entry(trait):
         i = win.traitComboBox.findData(trait)
@@ -539,7 +546,7 @@ def test_traits_that_do_not_apply_cannot_be_answered(window):
 
 
 def test_identification_says_which_photo_is_missing(window):
-    win = identification_window()
+    win = identification_panel()
     while (q := win.engine.next_question(win.views())) is not None:
         win.engine.skip(q.trait.id)
     win.refresh()
@@ -548,56 +555,210 @@ def test_identification_says_which_photo_is_missing(window):
 
 
 def test_identification_of_an_older_key_is_reported(window):
-    win = identification_window({"answers": [{"trait": "wings", "states": ["present"]}], "skipped": []})
+    win = identification_panel({"answers": [{"trait": "wings", "states": ["present"]}], "skipped": []})
     assert win.problems and win.record() is None
 
 
-def test_identify_saves_the_answers_with_the_tardigrade(window, tmp_path, monkeypatch):
+@pytest.fixture
+def animals(window, tmp_path, monkeypatch):
+    """The Identification tab with 4 photos; 2.jpg has two detected tardigrades. Yields the window, the tab, the folders"""
     w, _, cv2 = window
-    from PyQt5.QtWidgets import QMessageBox
-    from gui import correction_tool
-    from gui.utils import TardigradeItem
-    cv2.imwrite(str(tmp_path / "0.jpg"), np.full((300, 400, 3), 128, dtype=np.uint8))
-    ann = {"label": 1, "bbox": [50, 50, 150, 100], "keypoints": [[60 + 20 * i, 75] for i in range(5)] + [[110, 60], [110, 90]]}
-    (tmp_path / "0.json").write_text(json.dumps({"path": str(tmp_path / "0.jpg"), "scale_bbox": [], "scale_value": 0.0,
-                                                 "annotations": [ann]}))
-    monkeypatch.setattr(QFileDialog, "getExistingDirectory", staticmethod(lambda *a, **k: str(tmp_path)))
-    w.select_folder_in()
-    w.select_folder_out()
-    w.next_image()
+    photos, results = tmp_path / "photos", tmp_path / "results"
+    photos.mkdir()
+    results.mkdir()
+    for name in ("0_claws.jpg", "1_mouth.jpg", "2.jpg", "3.jpg"):
+        cv2.imwrite(str(photos / name), np.full((300, 400, 3), 128, dtype=np.uint8))
+    ann = {"label": 1, "keypoints": [[60 + 20 * i, 75] for i in range(5)] + [[110, 60], [110, 90]], "score": 0.9}
+    (results / "2.json").write_text(json.dumps({
+        "path": str(photos / "2.jpg"), "scale_bbox": [], "scale_value": 0.0, "inference": {},
+        "annotations": [{**ann, "bbox": [50, 50, 150, 100]}, {**ann, "bbox": [50, 150, 250, 200]}]}))
+    for folder, select in ((photos, w.select_folder_in), (results, w.select_folder_out)):
+        monkeypatch.setattr(QFileDialog, "getExistingDirectory", staticmethod(lambda *a, f=folder, **k: str(f)))
+        select()
+    w.tabWidget.setCurrentWidget(w.identificationTab)
+    yield w, w.identification, photos, results
+    w.autosaveBox.setChecked(True)
+    w.tabWidget.setCurrentWidget(w.controlTab)
 
+
+def make_animal(tab, *rows):
+    tab.photosList.clearSelection()
+    for row in rows:
+        tab.photosList.item(row).setSelected(True)
+    tab.create_animal()
+
+
+def answer(tab, trait, *states):
+    tab.panel.traitComboBox.setCurrentIndex(tab.panel.traitComboBox.findData(trait))
+    tick(tab.panel, *states)
+    tab.panel.answer()
+
+
+def test_animal_from_several_photos(animals):
+    w, tab, photos, results = animals
+    assert tab.pages.currentIndex() == 1 and tab.photosList.count() == 4
+    assert not tab.newButton.isEnabled() and not tab.panel.isEnabled()
+    make_animal(tab, 3, 0, 1)
+    assert tab.animalsList.count() == 1 and tab.panel.isEnabled()
+    assert [p["view"] for p in tab.panel.photos] == ["claws", "mouth", "whole"]
+    assert "Animal 1" in tab.photosList.item(0).text() and "Animal 1" not in tab.photosList.item(2).text()
+    answer(tab, "dorsal_plates", "absent")
+    assert "class Eutardigrada" in tab.animalsList.item(0).text()
+
+    make_animal(tab, 2)  # another animal has its own answers
+    assert tab.animalsList.currentRow() == 1 and tab.panel.answersList.count() == 0
+    answer(tab, "dorsal_plates", "present")
+    tab.animalsList.setCurrentRow(0)
+    assert "absent" in tab.panel.answersList.item(0).text()
+    tab.photosList.item(2).setSelected(True)
+    tab.add_to_animal()
+    assert len(tab.panel.photos) == 4 and tab.photosList.item(2).text().endswith("Animal 1, Animal 2")
+    for _ in range(5):
+        tab.panel.remove_photo()
+    assert len(tab.panel.photos) == 1  # the last photo stays
+
+    saved = json.loads((results / "identification/specimens.json").read_text())["specimens"]
+    assert [s["identification"]["result"]["name"] for s in saved] == ["Eutardigrada", "Echiniscidae"]
+    w.tabWidget.setCurrentWidget(w.controlTab)
+    w.tabWidget.setCurrentWidget(w.identificationTab)  # read again
+    assert tab.animalsList.count() == 2 and tab.panel.answersList.count() == 1
+
+
+def test_identification_panel_fits_in_the_tab(animals):
+    w, tab, photos, results = animals
+    size = w.size()
+    w.show()
+    make_animal(tab, 0, 1, 2, 3)
+    for width, height in ((1280, 800), (1297, 691)):
+        w.resize(width, height)
+        for trait in tab.panel.key.traits:
+            tab.panel.traitComboBox.setCurrentIndex(tab.panel.traitComboBox.findData(trait))
+            QApplication.processEvents()
+            assert tab.panel.width() <= tab.scroll.viewport().width(), trait  # nothing is cut off on the right
+    w.hide()
+    w.resize(size)
+
+
+def test_animals_are_renamed_deleted_and_exported(animals, monkeypatch):
+    from PyQt5.QtWidgets import QInputDialog, QMessageBox
+    w, tab, photos, results = animals
+    make_animal(tab, 0)
+    make_animal(tab, 1)
+    monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("Żółty", True)))
+    tab.rename_animal()
+    assert tab.animalsList.item(1).text().startswith("Żółty")
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a: None))
+    tab.export()
+    assert "Żółty" in (results / "identification/identifications.csv").read_text(encoding="utf-8-sig")
+    monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a: QMessageBox.No))
+    tab.delete_animal()
+    assert tab.animalsList.count() == 2
+    monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a: QMessageBox.Yes))
+    tab.delete_animal()
+    assert tab.animalsList.count() == 1 and len(list(photos.iterdir())) == 4
+
+    (photos / "a").mkdir()
+    (photos / "0_claws.jpg").rename(photos / "a/x.jpg")
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", staticmethod(lambda *a, **k: str(photos / "a")))
+    tab.create_from_folder()
+    assert tab.current().name == "a" and tab.panel.photos[0]["pixmap"] is not None
+
+
+def test_broken_file_of_the_animals_is_not_replaced(animals):
+    w, tab, photos, results = animals
+    path = results / "identification/specimens.json"
+    path.parent.mkdir()
+    path.write_text("{broken")
+    tab.reload()
+    assert "cannot be read" in tab.messageLabel.text()
+    make_animal(tab, 0)
+    assert not tab.newButton.isEnabled() and path.read_text() == "{broken"
+
+
+def identify(w, value):
+    from gui.utils import TardigradeItem
+    w.tabWidget.setCurrentWidget(w.correctionToolTab)
+    tard = next(i for i in w.scene.items() if isinstance(i, TardigradeItem) and i.data(0)["value"] == value)
+    w.scene.clearSelection()
+    tard.get_rectangle().setSelected(True)
+    w.identify_selected()
+    return tard
+
+
+def open_photo(w, row):
+    w.tabWidget.setCurrentWidget(w.correctionToolTab)
+    w.imagesListWidget.setCurrentRow(row)
+    w.open_image()
+
+
+def taxa(path):
+    return [(a.get("identification") or {}).get("result") for a in json.loads(path.read_text())["annotations"]]
+
+
+def test_identify_a_detected_tardigrade(animals, monkeypatch):
+    from PyQt5.QtWidgets import QMessageBox
+    w, tab, photos, results = animals
+    path = results / "2.json"
+    open_photo(w, 2)
     messages = []
     monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a: messages.append(a[2])))
     w.scene.clearSelection()
     w.identify_selected()
-    assert messages and "Select a tardigrade" in messages[0]
+    assert "Select a tardigrade" in messages[0]
 
-    tard = next(i for i in w.scene.items() if isinstance(i, TardigradeItem))
-    tard.get_rectangle().setSelected(True)
-    opened = []
-
-    def answer_and_save(win):
-        opened.append(win)
-        assert win.view.item.pixmap().width() == 130  # the box (100 px) with 15 % on each side
-        win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("dorsal_plates"))
-        tick(win, "absent")
-        win.answer()
-        return True
-
-    monkeypatch.setattr(correction_tool.IdentificationWindow, "exec", answer_and_save)
-    w.identify_selected()
-    assert opened
-    w.save_points()
-    saved = json.loads((tmp_path / "0.json").read_text())["annotations"][0]
-    assert saved["identification"]["answers"][0]["trait"] == "dorsal_plates"
-    assert saved["keypoints"] == ann["keypoints"]
-
-    w.previous_image()  # the same photo opened again: the identification comes back with it
-    w.imagesListWidget.setCurrentRow(0)
-    w.open_image()
-    tard = next(i for i in w.scene.items() if isinstance(i, TardigradeItem))
-    assert tard.data(0)["identification"]["answers"][0]["states"] == ["absent"]
+    tard = identify(w, 1)
+    assert w.tabWidget.currentWidget() is w.identificationTab and "tardigrade 2" in tab.panel.titleLabel.text()
+    assert tab.panel.view.item.pixmap().width() == 260  # the box (200 px) with 15 % on each side
+    assert not tab.panel.removePhotoButton.isEnabled()
+    answer(tab, "dorsal_plates", "absent")
+    assert taxa(path) == [None, {"rank": "class", "name": "Eutardigrada"}]
     assert tard.get_rectangle().toolTip().startswith("Identified:")
+    assert not (results / "identification/specimens.json").exists()  # only in the json of the photo
+
+    open_photo(w, 3)  # the photo is closed in the Correction tab: the answers go to its file
+    w.tabWidget.setCurrentWidget(w.identificationTab)
+    assert tab.animalsList.count() == 1
+    tab.panel.undo()
+    answer(tab, "dorsal_plates", "present")
+    assert taxa(path)[1]["name"] == "Echiniscidae"
+    data = json.loads(path.read_text())
+    assert data["annotations"][1]["score"] == 0.9 and "inference" in data
+    open_photo(w, 2)
+    w.next_image()  # saving the photo in the Correction tab keeps them
+    assert taxa(path)[1]["name"] == "Echiniscidae"
+
+
+def test_identify_without_autosave(animals):
+    w, tab, photos, results = animals
+    w.autosaveBox.setChecked(False)
+    open_photo(w, 2)
+    identify(w, 0)
+    answer(tab, "dorsal_plates", "absent")
+    assert "Autosave is off" in tab.panel.titleLabel.text() and taxa(results / "2.json") == [None, None]
+    w.save_points()
+    assert taxa(results / "2.json")[0]["name"] == "Eutardigrada"
+
+
+def test_identification_tab_after_the_photos_are_detected_again(animals):
+    """The opened photo gets a new scene: the answers must not go to the items of the old one"""
+    w, tab, photos, results = animals
+    open_photo(w, 2)
+    identify(w, 0)
+    w.reload_photo = True
+    w.set_finished()
+    answer(tab, "dorsal_plates", "absent")
+    assert taxa(results / "2.json")[0]["name"] == "Eutardigrada"
+
+
+def test_identification_tab_needs_the_folders(window):
+    w, *_ = window
+    folders = w._folder_path_in, w._folder_path_out
+    w._folder_path_in = w._folder_path_out = None
+    w.tabWidget.setCurrentWidget(w.identificationTab)
+    assert w.identification.pages.currentIndex() == 0
+    assert "photos and of the results" in w.identification.foldersLabel.text()
+    w._folder_path_in, w._folder_path_out = folders
+    w.tabWidget.setCurrentWidget(w.controlTab)
 
 
 def test_saving_keeps_the_fields_of_the_inference(window, tmp_path, monkeypatch):

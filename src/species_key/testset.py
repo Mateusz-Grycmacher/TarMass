@@ -29,6 +29,7 @@ from species_key.engine import KeyEngine
 from species_key.model import DEFAULT_KEY, RANKS, VIEWS, load_key
 
 DATASETS = Path(__file__).resolve().parents[1] / "keypoints_detector/datasets"
+CLOSEUP_GROUPS = "results/identification/specimens.json"
 CLOSEUPS = Path(__file__).resolve().with_name("testset_closeups.yaml")
 SOURCES = ("annotate_eutar", "annotate_heter")
 CLASSES = ("Eutardigrada", "Heterotardigrada")
@@ -132,14 +133,16 @@ def fetch_figure(article, page, number, cache):
 
 
 def build_closeups(out_dir, lineages, listing, fetch=fetch_figure, seed=0):
-    """One photo of the whole animal per set, with its close-ups already added to the identification"""
+    """The photos of all animals in one folder, and the animals as groups of photos for the Identification tab of the
+    app (the format of project/specimens.py) in the folder of the results"""
     import cv2
-    photos_dir = out_dir / "photos"
-    if photos_dir.exists():  # it may have answers
-        raise SystemExit(f"{photos_dir} exists; move it away first")
+    photos_dir, groups = out_dir / "photos", out_dir / CLOSEUP_GROUPS
+    if photos_dir.exists() or groups.exists():  # it may have answers
+        raise SystemExit(f"{photos_dir} or {groups} exists; move it away first")
     sets = list(listing["sets"])
     random.Random(seed).shuffle(sets)
-    truth = {}
+    truth, specimens = {}, []
+    photos_dir.mkdir(parents=True)
     for n, item in enumerate(sets, start=1):
         name = f"animal_{n:02d}"
         article = listing["articles"][item["article"]]
@@ -152,22 +155,16 @@ def build_closeups(out_dir, lineages, listing, fetch=fetch_figure, seed=0):
             x1, y1, x2, y2 = photo["box"]  # as fractions of the figure
             crop = image[round(y1 * height):round(y2 * height), round(x1 * width):round(x2 * width)]
             counts[photo["view"]] += 1
-            file = f"{name}.png" if not files else f"closeups/{name}_{photo['view']}_{counts[photo['view']]}.png"
-            (photos_dir / file).parent.mkdir(parents=True, exist_ok=True)
+            file = f"{name}_{photo['view']}_{counts[photo['view']]}.png"
             cv2.imwrite(str(photos_dir / file), crop)
             files.append({"file": file, **photo})
-            if len(files) == 1:
-                h, w = crop.shape[:2]
-        # the box is the whole photo; the keypoints are only a line in the middle: the set is not for measuring
-        points = [[w * (0.1 + 0.2 * i), h / 2] for i in range(5)] + [[w / 2, h * 0.3], [w / 2, h * 0.7]]
-        record = {"answers": [], "skipped": [], "result": None, "view": files[0]["view"],
-                  "photos": [{"file": f["file"], "view": f["view"]} for f in files[1:]]}
-        (photos_dir / f"{name}.json").write_text(json.dumps({
-            "path": str(photos_dir / files[0]["file"]), "scale_value": 0.0, "scale_bbox": [],
-            "annotations": [{"label": PLACEHOLDER_LABEL, "bbox": [0.01 * w, 0.01 * h, 0.99 * w, 0.99 * h],
-                             "keypoints": points, "identification": record}]}))
+        specimens.append({"id": name, "name": name, "folder": str(photos_dir), "identification": {
+            "answers": [], "skipped": [], "result": None,
+            "photos": [{"file": f["file"], "view": f["view"]} for f in files]}})
         truth[name] = {"taxon": item["taxon"], "lineage": lineages[genus_of(item["taxon"])],
                        "article": item["article"], **article, "photos": files}
+    groups.parent.mkdir(parents=True)
+    groups.write_text(json.dumps({"schema_version": 1, "specimens": specimens}), encoding="utf-8")
     (out_dir / "truth.json").write_text(json.dumps(truth, indent=1, ensure_ascii=False), encoding="utf-8")
     return truth
 
@@ -196,26 +193,38 @@ def judge(key, record, lineage):
             "contradicting": contradicting, "problems": problems}
 
 
+def saved_records(out_dir, names):
+    """name -> identification, of the groups of photos (closeups) or of the json files of the photos (build)"""
+    groups = out_dir / CLOSEUP_GROUPS
+    if groups.exists():
+        specimens = json.loads(groups.read_text(encoding="utf-8"))["specimens"]
+        return {s["id"]: s["identification"] for s in specimens}
+    records = {}
+    for name in names:
+        data = json.loads((out_dir / "photos" / f"{name}.json").read_text(encoding="utf-8"))
+        records[name] = next((a["identification"] for a in data["annotations"] if a.get("identification")), None)
+    return records
+
+
 def evaluate(key, out_dir):
     truth = json.loads((out_dir / "truth.json").read_text(encoding="utf-8"))
-    rows = {}
+    rows, records = {}, saved_records(out_dir, truth)
     for name, entry in truth.items():
-        data = json.loads((out_dir / "photos" / f"{name}.json").read_text(encoding="utf-8"))
-        record = next((a["identification"] for a in data["annotations"] if a.get("identification")), None)
+        record = records.get(name)  # None: the group was deleted in the app
         if record and record.get("answers"):
             rows[name] = {"taxon": entry["taxon"], **judge(key, record, entry["lineage"])}
     return rows, len(truth)
 
 
 def summary(rows, total):
-    lines = [f"identified: {len(rows)} of {total} photos"]
+    lines = [f"identified: {len(rows)} of {total} animals"]
     for title, known in (("taxon in the key", True), ("genus not in the key", False)):
         part = [r for r in rows.values() if r["in_key"] is known]
         if not part:
             continue
         right = Counter(r["result"][0] for r in part if r["outcome"] == "right")
         count = Counter(r["outcome"] for r in part)
-        lines.append(f"\n{title}: {len(part)} photos")
+        lines.append(f"\n{title}: {len(part)} animals")
         lines.append(f"  right: {count['right']} (" + ", ".join(f"{rank} {right[rank]}" for rank in RANKS if right[rank])
                      + f"), wrong: {count['wrong']}, no result: {count['open']}")
         if known:
