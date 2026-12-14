@@ -1,5 +1,9 @@
 # Identifying the tardigrades
 
+!!! warning "Experimental"
+    The identification is under development. The key does not have all genera, and neither its content nor its results
+    have been checked by a taxonomist. Use the result as a hint, not as an identification ready to publish.
+
 The **Identification** bookmark walks an identification key to the genera for one animal. You choose the photos that show
 the animal; the key asks one trait at a time, shows which genera remain, and saves your answers. The photos need no
 detection, so close-ups of the claws or the mouth can be used as they are.
@@ -48,9 +52,17 @@ These tardigrades are in the list **Animals** too, with the name of the photo an
 
 ## Answering
 
-- **Trait** shows the suggested trait first: the one that separates the remaining genera best for the least effort.
-  Traits seen on the whole animal come first. Any other trait can be chosen from the list too, except the grey ones: they
-  do not apply after your answers (e.g. the claw type of simple claws), or another trait must be answered first.
+- **Traits**, the list on the right, has all traits, grouped by the part of the animal they are seen on. A trait always
+  stays in the same place. Click one to open its question:
+
+  | in the list | meaning |
+  |---|---|
+  | green tick | answered; your answer is under the name |
+  | arrow, bold | suggested: the trait that separates the remaining genera best for the least effort |
+  | dash, *cannot see* | skipped |
+  | grey | cannot be answered: it does not apply after your answers (e.g. the claw type of simple claws), or another trait must be answered first |
+
+- After each answer the suggested trait opens by itself, so you can simply answer one question after another.
 - Under the question, **Look at** says where and at which magnification the trait is seen.
 - The text below it says what the structure is, how to recognise it and what it is often mixed up with. These texts have
   not been checked by a taxonomist yet.
@@ -61,8 +73,7 @@ These tardigrades are in the list **Animals** too, with the name of the photo an
 - Click **Answer**.
 - **Cannot see** skips a trait that is not visible on the photos. It is suggested again only when you add a photo that can
   show it. Not seeing a structure does not mean that it is absent: choose **Cannot see**, not *absent*.
-- To change an earlier answer, click it in the list **Answers**, or choose its trait at the end of the list **Trait**,
-  where it is marked *answered*. Tick the right state and click **Change answer**. The candidates are counted again, so a
+- To change an earlier answer, click its trait in **Traits**, tick the right state and click **Change answer**. The candidates are counted again, so a
   genus removed by the wrong answer comes back. Answers that depended on the changed one (e.g. the claw type, when the
   claws turn out to be simple) are taken back, and the bookmark names them.
 - **Undo** takes back the last answer, change or skip. **Start again** clears all answers.

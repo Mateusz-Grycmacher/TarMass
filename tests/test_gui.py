@@ -346,6 +346,7 @@ def test_objects_are_drawn_in_two_colours(window):
 def test_window_fits_a_small_screen(window):
     w, *_ = window
     w.tabWidget.setCurrentWidget(w.identificationTab)  # with its panel loaded
+    assert "experimental" in w.tabWidget.tabText(w.tabWidget.currentIndex())
     assert w.minimumSizeHint().width() <= 1280  # the default width of the window
     assert w.minimumSizeHint().height() <= 690  # 90 % of a screen of 768 px
     w.tabWidget.setCurrentWidget(w.controlTab)
@@ -426,28 +427,36 @@ def tick(window, *states):
         item.setCheckState(Qt.Checked if item.data(Qt.UserRole) in states else Qt.Unchecked)
 
 
+def answered_traits(panel):
+    """Traits with a tick in the list"""
+    from gui.identification_panel import TRAIT_STATE
+    rows = (panel.traitsList.item(i) for i in range(panel.traitsList.count()))
+    return [row.data(Qt.UserRole) for row in rows if row.data(TRAIT_STATE) == "answered"]
+
+
 def test_identification_panel_walks_the_key(window):
     win = identification_panel()
-    assert win.traitComboBox.currentText().endswith("(suggested)")
+    assert win.traitsList.currentItem().text().endswith("\nsuggested")
     assert not win.answerButton.isEnabled() and not win.undoButton.isEnabled()
     assert win.candidatesTable.rowCount() == len(win.key.taxa)
     assert win.record() is None  # nothing answered
 
-    win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("claws"))
+    win.choose_trait("claws")
     tick(win, "none")
     assert win.answerButton.isEnabled()
     win.answer()
     names = {win.candidatesTable.item(r, 0).text() for r in range(win.candidatesTable.rowCount())}
     assert {"Apodibius", "Necopinatum"} <= names and "Milnesium" not in names
-    assert win.answersList.count() == 1 and "Claws on the legs: none" in win.answersList.item(0).text()
-    assert win.traitComboBox.currentData() != "claws"  # answered: not suggested again
+    assert win.trait_item("claws").text() == "Claws on the legs\nnone" and answered_traits(win) == ["claws"]
+    assert win.current_trait().id != "claws"  # answered: not suggested again
 
+    trait = win.current_trait().id
     win.skip()  # the suggested trait cannot be seen
-    assert win.answersList.count() == 2 and "cannot see" in win.answersList.item(1).text()
+    assert "cannot see" in win.trait_item(trait).text() and win.current_trait().id != trait
     win.undo()
-    assert win.answersList.count() == 1
+    assert win.current_trait().id == trait and answered_traits(win) == ["claws"]
 
-    win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("ventral_lamina"))
+    win.choose_trait("ventral_lamina")
     tick(win, "present")
     win.confidenceComboBox.setCurrentIndex(1)  # probably
     win.answer()
@@ -459,9 +468,10 @@ def test_identification_panel_walks_the_key(window):
     assert record["answers"][1]["confidence"] == 0.8
 
     again = identification_panel(record)  # reopened: the answers are back
-    assert again.answersList.count() == 2 and again.record() == record
+    assert answered_traits(again) == ["claws", "ventral_lamina"] and again.record() == record
+    assert again.trait_item("ventral_lamina").text().endswith("\npresent (probably)")
     again.restart()
-    assert again.record() is None and again.answersList.count() == 0
+    assert again.record() is None and not answered_traits(again)
 
 
 def test_identification_with_photos_of_the_same_animal(window, tmp_path, monkeypatch):
@@ -488,10 +498,10 @@ def test_identification_with_photos_of_the_same_animal(window, tmp_path, monkeyp
     win = open_window()
     assert win.photosList.count() == 1 and not win.removePhotoButton.isEnabled()
     assert "furca" not in suggested(win)  # not visible on a photo of the whole animal
-    win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("furca"))
+    win.choose_trait("furca")
     assert "None of the photos" in win.observationLabel.text() and win.helpLabel.text()
     win.skip()
-    assert "furca" in win.engine.skipped and "cannot see" in win.traitComboBox.itemText(win.traitComboBox.findData("furca"))
+    assert "furca" in win.engine.skipped and "cannot see" in win.trait_item("furca").text()
 
     warnings = []
     monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *a: warnings.append(a[2])))
@@ -504,7 +514,7 @@ def test_identification_with_photos_of_the_same_animal(window, tmp_path, monkeyp
     assert "furca" not in win.engine.skipped and "furca" in suggested(win)  # asked again: the mouth is visible now
 
     win.photosList.setCurrentRow(0)
-    win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("furca"))
+    win.choose_trait("furca")
     assert win.photosList.currentRow() == 2  # turned to the photo of the mouth
     assert win.view.item.pixmap().width() == 90
 
@@ -530,8 +540,12 @@ def test_answer_can_be_changed(window):
     win = identification_panel()
 
     def choose(trait):
-        win.traitComboBox.setCurrentIndex(win.traitComboBox.findData(trait))
+        win.traitsList.setCurrentItem(win.trait_item(trait))  # as a click does
 
+    def order():
+        return [win.traitsList.item(i).data(Qt.UserRole) for i in range(win.traitsList.count())]
+
+    at_start = order()
     for trait, state in (("claws", "all_legs"), ("claw_kind", "double"), ("claw_symmetry", "symmetric")):
         choose(trait)
         assert win.answerButton.text() == "Answer" and not win.checked_states()
@@ -539,8 +553,12 @@ def test_answer_can_be_changed(window):
         win.answer()
     assert "ramazzottius" not in {t.id for t in win.engine.candidates()}
 
+    assert order() == at_start  # an answered trait stays in its place
     choose("claw_symmetry")
-    assert win.traitComboBox.currentText() == "Arrangement of the double claws (answered: symmetric)"
+    choose("claws")
+    assert win.checked_states() == ["all_legs"]
+    choose("claw_symmetry")  # chosen again
+    assert win.traitsList.currentItem().text() == "Arrangement of the double claws\nsymmetric"
     assert win.answerButton.text() == "Change answer" and win.checked_states() == ["symmetric"]
     tick(win, "asymmetric")
     win.confidenceComboBox.setCurrentIndex(1)  # probably
@@ -550,7 +568,7 @@ def test_answer_can_be_changed(window):
     assert win.record()["answers"][2]["states"] == ["asymmetric"]
     assert win.answerButton.text() == "Answer" and win.confidenceComboBox.currentIndex() == 0
 
-    win.answersList.itemClicked.emit(win.answersList.item(2))  # the list of answers leads to the trait too
+    choose("claw_symmetry")
     assert win.current_trait().id == "claw_symmetry" and win.confidenceComboBox.currentIndex() == 1
 
     choose("claw_kind")
@@ -562,22 +580,36 @@ def test_answer_can_be_changed(window):
     assert len(win.engine.answers) == 3 and win.problemsLabel.isHidden()
 
 
+def test_rows_of_the_traits_hold_their_text(window):
+    win = identification_panel()
+    win.resize(1000, 700)
+    win.show()
+    QApplication.processEvents()
+    rows = [win.traitsList.visualItemRect(win.traitsList.item(i)) for i in range(win.traitsList.count())]
+    assert all(a.bottom() < b.top() for a, b in zip(rows, rows[1:]))  # no row over the next one
+    line = win.traitsList.fontMetrics().height()
+    for i, rect in enumerate(rows):
+        text = win.traitsList.item(i).text()
+        assert rect.height() >= line * (text.count("\n") + 1), text
+        assert rect.height() <= line * 6, text
+    win.hide()
+
+
 def test_traits_that_do_not_apply_cannot_be_answered(window):
     win = identification_panel()
 
     def entry(trait):
-        i = win.traitComboBox.findData(trait)
-        return win.traitComboBox.itemText(i), win.traitComboBox.model().item(i).isEnabled()
+        item = win.trait_item(trait)
+        return item.text(), bool(item.flags() & Qt.ItemIsEnabled)
 
-    assert entry("accessory_points") == ("Accessory points of the claws (first answer: Claw type)", False)
-    win.traitComboBox.setCurrentIndex(win.traitComboBox.findData("accessory_points"))
-    tick(win, "normal")
-    win.answer()
-    assert not win.engine.answers
+    assert entry("accessory_points") == ("Accessory points of the claws\nfirst answer: Claw type", False)
+    before = win.current_trait()
+    win.choose_trait("accessory_points")
+    assert win.current_trait() is before
     win.engine.apply("claws", "all_legs")
     win.engine.apply("claw_kind", "simple", confidence=0.8)
     win.refresh()
-    assert entry("claw_symmetry") == ("Arrangement of the double claws (does not apply: Kind of claws)", False)
+    assert entry("claw_symmetry") == ("Arrangement of the double claws\ndoes not apply: Kind of claws", False)
     assert entry("macroplacoids")[1]
 
 
@@ -625,7 +657,7 @@ def make_animal(tab, *rows):
 
 
 def answer(tab, trait, *states):
-    tab.panel.traitComboBox.setCurrentIndex(tab.panel.traitComboBox.findData(trait))
+    tab.panel.choose_trait(trait)
     tick(tab.panel, *states)
     tab.panel.answer()
 
@@ -642,10 +674,10 @@ def test_animal_from_several_photos(animals):
     assert "class Eutardigrada" in tab.animalsList.item(0).text()
 
     make_animal(tab, 2)  # another animal has its own answers
-    assert tab.animalsList.currentRow() == 1 and tab.panel.answersList.count() == 0
+    assert tab.animalsList.currentRow() == 1 and not answered_traits(tab.panel)
     answer(tab, "dorsal_plates", "present")
     tab.animalsList.setCurrentRow(0)
-    assert "absent" in tab.panel.answersList.item(0).text()
+    assert "absent" in tab.panel.trait_item("dorsal_plates").text()
     tab.photosList.item(2).setSelected(True)
     tab.add_to_animal()
     assert len(tab.panel.photos) == 4 and tab.photosList.item(2).text().endswith("Animal 1, Animal 2")
@@ -657,7 +689,7 @@ def test_animal_from_several_photos(animals):
     assert [s["identification"]["result"]["name"] for s in saved] == ["Eutardigrada", "Echiniscidae"]
     w.tabWidget.setCurrentWidget(w.controlTab)
     w.tabWidget.setCurrentWidget(w.identificationTab)  # read again
-    assert tab.animalsList.count() == 2 and tab.panel.answersList.count() == 1
+    assert tab.animalsList.count() == 2 and answered_traits(tab.panel) == ["dorsal_plates"]
 
 
 def test_identification_panel_fits_in_the_tab(animals):
@@ -665,10 +697,12 @@ def test_identification_panel_fits_in_the_tab(animals):
     size = w.size()
     w.show()
     make_animal(tab, 0, 1, 2, 3)
+    answer(tab, "claws", "all_legs")  # with the longer button "Change answer"
+    answer(tab, "claw_kind", "double")
     for width, height in ((1280, 800), (1297, 691)):
         w.resize(width, height)
         for trait in tab.panel.key.traits:
-            tab.panel.traitComboBox.setCurrentIndex(tab.panel.traitComboBox.findData(trait))
+            tab.panel.choose_trait(trait)
             QApplication.processEvents()
             assert tab.panel.width() <= tab.scroll.viewport().width(), trait  # nothing is cut off on the right
     w.hide()

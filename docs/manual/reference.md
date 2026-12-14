@@ -32,7 +32,7 @@
 | **Photos** list | Double-click a photo to open it. |
 | **Reviewed** | Marks the photo as checked: a new detection does not replace it without asking. |
 
-## Identification bookmark
+## Identification bookmark (experimental)
 
 See [Identifying the tardigrades](identifying.md).
 
@@ -47,6 +47,7 @@ See [Identifying the tardigrades](identifying.md).
 | **Export** | Writes `identification/identifications.csv`. |
 | **Shows** | What the photo shows: only traits visible on the photos are suggested. |
 | **Add photos**, **Remove** | Adds files from any folder to the animal; takes a photo off it. |
+| **Traits** list | All traits with your answers; opens the question of a trait, also to change its answer. |
 | **Answer**, **Cannot see** | Keeps the ticked states; skips the trait. |
 | **Undo**, **Start again** | Takes back the last answer, change or skip; clears all answers. |
 

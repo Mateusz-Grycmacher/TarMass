@@ -13,7 +13,7 @@ from PyQt5.QtWidgets import (QApplication, QComboBox, QFileDialog, QLabel, QMess
 from gui import theme
 from gui.correction_tool import CorrectionTool
 from gui.help_window import HelpWindow
-from gui.identification_tab import IdentificationTab
+from gui.identification_tab import EXPERIMENTAL, IdentificationTab
 from gui.utils import MsgWorker
 from project.photos import list_photos, protected_photos
 from version import VERSION
@@ -83,6 +83,7 @@ class UI(CorrectionTool):
 
         self.identification = IdentificationTab(self)
         self.identificationLayout.addWidget(self.identification)
+        self.tabWidget.setTabToolTip(self.tabWidget.indexOf(self.identificationTab), EXPERIMENTAL)
         self.tabWidget.tabBar().setDrawBase(False)
         self.set_icons()
         self.create_status_bar()

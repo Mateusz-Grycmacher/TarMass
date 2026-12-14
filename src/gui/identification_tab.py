@@ -18,6 +18,8 @@ from project.specimens import (DetectedTardigrade, SpecimensError, detected_tard
                                save_specimens, specimen_files)
 
 THUMBNAIL = QSize(72, 54)
+EXPERIMENTAL = ("Experimental: the key is incomplete and has not been checked by a taxonomist, so the result can be wrong. "
+                "Check it against the sources.")
 NO_ANIMAL = "Select photos of one animal on the left and click New animal."
 
 
@@ -169,7 +171,8 @@ class IdentificationTab(QWidget):
         try:
             from species_key import load_key
             from species_key.model import DATA_DIR
-            self.panel = IdentificationPanel(load_key(), images_dir=DATA_DIR / "images")
+            self.panel = IdentificationPanel(load_key(), images_dir=DATA_DIR / "images",
+                                             icons_dir=self.window_.tabler_dir)
         except Exception as e:
             logging.exception("The identification key could not be loaded")
             self.foldersLabel.setText(f"The identification key could not be loaded: {e}")

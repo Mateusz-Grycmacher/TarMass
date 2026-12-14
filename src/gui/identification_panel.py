@@ -1,21 +1,23 @@
 """Panel that walks the identification key for one tardigrade: its photos (the animal and the close-ups of its claws,
-mouth or eggs), the current question, the candidates with the evidence, and the answers given so far. The key
-decides only from the answered traits; the class predicted by the detector is not used."""
+mouth or eggs), the current question, the candidates with the evidence, and the list of all traits with the answers
+given so far. The key decides only from the answered traits; the class predicted by the detector is not used."""
 from pathlib import Path
 
 from PyQt5 import QtGui
 from PyQt5.QtCore import QSize, Qt, pyqtSignal
 from PyQt5.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QFrame, QGraphicsPixmapItem, QGraphicsScene,
                              QGraphicsView, QHBoxLayout, QHeaderView, QLabel, QListView, QListWidget, QListWidgetItem,
-                             QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSplitter, QTableWidget,
-                             QTableWidgetItem, QVBoxLayout, QWidget)
+                             QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSplitter, QStyledItemDelegate,
+                             QStyleOptionViewItem, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
+from gui import theme
 from gui.utils import read_pixmap
 from project.photos import PHOTO_EXTENSIONS, PhotoError
 from project.specimens import guess_view, relative_file
 from species_key import VIEWS, KeyEngine
 
 CONFIDENCES = (("Sure", 1.0), ("Probably", 0.8), ("Not sure", 0.5))
+TRAIT_STATE = Qt.UserRole + 1  # of a row of the traits: "answered", "suggested", "skipped", "blocked" or "open"
 
 
 class ZoomView(QGraphicsView):
@@ -108,13 +110,28 @@ class HelpText(QScrollArea):
         self.fit()
 
 
+class WrappedRows(QStyledItemDelegate):
+    """Rows high enough for their wrapped text: Qt counts the lines without the padding of style.qss"""
+    def sizeHint(self, option, index):
+        option = QStyleOptionViewItem(option)  # Qt uses the same one for all rows
+        option.rect.setWidth(option.rect.width() - 24)
+        return super().sizeHint(option, index)
+
+
 class IdentificationPanel(QWidget):
     changed = pyqtSignal()  # an answer, a skip or the photos: record() has something new to save
 
-    def __init__(self, key, images_dir=None, parent=None):
+    def __init__(self, key, images_dir=None, icons_dir=None, parent=None):
         super().__init__(parent)
         self.key = key
         self.images_dir = images_dir
+        icons_dir = Path(icons_dir or Path(__file__).parent / "tabler")
+        empty = QtGui.QPixmap(64, 64)  # keeps the names of the traits in one column
+        empty.fill(Qt.transparent)
+        self.trait_icons = {"answered": theme.svg_icon(icons_dir / "check.svg", theme.SUCCESS),
+                            "suggested": theme.svg_icon(icons_dir / "arrow-right.svg", theme.ACCENT),
+                            "skipped": theme.svg_icon(icons_dir / "minus.svg", theme.DISABLED)}
+        self.no_icon = QtGui.QIcon(empty)
         self.engine, self.problems = KeyEngine(key), []
         self.folder = None
         self.photos = []
@@ -187,46 +204,22 @@ class IdentificationPanel(QWidget):
             self.viewComboBox.addItem(name, view)
         self.viewComboBox.setToolTip("What this photo shows: only traits visible on the photos are suggested")
         photo_row.addWidget(self.viewComboBox, 1)
+        left_layout.addLayout(photo_row)
+        photo_row = QHBoxLayout()  # two rows: the window has four columns, so this one stays narrow
         self.addPhotosButton = QPushButton("Add photos")
         self.addPhotosButton.setToolTip("Other photos of the same animal, e.g. close-ups of the claws or the mouth")
         photo_row.addWidget(self.addPhotosButton)
         self.removePhotoButton = QPushButton("Remove")
         self.removePhotoButton.setToolTip("Take this photo off the list; the file stays")
         photo_row.addWidget(self.removePhotoButton)
+        photo_row.addStretch(1)
         left_layout.addLayout(photo_row)
-        answers_card, answers_layout = _card()
-        answers_layout.addWidget(_label("Answers", "heading"))
-        self.answersList = QListWidget()
-        self.answersList.setMinimumHeight(60)
-        self.answersList.setToolTip("Click an answer to change it")
-        self.answersList.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Ignored)  # the room goes to the photo
-        answers_layout.addWidget(self.answersList)
-        buttons = QHBoxLayout()
-        self.undoButton = QPushButton("Undo")
-        self.undoButton.setToolTip("Take back the last answer or skip")
-        self.restartButton = QPushButton("Start again")
-        self.restartButton.setProperty("role", "danger")
-        buttons.addWidget(self.undoButton)
-        buttons.addWidget(self.restartButton)
-        buttons.addStretch(1)
-        answers_layout.addLayout(buttons)
-        left_layout.addWidget(answers_card, 2)
         splitter.addWidget(left)
 
         right = QWidget()
         right_layout = QVBoxLayout(right)
         right_layout.setContentsMargins(0, 0, 0, 0)
         question_card, q = _card()
-        header = QHBoxLayout()
-        header.addWidget(_label("Trait", "hint", wrap=False))
-        self.traitComboBox = QComboBox()
-        self.traitComboBox.setToolTip("The suggested trait comes first; any other trait can be answered too, "
-                                      "and the answers given so far, at the end, can be changed")
-        # not as wide as the longest trait: the panel would not fit in the window
-        self.traitComboBox.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
-        self.traitComboBox.setMinimumContentsLength(20)
-        header.addWidget(self.traitComboBox, 1)
-        q.addLayout(header)
         self.questionLabel = _label(role="heading")
         q.addWidget(self.questionLabel)
         self.observationLabel = _label(role="hint")
@@ -281,17 +274,44 @@ class IdentificationPanel(QWidget):
         self.evidenceLabel = HelpText(role="hint")
         self.evidenceLabel.label.setTextFormat(Qt.RichText)
         r.addWidget(self.evidenceLabel)
-        result_card.setMinimumHeight(180)
+        result_card.setMinimumHeight(172)
         cards.addWidget(result_card)
         cards.setSizes([500, 320])
         cards.setStretchFactor(0, 3)
         cards.setStretchFactor(1, 2)
-        footer = _label(f"Key: {self.key.name} {self.key.version}. Check the result against the sources.", "hint")
+        footer = _label(f"Experimental: check the result against the sources. Key: {self.key.name} {self.key.version}.", "hint")
         footer.setToolTip("\n".join(s.citation for s in self.key.sources.values()))
         right_layout.addWidget(footer)
         splitter.addWidget(right)
-        splitter.setStretchFactor(0, 2)
-        splitter.setStretchFactor(1, 3)
+
+        traits_card, t = _card()
+        self.traitsLabel = _label(role="heading")
+        t.addWidget(self.traitsLabel)
+        self.traitsList = QListWidget()
+        self.traitsList.setItemDelegate(WrappedRows(self.traitsList))
+        self.traitsList.setIconSize(QSize(16, 16))
+        self.traitsList.setWordWrap(True)
+        self.traitsList.setResizeMode(QListView.Adjust)
+        self.traitsList.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.traitsList.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
+        self.traitsList.setToolTip("Click a trait to answer it or to change its answer")
+        t.addWidget(self.traitsList, 1)
+        buttons = QHBoxLayout()
+        self.undoButton = QPushButton("Undo")
+        self.undoButton.setToolTip("Take back the last answer or skip")
+        self.restartButton = QPushButton("Start again")
+        self.restartButton.setProperty("role", "danger")
+        self.restartButton.setToolTip("Clear all answers of this animal")
+        buttons.addWidget(self.undoButton)
+        buttons.addWidget(self.restartButton)
+        buttons.addStretch(1)
+        t.addLayout(buttons)
+        traits_card.setMinimumWidth(230)
+        splitter.addWidget(traits_card)
+        splitter.setChildrenCollapsible(False)
+        splitter.setSizes([325, 390, 250])
+        for column, stretch in enumerate((3, 3, 1)):
+            splitter.setStretchFactor(column, stretch)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -306,8 +326,7 @@ class IdentificationPanel(QWidget):
         self.viewComboBox.activated.connect(self.change_view)
         self.addPhotosButton.clicked.connect(self.choose_photos)
         self.removePhotoButton.clicked.connect(self.remove_photo)
-        self.traitComboBox.currentIndexChanged.connect(self.show_trait)
-        self.answersList.itemClicked.connect(self.choose_answered)
+        self.traitsList.currentRowChanged.connect(self.show_trait)
         self.answerButton.clicked.connect(self.answer)
         self.skipButton.clicked.connect(self.skip)
         self.undoButton.clicked.connect(self.undo)
@@ -405,57 +424,96 @@ class IdentificationPanel(QWidget):
 
     # --- state shown
 
-    def open_traits(self):
-        """Traits not answered: the suggested ones, visible on the photos, first (best first), then the rest by name."""
-        suggested = [q.trait for q in self.engine.questions(self.views())]
-        rest = sorted((t for t in self.key.traits.values() if t not in suggested and not self.engine.answered(t.id)),
-                      key=lambda t: t.name)
-        return suggested, rest
+    def suggested_trait(self):
+        """The best trait to answer now among those visible on the photos, or None"""
+        question = self.engine.next_question(self.views())
+        return question.trait if question else None
 
     def refresh(self):
-        suggested, rest = self.open_traits()
-        self.traitComboBox.blockSignals(True)
-        self.traitComboBox.clear()
-        for i, trait in enumerate(suggested):
-            self.traitComboBox.addItem(f"{trait.name} (suggested)" if i == 0 else trait.name, trait.id)
-        if not suggested:
-            self.traitComboBox.addItem("No trait suggested", None)
-        if rest:
-            self.traitComboBox.insertSeparator(self.traitComboBox.count())
-        for trait in rest:
-            required = self.engine.unmet_requirement(trait.id)
-            note = " (cannot see)" if trait.id in self.engine.skipped else ""
-            if required:
-                name = self.key.traits[required].name
-                note = f" (does not apply: {name})" if self.engine.answered(required) else f" (first answer: {name})"
-            self.traitComboBox.addItem(trait.name + note, trait.id)
-            self.traitComboBox.model().item(self.traitComboBox.count() - 1).setEnabled(required is None)
-        answered = [a for a in self.engine.answers if a.trait]
-        if answered:
-            self.traitComboBox.insertSeparator(self.traitComboBox.count())
-        for a in answered:
-            self.traitComboBox.addItem(f"{self.key.traits[a.trait].name} (answered: {self.states_text(a)})", a.trait)
-        self.traitComboBox.setCurrentIndex(0 if self.traitComboBox.count() else -1)
-        self.traitComboBox.blockSignals(False)
-        self.show_trait()
-        self.show_answers()
+        """All traits in the order of the key, under the part of the animal they are seen on. The order does not follow
+        the answers, so a trait is always found in the same place; the suggested one is selected."""
+        suggested = self.suggested_trait()
+        scrolled = self.traitsList.verticalScrollBar().value()
+        self.traitsList.blockSignals(True)
+        self.traitsList.clear()
+        for a in self.engine.answers:
+            if not a.trait:  # a rank, in records made without the questions
+                self.add_heading(f"{a.rank.capitalize()}: {a.name}")
+        for view, view_name in VIEWS.items():
+            traits = [t for t in self.key.traits.values() if t.observation.views[0] == view]
+            if traits:
+                self.add_heading(view_name)
+            for trait in traits:
+                self.add_trait(trait, suggested)
+        self.traitsList.doItemsLayout()
+        self.traitsList.verticalScrollBar().setValue(scrolled)
+        self.traitsList.blockSignals(False)
+        given = sum(bool(a.trait) for a in self.engine.answers)
+        self.traitsLabel.setText(f"Traits: {given} answered")
+        self.choose_trait(suggested.id if suggested else None)
         self.show_candidates()
+
+    def add_heading(self, text):
+        item = QListWidgetItem(text)
+        item.setFlags(Qt.NoItemFlags)
+        font = self.traitsList.font()
+        font.setBold(True)
+        item.setFont(font)
+        item.setForeground(QtGui.QColor(theme.ACCENT))
+        self.traitsList.addItem(item)
+
+    def add_trait(self, trait, suggested):
+        given, required = self.engine.answered(trait.id), self.engine.unmet_requirement(trait.id)
+        state, note = "open", ""
+        if given:
+            state, note = "answered", self.states_text(given)
+            if given.confidence != 1:
+                names = {value: name for name, value in CONFIDENCES}
+                note += f" ({names.get(given.confidence, f'{given.confidence:.0%}').lower()})"
+        elif required:
+            name = self.key.traits[required].name
+            state, note = "blocked", f"{'does not apply' if self.engine.answered(required) else 'first answer'}: {name}"
+        elif trait.id in self.engine.skipped:
+            state, note = "skipped", "cannot see"
+        elif trait is suggested:
+            state, note = "suggested", "suggested"
+        item = QListWidgetItem(self.trait_icons.get(state, self.no_icon), trait.name + (f"\n{note}" if note else ""))
+        item.setData(Qt.UserRole, trait.id)
+        item.setData(TRAIT_STATE, state)
+        if state == "blocked":
+            item.setFlags(Qt.NoItemFlags)
+            item.setForeground(QtGui.QColor(theme.DISABLED))
+        elif state == "suggested":
+            font = self.traitsList.font()
+            font.setBold(True)
+            item.setFont(font)
+        self.traitsList.addItem(item)
+
+    def trait_item(self, trait_id):
+        items = (self.traitsList.item(i) for i in range(self.traitsList.count()))
+        return next((item for item in items if item.data(Qt.UserRole) == trait_id), None) if trait_id else None
+
+    def choose_trait(self, trait_id):
+        """Selects the trait and shows its question; None: no trait, the panel says what is missing"""
+        item = self.trait_item(trait_id)
+        if item is not None and not item.flags() & Qt.ItemIsEnabled:
+            return
+        self.traitsList.blockSignals(True)
+        self.traitsList.setCurrentItem(item)
+        if item is not None:
+            self.traitsList.scrollToItem(item)
+        self.traitsList.blockSignals(False)
+        self.show_trait()
 
     @staticmethod
     def states_text(answer):
         return " or ".join(s.replace("_", " ") for s in sorted(answer.states))
 
-    def choose_answered(self, item):
-        """Turns to the trait of the clicked answer, to change it"""
-        row = self.traitComboBox.findData(item.data(Qt.UserRole))
-        if item.data(Qt.UserRole) and row >= 0 and self.traitComboBox.model().item(row).isEnabled():
-            self.traitComboBox.setCurrentIndex(row)
-
     def current_trait(self):
-        tid = self.traitComboBox.currentData()
-        return self.key.traits.get(tid) if tid else None
+        item = self.traitsList.currentItem()
+        return self.key.traits.get(item.data(Qt.UserRole)) if item else None
 
-    def show_trait(self):
+    def show_trait(self, _=None):
         trait = self.current_trait()
         self.statesList.clear()
         given = self.engine.answered(trait.id) if trait else None
@@ -473,8 +531,6 @@ class IdentificationPanel(QWidget):
             self.helpLabel.setText("")
             self.update_answer_button()
             return
-        seen = self.engine.questions(self.views())
-        suggested = bool(seen) and seen[0].trait is trait
         self.questionLabel.setText(trait.question)
         hint = f"Look at: {trait.observation.region}, {trait.observation.magnification}."
         if trait.note:
@@ -485,7 +541,7 @@ class IdentificationPanel(QWidget):
             hint += " Already answered: a new answer replaces it."
         elif not questions:
             hint += " No trait separates the candidates any more; answers only add evidence."
-        elif not suggested:
+        elif trait is not self.suggested_trait():
             hint += " Not the suggested trait."
         self.observationLabel.setText(hint)
         self.helpLabel.setText(trait.help)
@@ -513,25 +569,6 @@ class IdentificationPanel(QWidget):
         self.skipButton.setEnabled(self.current_trait() is not None)
         self.undoButton.setEnabled(bool(self.engine.answers or self.engine.skipped))
         self.restartButton.setEnabled(bool(self.engine.answers or self.engine.skipped))
-
-    def show_answers(self):
-        self.answersList.clear()
-        names = {value: name for name, value in CONFIDENCES}
-        for a in self.engine.answers:
-            if a.trait:
-                trait = self.key.traits[a.trait]
-                text = f"{trait.name}: {self.states_text(a)}"
-            else:
-                text = f"{a.rank.capitalize()}: {a.name}"
-            self.add_answer(f"{text}  ({names.get(a.confidence, f'{a.confidence:.0%}')})", a.trait)
-        for tid in sorted(self.engine.skipped):
-            self.add_answer(f"{self.key.traits[tid].name}: cannot see", tid)
-        self.update_answer_button()
-
-    def add_answer(self, text, trait_id):
-        item = QListWidgetItem(text)
-        item.setData(Qt.UserRole, trait_id)
-        self.answersList.addItem(item)
 
     def show_candidates(self):
         ranking = self.engine.ranking()

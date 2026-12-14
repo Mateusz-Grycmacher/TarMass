@@ -413,7 +413,7 @@ class Ui_MainWindow(object):
         self.photosCountLabel.setProperty("role", _translate("MainWindow", "hint"))
         self.imagesListWidget.setToolTip(_translate("MainWindow", "Double-click to open a photo"))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.correctionToolTab), _translate("MainWindow", "Correction"))
-        self.tabWidget.setTabText(self.tabWidget.indexOf(self.identificationTab), _translate("MainWindow", "Identification"))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.identificationTab), _translate("MainWindow", "Identification (experimental)"))
         self.menuFile.setTitle(_translate("MainWindow", "File"))
         self.menuHelp.setTitle(_translate("MainWindow", "Help"))
         self.actionOpen_Dir.setText(_translate("MainWindow", "Open photo folder…"))

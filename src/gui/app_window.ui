@@ -936,7 +936,7 @@
       </widget>
       <widget class="QWidget" name="identificationTab">
        <attribute name="title">
-        <string>Identification</string>
+        <string>Identification (experimental)</string>
        </attribute>
        <layout class="QVBoxLayout" name="identificationLayout">
         <property name="leftMargin">
