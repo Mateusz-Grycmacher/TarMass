@@ -110,7 +110,7 @@ The answers are saved after every click; there is no save button.
 
 For a detected tardigrade, **2. Measure** writes the result to the columns `taxon` and `taxon_rank` of `results.csv`, and
 **3. Create report** adds it to the label of the tardigrade on the photos and lists the identified taxa in a table of
-`BiomassReport.pdf`. Animals made from photos have no length or biomass: they are only in `identifications.csv`.
+`BiomassReport.pdf`. The taxa are marked as experimental there too. Animals made from photos have no length or biomass: they are only in `identifications.csv`.
 
 Running the detection (**1. Detect tardigrades**) again asks before it replaces a photo with an identified tardigrade; see
 [Detecting again](correcting.md#detecting-again).

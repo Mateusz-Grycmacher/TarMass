@@ -119,7 +119,7 @@ def draw_photo(img_path, js, objects, summary):
             edged_line([tuple(right), tuple(left)], colour)
             label = f"{i + 1}  {measured.iloc[0]['biomass']:.2f} µg"
             if measured.iloc[0]["taxon"]:
-                label += f"  {measured.iloc[0]['taxon']}"
+                label += f"  {measured.iloc[0]['taxon']} (experimental)"
         else:
             label = f"{i + 1}  not measured"
         if ann.get("suspect"):

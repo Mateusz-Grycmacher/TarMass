@@ -18,6 +18,7 @@ from keypoints_detector.hrnet.predict import TopDownKeypointDetector, default_po
 from keypoints_detector.yolo.predict import load_model as load_yolo, predict as predict_yolo
 from project.photos import (Backup, PhotoError, is_protected, labels_path, list_photos, protected_photos, read_image,
                             read_json, write_json, write_text)
+from project.specimens import TAXON_STATUS
 from scale_detector.scale_detector import read_scale
 from version import VERSION
 
@@ -96,9 +97,11 @@ def calculate_mass(predicted, scale, img_path, curve_fit_algorithm="quadratic", 
 
 def identified_taxon(record):
     """The result of the identification with the key (Correction > Identify), as columns of results.csv: the lowest
-    taxon all candidates share, empty when the tardigrade was not identified."""
+    taxon all candidates share, empty when the tardigrade was not identified. The status goes with the taxon wherever the
+    file is taken: the key has not been checked by a taxonomist."""
     result = (record or {}).get("result") or {}
-    return {"taxon": result.get("name", ""), "taxon_rank": result.get("rank", "")}
+    return {"taxon": result.get("name", ""), "taxon_rank": result.get("rank", ""),
+            "taxon_status": TAXON_STATUS if result else ""}
 
 
 def prepare_paths(args):

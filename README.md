@@ -64,6 +64,7 @@ image ──► scale detection ──► species detection + anatomical keypoin
 - Automatic scale reading, so no manual calibration is needed
 - Interactive correction and annotation tool (PyQt5)
 - PDF reports with biomass statistics
+- Experimental: identification with a key to 42 genera of Eutardigrada, from photos of one animal and your answers about its traits; the key has [not been checked by a taxonomist yet](docs/species_key.md)
 - Runs in Docker, or installed on Windows (PyInstaller + Inno Setup, the ONNX models on the CPU); without a GPU the models run with ONNX Runtime
 
 ## ML engineering
@@ -191,6 +192,8 @@ src/
 │   └── EDA.ipynb        exploratory data analysis
 ├── synthetic/           synthetic training scenes and scale bars
 ├── scale_detector/      scale-bar detection and OCR
+├── species_key/         identification key (YAML) and its engine, experimental
+├── project/             photos, results and identified animals on the disk
 ├── report/              PDF report generation
 ├── selftest.py          self-test of an installed copy (tarmass-cli selftest)
 └── estimate_biomass.py  geometry and biomass calculation

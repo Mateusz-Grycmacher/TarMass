@@ -166,7 +166,7 @@ def test_report_without_identifications_has_no_taxa_table(tmp_path, icon, monkey
     original = report_pdf.ReportPDF.heading
     monkeypatch.setattr(report_pdf.ReportPDF, "heading", lambda self, text: (headings.append(text), original(self, text))[1])
     generate_report(args, icon, queue.Queue(), lambda: False)
-    assert "Per group" in headings and "Identified taxa" not in headings
+    assert "Per group" in headings and not any("taxa" in h for h in headings)
 
 
 def report_of(args, icon):

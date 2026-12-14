@@ -195,7 +195,7 @@ class ReportPDF(FPDF):
         named = self.df[self.df["taxon"] != ""]
         if not len(named):
             return
-        self.heading("Identified taxa")
+        self.heading("Identified taxa (experimental)")
         rows = []
         for (rank, taxon), part in named.groupby(["taxon_rank", "taxon"], sort=False):
             rows.append([f"{taxon} ({rank})", len(part), f"{part['biomass'].sum():.2f}", quartiles(part["length"], 0),
@@ -205,7 +205,8 @@ class ReportPDF(FPDF):
                    [56, 12, 24, 44, 50])
         self.note(f"{len(named)} of {len(self.df)} measured tardigrades identified with the key to the genera in "
                   f"Correction (Identify); each is counted at the lowest taxon its answers reach. The key decides "
-                  f"from the answers only, not from the class of the detection.")
+                  f"from the answers only, not from the class of the detection. The identification is experimental: the "
+                  f"key is incomplete and no taxonomist has checked it, so confirm the taxa before you use them.")
 
     def distributions(self):
         self.heading("Distributions")

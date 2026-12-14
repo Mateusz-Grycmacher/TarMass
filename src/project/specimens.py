@@ -10,6 +10,7 @@ from pathlib import Path
 
 from project.photos import labels_path, list_photos, read_json, write_json, write_text
 
+TAXON_STATUS = "experimental"  # written next to each taxon: no taxonomist has checked the key yet
 FOLDER = "identification"  # in the results folder: not next to the json files of the photos, all of which are measured
 SCHEMA_VERSION = 1
 # parts of file names that tell what a photo shows (ids of species_key.VIEWS); the person can change it
@@ -173,7 +174,7 @@ def export_table(results_dir, animals):
     text = io.StringIO()
     writer = csv.writer(text, lineterminator="\n")
     writer.writerow(["animal", "taxon", "taxon_rank", "candidates", "answers", "photos", "detected_on", "tardigrade",
-                     "key_version"])
+                     "key_version", "taxon_status"])
     for animal in animals:
         record = animal.record or {}
         result = record.get("result") or {}
@@ -183,7 +184,7 @@ def export_table(results_dir, animals):
                          candidates if record.get("answers") else "", len(record.get("answers", [])),
                          "; ".join(p["file"] for p in record.get("photos", [])),
                          animal.photo.name if detected else "", animal.index + 1 if detected else "",
-                         record.get("key_version", "")])
+                         record.get("key_version", ""), TAXON_STATUS if result else ""])
     path = specimens_path(results_dir).with_name("identifications.csv")
     path.parent.mkdir(parents=True, exist_ok=True)
     write_text(path, "﻿" + text.getvalue())  # the mark makes Excel read the letters of the names as UTF-8

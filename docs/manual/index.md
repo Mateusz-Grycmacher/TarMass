@@ -17,6 +17,9 @@ be checked and corrected before the biomass is calculated.
 4. **Create report**: a PDF report with the totals, per group and per photo, the histograms and the photos with
    the results.
 
+The **Identification** bookmark (experimental) helps to find the genus of an animal from its photos and your answers; see
+[Identifying the tardigrades](identifying.md).
+
 ## Where to start
 
 - New to TarMass: [Installation](installation.md), then the [Quick start](quick-start.md).

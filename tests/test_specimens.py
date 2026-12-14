@@ -81,6 +81,7 @@ def test_export(photos, tmp_path):
         rows = list(csv.DictReader(f))
     assert rows[0]["animal"] == "Żółty; 1" and rows[0]["taxon"] == "Milnesium" and rows[0]["candidates"] == "Milnesium 90%"
     assert rows[1]["detected_on"] == "a_mouth.jpg" and rows[1]["tardigrade"] == "1" and rows[1]["taxon"] == ""
+    assert [r["taxon_status"] for r in rows] == ["experimental", ""]
 
 
 def test_result_text():
