@@ -97,8 +97,24 @@ The class predicted by the keypoint detector (eutar/heter) is not an input of th
 from few, little varied examples, so it may call some Echiniscoidea Eutardigrada. The key decides the class from
 the traits.
 
+## Test set
+
+`species_key/testset.py` tests the key on the annotated internet photos whose genus is known (from src):
+
+1. `python -m species_key.testset build` copies the photos to `keypoints_detector/datasets/key_test/photos` under neutral
+   names, at most 4 per genus and one per observation. The taxa go to `key_test/truth.json`. Every tardigrade has the
+   label `eutar`, also the Heterotardigrada, so that the label does not tell the class.
+2. Open `key_test/photos` in the app as the folder of the photos and of the results, and answer **Identify** for the
+   tardigrade of each photo without looking into `truth.json`.
+3. `python -m species_key.testset evaluate` reports how often the result is right and at which rank, whether the true
+   taxon is still among the candidates, and which answers disagree with the key for the true taxon.
+
+The answers are replayed with the current key, so a change of the key can be checked without answering again. The set
+also has genera that the key does not have: there the right result is a higher rank, and a genus is an error. The taxa
+are the identifications of iNaturalist observations, so some may be wrong.
+
 ## Next steps
 
 - Add the genera of Echiniscidae and other Heterotardigrada from open sources.
 - Add drawings or photos of the trait states.
-- Build a small test set from the annotated internet photos whose taxon is known at least to the genus.
+- Answer the test set and extend the key where it fails.

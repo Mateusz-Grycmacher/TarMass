@@ -6,6 +6,8 @@ Needs the internet; the app never calls it. Run from src:  python -m species_key
 """
 import argparse
 import json
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
@@ -14,13 +16,20 @@ from species_key.model import DEFAULT_KEY, RANKS, load_key
 
 API = "https://www.marinespecies.org/rest"
 TARDIGRADA_APHIA_ID = 1276
+ATTEMPTS = 4
 CHILD_RANKS = {"Class", "Order", "Suborder", "Superfamily", "Family", "Subfamily", "Tribe"}
 
 
 def _get(path):
-    request = urllib.request.Request(API + path, headers={"User-Agent": "TarMass species key check"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response) if response.status == 200 else []
+    request = urllib.request.Request(API + path, headers={"User-Agent": "python-urllib"})
+    for attempt in range(ATTEMPTS):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return json.load(response) if response.status == 200 else []
+        except urllib.error.HTTPError as e:  # WoRMS sometimes answers 500 to a query it answers a moment later
+            if e.code < 500 or attempt == ATTEMPTS - 1:
+                raise
+            time.sleep(3 * (attempt + 1))
 
 
 def worms_record(name, rank):
