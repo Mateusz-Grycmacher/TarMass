@@ -198,6 +198,7 @@ class IdentificationPanel(QWidget):
         answers_layout.addWidget(_label("Answers", "heading"))
         self.answersList = QListWidget()
         self.answersList.setMinimumHeight(60)
+        self.answersList.setToolTip("Click an answer to change it")
         self.answersList.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Ignored)  # the room goes to the photo
         answers_layout.addWidget(self.answersList)
         buttons = QHBoxLayout()
@@ -219,7 +220,8 @@ class IdentificationPanel(QWidget):
         header = QHBoxLayout()
         header.addWidget(_label("Trait", "hint", wrap=False))
         self.traitComboBox = QComboBox()
-        self.traitComboBox.setToolTip("The suggested trait comes first; any other trait can be answered too")
+        self.traitComboBox.setToolTip("The suggested trait comes first; any other trait can be answered too, "
+                                      "and the answers given so far, at the end, can be changed")
         # not as wide as the longest trait: the panel would not fit in the window
         self.traitComboBox.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.traitComboBox.setMinimumContentsLength(20)
@@ -305,6 +307,7 @@ class IdentificationPanel(QWidget):
         self.addPhotosButton.clicked.connect(self.choose_photos)
         self.removePhotoButton.clicked.connect(self.remove_photo)
         self.traitComboBox.currentIndexChanged.connect(self.show_trait)
+        self.answersList.itemClicked.connect(self.choose_answered)
         self.answerButton.clicked.connect(self.answer)
         self.skipButton.clicked.connect(self.skip)
         self.undoButton.clicked.connect(self.undo)
@@ -427,11 +430,26 @@ class IdentificationPanel(QWidget):
                 note = f" (does not apply: {name})" if self.engine.answered(required) else f" (first answer: {name})"
             self.traitComboBox.addItem(trait.name + note, trait.id)
             self.traitComboBox.model().item(self.traitComboBox.count() - 1).setEnabled(required is None)
+        answered = [a for a in self.engine.answers if a.trait]
+        if answered:
+            self.traitComboBox.insertSeparator(self.traitComboBox.count())
+        for a in answered:
+            self.traitComboBox.addItem(f"{self.key.traits[a.trait].name} (answered: {self.states_text(a)})", a.trait)
         self.traitComboBox.setCurrentIndex(0 if self.traitComboBox.count() else -1)
         self.traitComboBox.blockSignals(False)
         self.show_trait()
         self.show_answers()
         self.show_candidates()
+
+    @staticmethod
+    def states_text(answer):
+        return " or ".join(s.replace("_", " ") for s in sorted(answer.states))
+
+    def choose_answered(self, item):
+        """Turns to the trait of the clicked answer, to change it"""
+        row = self.traitComboBox.findData(item.data(Qt.UserRole))
+        if item.data(Qt.UserRole) and row >= 0 and self.traitComboBox.model().item(row).isEnabled():
+            self.traitComboBox.setCurrentIndex(row)
 
     def current_trait(self):
         tid = self.traitComboBox.currentData()
@@ -440,6 +458,10 @@ class IdentificationPanel(QWidget):
     def show_trait(self):
         trait = self.current_trait()
         self.statesList.clear()
+        given = self.engine.answered(trait.id) if trait else None
+        self.answerButton.setText("Change answer" if given else "Answer")
+        confidence = self.confidenceComboBox.findData(given.confidence) if given else 0
+        self.confidenceComboBox.setCurrentIndex(max(confidence, 0))
         questions = self.engine.questions()
         if trait is None:
             self.questionLabel.setText("These photos show no other trait that separates the candidates."
@@ -459,7 +481,9 @@ class IdentificationPanel(QWidget):
             hint += f" Note: {trait.note}."
         if not set(trait.observation.views) & self.views():
             hint += " None of the photos shows this part closely."
-        if not questions:
+        if given:
+            hint += " Already answered: a new answer replaces it."
+        elif not questions:
             hint += " No trait separates the candidates any more; answers only add evidence."
         elif not suggested:
             hint += " Not the suggested trait."
@@ -471,7 +495,7 @@ class IdentificationPanel(QWidget):
             item = QListWidgetItem(f"{sid.replace('_', ' ')}: {description}")
             item.setData(Qt.UserRole, sid)
             item.setFlags(Qt.ItemIsEnabled | Qt.ItemIsUserCheckable)
-            item.setCheckState(Qt.Unchecked)
+            item.setCheckState(Qt.Checked if given and sid in given.states else Qt.Unchecked)
             images = trait.images.get(sid, ())
             if images and self.images_dir is not None:
                 item.setIcon(QtGui.QIcon(str(self.images_dir / images[0].file)))
@@ -496,14 +520,18 @@ class IdentificationPanel(QWidget):
         for a in self.engine.answers:
             if a.trait:
                 trait = self.key.traits[a.trait]
-                states = " or ".join(s.replace("_", " ") for s in sorted(a.states))
-                text = f"{trait.name}: {states}"
+                text = f"{trait.name}: {self.states_text(a)}"
             else:
                 text = f"{a.rank.capitalize()}: {a.name}"
-            self.answersList.addItem(f"{text}  ({names.get(a.confidence, f'{a.confidence:.0%}')})")
+            self.add_answer(f"{text}  ({names.get(a.confidence, f'{a.confidence:.0%}')})", a.trait)
         for tid in sorted(self.engine.skipped):
-            self.answersList.addItem(f"{self.key.traits[tid].name}: cannot see")
+            self.add_answer(f"{self.key.traits[tid].name}: cannot see", tid)
         self.update_answer_button()
+
+    def add_answer(self, text, trait_id):
+        item = QListWidgetItem(text)
+        item.setData(Qt.UserRole, trait_id)
+        self.answersList.addItem(item)
 
     def show_candidates(self):
         ranking = self.engine.ranking()
@@ -563,26 +591,40 @@ class IdentificationPanel(QWidget):
         trait, states = self.current_trait(), self.checked_states()
         if trait is None or not states or self.engine.unmet_requirement(trait.id):
             return
+        before = {a.trait for a in self.engine.answers}
         self.engine.apply(trait.id, states, confidence=self.confidenceComboBox.currentData())
-        self.confidenceComboBox.setCurrentIndex(0)
         self.refresh()
+        self.tell_taken_back(before)
         self.changed.emit()
+
+    def tell_taken_back(self, before):
+        """Names the answers that went away because they depended on the changed one
+        :param before: set - traits answered before the change, without those the person took back on purpose
+        """
+        gone = before - {a.trait for a in self.engine.answers}
+        self.problemsLabel.setText("Taken back, because they depended on the changed answer: "
+                                   + ", ".join(sorted(self.key.traits[t].name for t in gone if t)))
+        self.problemsLabel.setVisible(bool(gone))
 
     def skip(self):
         trait = self.current_trait()
         if trait is not None:
+            before = {a.trait for a in self.engine.answers} - {trait.id}
             self.engine.skip(trait.id)
             self.refresh()
+            self.tell_taken_back(before)
             self.changed.emit()
 
     def undo(self):
         if self.engine.undo():
+            self.problemsLabel.setVisible(False)
             self.refresh()
             self.changed.emit()
 
     def restart(self):
         self.engine = KeyEngine(self.key)
         self.problems = []
+        self.problemsLabel.setVisible(False)
         self.refresh()
         self.changed.emit()
 

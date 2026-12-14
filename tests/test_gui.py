@@ -440,7 +440,7 @@ def test_identification_panel_walks_the_key(window):
     names = {win.candidatesTable.item(r, 0).text() for r in range(win.candidatesTable.rowCount())}
     assert {"Apodibius", "Necopinatum"} <= names and "Milnesium" not in names
     assert win.answersList.count() == 1 and "Claws on the legs: none" in win.answersList.item(0).text()
-    assert win.traitComboBox.findData("claws") == -1  # answered: not offered again
+    assert win.traitComboBox.currentData() != "claws"  # answered: not suggested again
 
     win.skip()  # the suggested trait cannot be seen
     assert win.answersList.count() == 2 and "cannot see" in win.answersList.item(1).text()
@@ -524,6 +524,42 @@ def test_identification_with_photos_of_the_same_animal(window, tmp_path, monkeyp
     again.photosList.setCurrentRow(3)
     again.remove_photo()
     assert again.photosList.count() == 3 and (folder / "closeups/b.jpg").exists()
+
+
+def test_answer_can_be_changed(window):
+    win = identification_panel()
+
+    def choose(trait):
+        win.traitComboBox.setCurrentIndex(win.traitComboBox.findData(trait))
+
+    for trait, state in (("claws", "all_legs"), ("claw_kind", "double"), ("claw_symmetry", "symmetric")):
+        choose(trait)
+        assert win.answerButton.text() == "Answer" and not win.checked_states()
+        tick(win, state)
+        win.answer()
+    assert "ramazzottius" not in {t.id for t in win.engine.candidates()}
+
+    choose("claw_symmetry")
+    assert win.traitComboBox.currentText() == "Arrangement of the double claws (answered: symmetric)"
+    assert win.answerButton.text() == "Change answer" and win.checked_states() == ["symmetric"]
+    tick(win, "asymmetric")
+    win.confidenceComboBox.setCurrentIndex(1)  # probably
+    win.answer()
+    assert "ramazzottius" in {t.id for t in win.engine.candidates()}
+    assert [a["trait"] for a in win.record()["answers"]] == ["claws", "claw_kind", "claw_symmetry"]
+    assert win.record()["answers"][2]["states"] == ["asymmetric"]
+    assert win.answerButton.text() == "Answer" and win.confidenceComboBox.currentIndex() == 0
+
+    win.answersList.itemClicked.emit(win.answersList.item(2))  # the list of answers leads to the trait too
+    assert win.current_trait().id == "claw_symmetry" and win.confidenceComboBox.currentIndex() == 1
+
+    choose("claw_kind")
+    tick(win, "simple")
+    win.answer()
+    assert [a.trait for a in win.engine.answers] == ["claws", "claw_kind"]  # simple claws have no such arrangement
+    assert not win.problemsLabel.isHidden() and "Arrangement" in win.problemsLabel.label.text()
+    win.undo()
+    assert len(win.engine.answers) == 3 and win.problemsLabel.isHidden()
 
 
 def test_traits_that_do_not_apply_cannot_be_answered(window):

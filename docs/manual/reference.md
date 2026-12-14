@@ -48,7 +48,7 @@ See [Identifying the tardigrades](identifying.md).
 | **Shows** | What the photo shows: only traits visible on the photos are suggested. |
 | **Add photos**, **Remove** | Adds files from any folder to the animal; takes a photo off it. |
 | **Answer**, **Cannot see** | Keeps the ticked states; skips the trait. |
-| **Undo**, **Start again** | Takes back the last answer or skip; clears all answers. |
+| **Undo**, **Start again** | Takes back the last answer, change or skip; clears all answers. |
 
 ## Keyboard and mouse
 

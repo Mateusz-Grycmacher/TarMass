@@ -61,7 +61,11 @@ These tardigrades are in the list **Animals** too, with the name of the photo an
 - Click **Answer**.
 - **Cannot see** skips a trait that is not visible on the photos. It is suggested again only when you add a photo that can
   show it. Not seeing a structure does not mean that it is absent: choose **Cannot see**, not *absent*.
-- **Undo** takes back the last answer or skip. **Start again** clears all answers.
+- To change an earlier answer, click it in the list **Answers**, or choose its trait at the end of the list **Trait**,
+  where it is marked *answered*. Tick the right state and click **Change answer**. The candidates are counted again, so a
+  genus removed by the wrong answer comes back. Answers that depended on the changed one (e.g. the claw type, when the
+  claws turn out to be simple) are taken back, and the bookmark names them.
+- **Undo** takes back the last answer, change or skip. **Start again** clears all answers.
 
 Most traits below the class need a magnification of 40–100× with oil immersion. On a photo of the whole animal at a
 low magnification, the key usually ends at the class. Photos of the claws and of the mouth parts go further. When the

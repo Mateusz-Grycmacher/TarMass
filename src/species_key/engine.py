@@ -77,7 +77,9 @@ class KeyEngine:
     # --- answers
 
     def apply(self, trait_id, states, confidence=1.0, origin="user"):
-        """The specimen shows one of `states` of the trait."""
+        """The specimen shows one of `states` of the trait. An earlier answer about the trait is replaced: the candidates
+        are counted again as if it had never been given, so a taxon it removed can come back. Answers about traits that
+        do not apply any more (e.g. the claw type when the claws turn out to be simple) are taken back."""
         trait = self.key.traits[trait_id]
         states = frozenset([states] if isinstance(states, str) else states)
         if not states or not states <= trait.states.keys():
@@ -85,12 +87,48 @@ class KeyEngine:
         if not 0 <= confidence <= 1:
             raise ValueError("confidence must be in [0, 1]")
         self._push()
+        answer = Answer(states=states, confidence=confidence, origin=origin, trait=trait_id)
+        self.skipped.discard(trait_id)
+        if self.answered(trait_id) is None:
+            self.answers.append(answer)
+            self._weigh(answer)
+            return
+        self.answers = [answer if a.trait == trait_id else a for a in self.answers]
+        self._take_back_not_applying(trait_id)
+        self._weigh_again()
+
+    def _weigh(self, answer):
+        if not answer.trait:
+            for tid, taxon in self.key.taxa.items():
+                if taxon.lineage.get(answer.rank) != answer.name:
+                    self.weights[tid] *= 1 - answer.confidence
+            return
+        trait = self.key.traits[answer.trait]
         n = len(trait.states)
         for tid, taxon in self.key.taxa.items():
-            share = 0.0 if self._lacks_requirement(taxon, trait) else _share(taxon.traits.get(trait_id), states, n)
-            self.weights[tid] *= confidence * share + (1 - confidence) * len(states) / n
-        self.answers.append(Answer(states=states, confidence=confidence, origin=origin, trait=trait_id))
-        self.skipped.discard(trait_id)
+            lacks = self._lacks_requirement(taxon, trait)
+            share = 0.0 if lacks else _share(taxon.traits.get(trait.id), answer.states, n)
+            self.weights[tid] *= answer.confidence * share + (1 - answer.confidence) * len(answer.states) / n
+
+    def _weigh_again(self):
+        self.weights = {t: 1.0 for t in self.key.taxa}
+        for answer in self.answers:
+            self._weigh(answer)
+
+    def _take_back_not_applying(self, trait_id):
+        """Takes back the answers that need another state of the trait than the one answered now"""
+        states = self.answered(trait_id).states
+        for a in list(self.answers):
+            allowed = self.key.traits[a.trait].requires.get(trait_id) if a.trait else None
+            if allowed is not None and not states & allowed:
+                self._take_back(a.trait)
+
+    def _take_back(self, trait_id):
+        """Takes back the answer and those that depend on it"""
+        self.answers = [a for a in self.answers if a.trait != trait_id]
+        for a in list(self.answers):
+            if a.trait and trait_id in self.key.traits[a.trait].requires:
+                self._take_back(a.trait)
 
     @staticmethod
     def _lacks_requirement(taxon, trait):
@@ -108,15 +146,17 @@ class KeyEngine:
         if not self.key.taxa_in(rank, name):
             raise ValueError(f"no taxon of the key in {rank} {name}")
         self._push()
-        for tid, taxon in self.key.taxa.items():
-            if taxon.lineage.get(rank) != name:
-                self.weights[tid] *= 1 - confidence
-        self.answers.append(Answer(states=frozenset([name]), confidence=confidence, origin=origin, rank=rank,
-                                   name=name))
+        answer = Answer(states=frozenset([name]), confidence=confidence, origin=origin, rank=rank, name=name)
+        self.answers.append(answer)
+        self._weigh(answer)
 
     def skip(self, trait_id):
-        """The trait cannot be observed on this specimen: it is not asked again."""
+        """The trait cannot be observed on this specimen: it is not asked again. An earlier answer about it, and those
+        that depend on it, are taken back."""
         self._push()
+        if self.answered(trait_id) is not None:
+            self._take_back(trait_id)
+            self._weigh_again()
         self.skipped.add(trait_id)
 
     # --- candidates

@@ -72,6 +72,7 @@ question = engine.next_question()        # the trait with the most information p
 engine.apply("claw_type", "macrobiotus")  # a sure answer
 engine.apply("eggs", "free_ornamented", confidence=0.7)  # an unsure answer
 engine.skip("ventral_lamina")             # cannot be seen on this specimen
+engine.apply("eggs", "smooth_in_exuvia")  # replaces the earlier answer, the candidates are counted again
 engine.undo()
 engine.candidates(), engine.conclusion()  # e.g. ("family", "Macrobiotidae")
 engine.evidence("macrobiotus")            # each answer and whether the taxon agrees

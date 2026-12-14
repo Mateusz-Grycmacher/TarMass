@@ -101,6 +101,39 @@ def test_sure_answer_removes_and_undo_restores(key):
     assert not engine.undo()
 
 
+def test_new_answer_replaces_the_old_one(key):
+    engine, right = KeyEngine(key), KeyEngine(key)
+    engine.apply("claws", "all_legs")
+    engine.apply("claw_symmetry", "symmetric")  # wrong: removes Ramazzottius
+    engine.apply("pharyngeal_tube", "absent", confidence=0.8)
+    assert "ramazzottius" not in {t.id for t, _ in engine.ranking()}
+    engine.apply("claw_symmetry", "asymmetric")
+    right.apply("claws", "all_legs")
+    right.apply("claw_symmetry", "asymmetric")
+    right.apply("pharyngeal_tube", "absent", confidence=0.8)
+    assert engine.weights == pytest.approx(right.weights) and engine.answers == right.answers
+    engine.undo()
+    assert engine.answered("claw_symmetry").states == {"symmetric"}
+    assert "ramazzottius" not in {t.id for t, _ in engine.ranking()}
+
+
+def test_changed_answer_takes_back_those_that_depend_on_it(key):
+    engine, right = KeyEngine(key), KeyEngine(key)
+    for e in (engine, right):
+        e.restrict("class", "Eutardigrada", confidence=0.9)
+        e.apply("claws", "all_legs")
+    engine.apply("claw_kind", "double")
+    engine.apply("claw_type", "calcarobiotus")
+    engine.apply("accessory_points", "normal")  # needs the claw type
+    engine.apply("claw_kind", "double", confidence=0.8)
+    assert len(engine.answers) == 5  # all still apply
+    engine.apply("claw_kind", "simple")
+    right.apply("claw_kind", "simple")
+    assert engine.answers == right.answers and engine.weights == pytest.approx(right.weights)
+    engine.skip("claw_kind")
+    assert [a.trait for a in engine.answers] == ["", "claws"] and "claw_kind" in engine.skipped
+
+
 def test_unknown_trait_keeps_the_taxon(key):
     engine = KeyEngine(key)
     engine.apply("eggs", "free_ornamented")
