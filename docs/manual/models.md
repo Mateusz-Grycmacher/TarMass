@@ -16,7 +16,7 @@ The model that finds the tardigrades, classifies them and places the keypoints.
 YOLO26 + HRNet measured more precisely. It remains in the repository for training and comparisons.
 
 The comparison of the models on the test photos is in the
-[README](https://github.com/Mateusz-Grycmacher/Tardigrada#readme) of the repository.
+[README](https://github.com/Mateusz-Grycmacher/TarMass#readme) of the repository.
 
 The models were trained on the photos of one stereomicroscope setup (*dataset_270*), on openly licensed photos of other
 microscopes from iNaturalist and on synthetic scenes. On photos of other microscopes, especially at a much higher

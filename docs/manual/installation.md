@@ -12,15 +12,15 @@
 ## Windows installer
 
 The installer, the model weights and the dataset are published in the
-[releases of the repository](https://github.com/Mateusz-Grycmacher/Tardigrada/releases). The installer includes the
+[releases of the repository](https://github.com/Mateusz-Grycmacher/TarMass/releases). The installer includes the
 model weights and installs TarMass for the current user, without administrator rights. The log of the installed program
 is `%LOCALAPPDATA%\TarMass\logging.log`.
 
 ## Docker
 
 ```bash
-git clone https://github.com/Mateusz-Grycmacher/Tardigrada.git
-cd Tardigrada
+git clone https://github.com/Mateusz-Grycmacher/TarMass.git
+cd TarMass
 docker compose build cpu        # gpu instead of cpu with an NVIDIA GPU
 docker compose run --rm cpu     # starts the application
 ```
@@ -58,4 +58,4 @@ at (in `src/keypoints_detector/`):
 The ONNX exports (`.onnx` files with the same names) are used when there is no GPU. The models were trained on the
 train split of *dataset_270* (190 photos; 48 for validation, 32 left out for the test), the train split of the annotated
 internet photos and synthetic scenes, as described in
-[docs/training.md](https://github.com/Mateusz-Grycmacher/Tardigrada/blob/main/docs/training.md).
+[docs/training.md](https://github.com/Mateusz-Grycmacher/TarMass/blob/main/docs/training.md).

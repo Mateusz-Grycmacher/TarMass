@@ -41,4 +41,4 @@ Set the owner of the files when your user and group ids are not 1000:
 ## Where is the log?
 
 The log of the installed Windows program is `%LOCALAPPDATA%\TarMass\logging.log`. Report problems in the
-[issues of the repository](https://github.com/Mateusz-Grycmacher/Tardigrada/issues), with the log.
+[issues of the repository](https://github.com/Mateusz-Grycmacher/TarMass/issues), with the log.

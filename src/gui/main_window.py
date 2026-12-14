@@ -312,7 +312,7 @@ class UI(CorrectionTool):
             f"<h3>TarMass {VERSION}</h3><p>Tardigrade biomass estimation from microscope images.</p>"
             "<p>License: GNU Affero General Public License v3.0 (AGPL-3.0), without warranty of any kind.<br>"
             "Icons: Tabler Icons (MIT License).</p>"
-            '<p><a href="https://github.com/Mateusz-Grycmacher/Tardigrada">Source code</a></p>'))
+            '<p><a href="https://github.com/Mateusz-Grycmacher/TarMass">Source code</a></p>'))
 
     def inference_worker(self, stop):
         """Override this method - detect tardigrades and scales in images"""

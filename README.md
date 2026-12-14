@@ -12,8 +12,8 @@
 <img src="https://img.shields.io/badge/ONNX_Runtime-005CED?logo=onnx&logoColor=white">
 <img src="https://img.shields.io/badge/OpenCV-5C3EE8?logo=opencv&logoColor=white">
 <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white">
-<img src="https://img.shields.io/github/v/release/Mateusz-Grycmacher/Tardigrada?label=version&color=blue">
-<img src="https://img.shields.io/github/license/Mateusz-Grycmacher/Tardigrada">
+<img src="https://img.shields.io/github/v/release/Mateusz-Grycmacher/TarMass?label=version&color=blue">
+<img src="https://img.shields.io/github/license/Mateusz-Grycmacher/TarMass">
 </p>
 
 TarMass is a desktop application that **detects, classifies and measures tardigrades** in stereomicroscope images and **estimates their biomass**. It replaces manual measurement of each specimen, lets the user correct any detection, and exports a PDF report with statistics.
@@ -74,7 +74,7 @@ image ──► scale detection ──► species detection + anatomical keypoin
 - **Comparison and benchmark** of the approaches: accuracy on several photo sets (`evaluate_sets.py`, `compare_models.py`) and speed / memory on the GPU and the CPU (`benchmark.py`, `plot_tradeoff.py`)
 - **Experiment tracking** with TensorBoard: losses, learning rate and val metrics of the YOLO, HRNet and DINOv2 runs
 - **CPU inference with ONNX Runtime**: ONNX exports of all models; the top-down crops and heatmap decoding are reimplemented in NumPy, so the app runs HRNet and DINOv2 without MMPose
-- **Datasets** published as GitHub releases: `dataset_270` under CC BY 4.0 (photos by Jakub Buda and Krzysztof Zawierucha, [v1.0.0](https://github.com/Mateusz-Grycmacher/Tardigrada/releases/tag/v1.0.0)) and the annotated internet photos, each photo with its author and licence (v1.1.0)
+- **Datasets** published as GitHub releases: `dataset_270` under CC BY 4.0 (photos by Jakub Buda and Krzysztof Zawierucha, [v1.0.0](https://github.com/Mateusz-Grycmacher/TarMass/releases/tag/v1.0.0)) and the annotated internet photos, each photo with its author and licence (v1.1.0)
 - **Releases** with semantic-release from Conventional Commits; the Windows installer is built and tested in GitHub Actions
 - Exploratory data analysis notebook (`src/keypoints_detector/EDA.ipynb`)
 
@@ -119,7 +119,7 @@ See [docs/training.md](docs/training.md) for how to train a new [keypoint model]
 ## Getting started
 
 ### Model weights
-The weights are not kept in the repository. `tarmass_weights.zip` in the [releases](https://github.com/Mateusz-Grycmacher/Tardigrada/releases) has all of them: unzip it in the repository root. The Windows installer already includes them. The models were trained on the train splits of `dataset_270` (190 photos; 48 for validation, 32 left out for the test; `src/keypoints_detector/splits`) and of the internet photos (`datasets/annotate_*/splits`), and on synthetic scenes, starting from the initial weights in the table above; [docs/training.md](docs/training.md) describes how to train them. The app looks for them at (`config.py`):
+The weights are not kept in the repository. `tarmass_weights.zip` in the [releases](https://github.com/Mateusz-Grycmacher/TarMass/releases) has all of them: unzip it in the repository root. The Windows installer already includes them. The models were trained on the train splits of `dataset_270` (190 photos; 48 for validation, 32 left out for the test; `src/keypoints_detector/splits`) and of the internet photos (`datasets/annotate_*/splits`), and on synthetic scenes, starting from the initial weights in the table above; [docs/training.md](docs/training.md) describes how to train them. The app looks for them at (`config.py`):
 
 | model | weights | ONNX export (used without a GPU) |
 |---|---|---|
