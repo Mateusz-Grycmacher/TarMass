@@ -68,7 +68,7 @@ EXCLUDES = [
     "keypoints_detector.dinov2", "keypoints_detector.hrnet.train", "keypoints_detector.yolo.train",
     "keypoints_detector.evaluate_sets", "keypoints_detector.benchmark", "keypoints_detector.plot_tradeoff",
     "scale_detector.train_classifier", "scale_detector.collect_candidates", "scale_detector.scan_images",
-    "scale_detector.eval_synthetic", "species_key.check_worms",
+    "scale_detector.eval_synthetic", "species_key.check_worms", "species_key.testset",
     # development only
     # (torch._dynamo and torch._inductor are imported by torch itself and must stay)
     "tkinter", "pytest", "IPython", "notebook", "jupyter_client", "polars", "torch.utils.tensorboard", "triton",
