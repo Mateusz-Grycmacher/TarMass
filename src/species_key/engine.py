@@ -7,7 +7,8 @@ Each candidate taxon has a weight (1 at the start), multiplied by the likelihood
 taken to be right with probability `confidence` and a random state otherwise, so for the answered states A of
 a trait with the states S:
     likelihood = confidence * P(A | taxon) + (1 - confidence) * |A| / |S|
-where P(A | taxon) is the share of the taxon's states in A (|A| / |S| when the key does not know the trait).
+where P(A | taxon) is the share of the taxon's states in A. When the key does not know the trait of the taxon, it is how
+often the other taxa show A, so that a taxon is not lowered only because the key says little about it.
 A sure answer (confidence 1) removes the taxa that cannot show A, an unsure one only lowers them, so a wrong guess
 can be outweighed by later answers instead of ending in a wrong branch. A taxon whose trait is unknown is kept,
 but below the taxa known to show A. A taxon that cannot have the trait at all, because it lacks what the trait
@@ -36,11 +37,25 @@ class Question:
     score: float  # gain per unit of observation cost
 
 
-def _share(known, states, n_states):
-    """P(states | taxon): the share of the taxon's states among `states`; uniform when the trait is unknown."""
+def _share(known, states, typical):
+    """P(states | taxon): the share of the taxon's states among `states`; as in the other taxa when the trait is unknown.
+    :param typical: dict - how often each state is shown (_typical)
+    """
     if known is None:
-        return len(states) / n_states
+        return sum(typical[s] for s in states)
     return len(known & states) / len(known)
+
+
+def _typical(trait, taxa):
+    """How often the taxa whose trait is known show each state. Every state counts once more than it was seen: one that no
+    taxon shows is rare, not impossible, for the taxa whose trait is unknown."""
+    seen = {s: 1.0 for s in trait.states}
+    for taxon in taxa:
+        known = taxon.traits.get(trait.id)
+        for s in known or ():
+            seen[s] += 1 / len(known)
+    total = sum(seen.values())
+    return {s: n / total for s, n in seen.items()}
 
 
 def _entropy(weights):
@@ -54,6 +69,7 @@ class KeyEngine:
     def __init__(self, key, min_ratio=0.05):
         self.key = key
         self.min_ratio = min_ratio  # weight, relative to the best taxon, below which a taxon is no longer a candidate
+        self.typical = {tid: _typical(trait, key.taxa.values()) for tid, trait in key.traits.items()}
         self.weights = {t: 1.0 for t in key.taxa}
         self.answers = []
         self.skipped = set()
@@ -107,7 +123,7 @@ class KeyEngine:
         n = len(trait.states)
         for tid, taxon in self.key.taxa.items():
             lacks = self._lacks_requirement(taxon, trait)
-            share = 0.0 if lacks else _share(taxon.traits.get(trait.id), answer.states, n)
+            share = 0.0 if lacks else _share(taxon.traits.get(trait.id), answer.states, self.typical[trait.id])
             self.weights[tid] *= answer.confidence * share + (1 - answer.confidence) * len(answer.states) / n
 
     def _weigh_again(self):
@@ -231,12 +247,11 @@ class KeyEngine:
     def _gain(self, trait, alive):
         weights = [self.weights[t] for t in alive]
         total = sum(weights)
-        n = len(trait.states)
         posterior = {s: [] for s in trait.states}
         for t, w in zip(alive, weights):
             known = self.key.taxa[t].traits.get(trait.id)
             for s in trait.states:
-                posterior[s].append(w * _share(known, frozenset([s]), n))
+                posterior[s].append(w * _share(known, frozenset([s]), self.typical[trait.id]))
         expected = sum(sum(p) / total * _entropy(p) for p in posterior.values() if sum(p) > 0)
         return _entropy(weights) - expected
 

@@ -51,7 +51,7 @@ def test_every_taxon_ends_on_top(key, taxon_id):
     assert taxon_id in [t.id for t, share in ranking if share == pytest.approx(ranking[0][1])]
 
 
-@pytest.mark.parametrize("taxon_id", [t for t in load_key().taxa if t not in SPARSE | {"macrobiotus", "mesobiotus"}])
+@pytest.mark.parametrize("taxon_id", [t for t in load_key().taxa if t not in SPARSE])
 def test_described_taxon_is_reached(key, taxon_id):
     engine = walk(key, taxon_id)
     assert [t.id for t in engine.candidates()] == [taxon_id]
@@ -59,10 +59,29 @@ def test_described_taxon_is_reached(key, taxon_id):
     assert engine.conclusion() == (taxon.rank, taxon.name)
 
 
-def test_macrobiotus_and_mesobiotus_end_in_the_family(key):
-    engine = walk(key, "macrobiotus")
-    assert {t.id for t in engine.candidates()} == {"macrobiotus", "mesobiotus"}
-    assert engine.conclusion() == ("family", "Macrobiotidae")
+def test_placoids_separate_macrobiotus_and_mesobiotus(key):
+    engine = KeyEngine(key)
+    engine.apply("claw_type", "macrobiotus")
+    engine.apply("peribuccal_lamellae", "present")
+    engine.apply("microplacoid_position", "close")
+    engine.apply("macroplacoids", "three")
+    ids = [t.id for t in engine.candidates()]
+    assert ids[0] == "mesobiotus" and "macrobiotus" not in ids
+    engine.apply("macroplacoids", "two")
+    ids = [t.id for t in engine.candidates()]
+    assert ids[0] == "macrobiotus" and "mesobiotus" not in ids
+
+
+def test_unknown_trait_counts_as_in_the_other_taxa(key):
+    """A taxon is not lowered only because the key says little about it"""
+    engine = KeyEngine(key)
+    for tid, trait in key.traits.items():
+        assert sum(engine.typical[tid].values()) == pytest.approx(1)
+        assert min(engine.typical[tid].values()) > 0
+    engine.apply("claw_kind", "double")
+    weights = engine.weights["limmenius"], engine.weights["macrobiotus"]
+    assert "claw_kind" not in key.taxa["limmenius"].traits
+    assert 0.8 < weights[0] < weights[1] == 1
 
 
 def test_known_class_restricts_the_candidates(key):
@@ -138,7 +157,7 @@ def test_unknown_trait_keeps_the_taxon(key):
     engine = KeyEngine(key)
     engine.apply("eggs", "free_ornamented")
     ids = {t.id for t in engine.candidates()}
-    assert {"macrobiotus", "minibiotus", "ramazzottius"} <= ids  # Ramazzottius: eggs not in the key
+    assert {"macrobiotus", "minibiotus", "ramazzottius"} <= ids  # Ramazzottius: free eggs too
     assert "hypsibius" not in ids
 
 
@@ -213,11 +232,11 @@ def test_evidence(key):
     engine = KeyEngine(key)
     engine.restrict("class", "Eutardigrada")
     engine.apply("claw_type", "macrobiotus")
-    engine.apply("eggs", "free_ornamented")
+    engine.apply("armature_ridges", "single")
     ev = engine.evidence("richtersius")
     assert ev[0][2] is True  # lineage
     assert ev[1][2] is True
-    assert ev[2][1] is None and ev[2][2] is None  # eggs of Richtersius not in the key
+    assert ev[2][1] is None and ev[2][2] is None  # ridges of Richtersius not in the key
     assert engine.evidence("hypsibius")[1][2] is False
 
 

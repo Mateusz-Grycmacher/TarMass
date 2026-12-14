@@ -25,7 +25,7 @@ Coverage:
 
 | Group | Level | Source |
 | --- | --- | --- |
-| Eutardigrada | 42 of the 80 genera accepted in WoRMS | Bingemer & Hohberg (2017), key to the eutardigrades of European soils; Pilato & Binda (2010), keys to the genera of Milnesiidae, Eohypsibiidae, Calohypsibiidae, Macrobiotidae and the claw types of Murrayidae |
+| Eutardigrada | 42 of the 80 genera accepted in WoRMS | Bingemer & Hohberg (2017), key to the eutardigrades of European soils; Pilato & Binda (2010), keys to the genera of Milnesiidae, Eohypsibiidae, Calohypsibiidae, Macrobiotidae and the claw types of Murrayidae; later articles for single genera, named in the key |
 | Heterotardigrada | family Echiniscidae only | Gąsiorek & Michalczyk (2020), Gąsiorek et al. (2020) |
 | All | ranks above the genus | WoRMS (World List of Tardigrada) |
 
@@ -34,7 +34,9 @@ Limits of the current key:
 - Most genera of Hypsibiidae and Isohypsibiidae outside European soils are missing, e.g. Thulinius, Pseudobiotus,
   Dianea, Acutuncus and Mixibius.
 - The genera of Echiniscidae (Echiniscus, Pseudechiniscus, ...) are missing, so an echiniscid ends in the family.
-- Macrobiotus and Mesobiotus are not separated by these traits, so a walk ends in the family Macrobiotidae.
+- Macrobiotus and Mesobiotus are separated by the number of macroplacoids (two or three), so a wrong count gives the other
+  genus. Macrobiotus is meant in its present, narrower sense: older works put species of Mesobiotus in it.
+- Ramazzottius and Sarascon differ in the key only in the shape of the claws.
 - A few genera have only a few traits in the key (e.g. Limmenius, Itaquascon, Haplomacrobiotus). Other taxa whose
   traits are unknown cannot be ruled out against them, so such a walk may end above the genus.
 
@@ -87,7 +89,9 @@ otherwise is not asked at all.
 ### Weighting the candidates
 
 Each answer multiplies the weight of every taxon by a likelihood. The answer counts as right with probability
-`confidence`, and otherwise as a random state.
+`confidence`, and otherwise as a random state. When the key does not know a trait of a taxon, the answer counts for it as
+often as the other taxa show that state. So a taxon is not lowered only because the key says little about it: a common state
+lowers it a little, a rare one a lot.
 
 | Answer | Taxon known to show the answered state | Taxon with the trait unknown | Taxon known not to show it |
 | --- | --- | --- | --- |

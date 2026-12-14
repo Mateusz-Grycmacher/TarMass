@@ -77,7 +77,7 @@ photos show nothing more that separates the genera, the bookmark names the close
 - The line above it shows the lowest taxon all of them belong to, e.g. *So far: family Macrobiotidae*.
 - Click a genus to see its classification, how each answer agrees with it (✓ agrees, ✗ disagrees, ? not known in the
   key) and its sources.
-- A genus whose trait is not known in the key is kept, but below the genera known to show it. A few genera have only a
+- A genus whose trait is not known in the key is kept, usually below the genera known to show it. A few genera have only a
   few traits in the key, so the result may stay above the genus.
 
 ## The list of animals
