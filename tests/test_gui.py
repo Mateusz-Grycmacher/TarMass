@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import types
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -343,11 +344,22 @@ def test_objects_are_drawn_in_two_colours(window):
         assert min(ring) < 40 or max(ring) > 215  # black or white around the keypoint
 
 
+def widest(widget, depth=0):
+    """The widest children, for the message of a failed test"""
+    from PyQt5.QtWidgets import QWidget
+    rows = []
+    for child in widget.findChildren(QWidget):
+        if child.isVisibleTo(widget):
+            rows.append((child.minimumSizeHint().width(), type(child).__name__, child.objectName(),
+                         getattr(child, "text", lambda: "")()[:40] if callable(getattr(child, "text", None)) else ""))
+    return f"font {widget.font().family()} {widget.font().pointSizeF()}; " + "; ".join(map(str, sorted(rows)[-25:]))
+
+
 def test_window_fits_a_small_screen(window):
     w, *_ = window
     w.tabWidget.setCurrentWidget(w.identificationTab)  # with its panel loaded
     assert "experimental" in w.tabWidget.tabText(w.tabWidget.currentIndex())
-    assert w.minimumSizeHint().width() <= 1280  # the default width of the window
+    assert w.minimumSizeHint().width() <= 1280, widest(w)  # the default width of the window
     assert w.minimumSizeHint().height() <= 690  # 90 % of a screen of 768 px
     w.tabWidget.setCurrentWidget(w.controlTab)
 
@@ -356,7 +368,7 @@ def test_manual_page_from_the_disk_or_online(tmp_path):
     from gui.help_window import ONLINE, manual_url
     (tmp_path / "correcting.html").write_text("<html></html>")
     url = manual_url("correcting", "the-scale", [tmp_path / "missing", tmp_path])
-    assert url.isLocalFile() and url.toLocalFile() == str(tmp_path / "correcting.html") and url.fragment() == "the-scale"
+    assert url.isLocalFile() and Path(url.toLocalFile()) == tmp_path / "correcting.html" and url.fragment() == "the-scale"
     assert manual_url("models", dirs=[tmp_path]).toString() == ONLINE + "models.md"  # not built
 
 
@@ -591,7 +603,7 @@ def test_rows_of_the_traits_hold_their_text(window):
     for i, rect in enumerate(rows):
         text = win.traitsList.item(i).text()
         assert rect.height() >= line * (text.count("\n") + 1), text
-        assert rect.height() <= line * 6, text
+        assert rect.height() <= line * 6, (text, rect.width(), rect.height(), line, win.traitsList.font().family())
     win.hide()
 
 
