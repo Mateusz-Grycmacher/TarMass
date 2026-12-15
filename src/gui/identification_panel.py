@@ -186,7 +186,7 @@ class IdentificationPanel(QWidget):
         left_layout = QVBoxLayout(left)
         left_layout.setContentsMargins(0, 0, 0, 0)
         self.view = ZoomView(QtGui.QPixmap())
-        self.view.setMinimumSize(QSize(320, 200))
+        self.view.setMinimumSize(QSize(280, 200))  # 4 columns in 1280 px also with the wider fonts of Windows
         left_layout.addWidget(self.view, 5)
         self.photosList = QListWidget()
         self.photosList.setViewMode(QListView.IconMode)
