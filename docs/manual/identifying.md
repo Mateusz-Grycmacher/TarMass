@@ -13,6 +13,11 @@ genera of Echiniscidae, and Oreella). Marine tardigrades are not in it. An anima
 in a similar one. The class found by the detection is not
 used: the key decides from your answers only. Check the result against the sources named in the bookmark.
 
+![The Identification bookmark](images/manual_identification.png)
+
+*Photos: Jane V Thomas ([iNaturalist](https://www.inaturalist.org/observations/354722309)) and Robert Martin,
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+
 ## One animal from several photos
 
 Most traits cannot be seen on a photo of the whole animal, so use all photos you have of it. The bookmark works with the

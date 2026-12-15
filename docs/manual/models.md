@@ -23,6 +23,9 @@ microscopes from iNaturalist and on synthetic scenes. On photos of other microsc
 magnification, they still find fewer tardigrades and may read a Eutardigrada as a Heterotardigrada (a 3 times smaller
 biomass): check such photos in the [Correction](correcting.md) bookmark.
 
+Aquatic tardigrades are not covered: marine Heterotardigrada were left out of the training, and there are only a few photos
+of freshwater species. The Heterotardigrada of the training photos are almost only *Echiniscus* and its relatives.
+
 ## Skeleton prior
 
 Shown only for *YOLO26 + HRNet* and *YOLO26 + DINOv2*, on by default. Of the possible places of the keypoints the model
