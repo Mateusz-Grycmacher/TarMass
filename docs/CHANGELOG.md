@@ -5,6 +5,55 @@ their [GitHub releases](https://github.com/Mateusz-Grycmacher/TarMass/releases).
 
 <!-- version list -->
 
+## v1.3.0 (2026-12-15)
+
+### Bug Fixes
+
+- Corrections survive a new detection, photo paths and orientation are the same everywhere
+  ([`4da6379`](https://github.com/Mateusz-Grycmacher/TarMass/commit/4da6379843baa5dbe681ad33ad0b98de82f87828))
+
+- **gui**: Identification tab fits 1280 px also with the fonts of windows
+  ([`e6cc783`](https://github.com/Mateusz-Grycmacher/TarMass/commit/e6cc7833ce228d1efd333ce070123a34e4a1bbf0))
+
+- **gui**: Keep the score, suspect and inference fields when saving corrections
+  ([`43ecdb8`](https://github.com/Mateusz-Grycmacher/TarMass/commit/43ecdb8d1b47e7f15928a71bc976c5201a6ef9cd))
+
+- **gui**: Narrower photo of the identification tab for the fonts of windows
+  ([`a269361`](https://github.com/Mateusz-Grycmacher/TarMass/commit/a26936190f6c2aab9979f151fccccd2870347455))
+
+### Features
+
+- Change an earlier answer of an identification
+  ([`90fc4c0`](https://github.com/Mateusz-Grycmacher/TarMass/commit/90fc4c02a88bebc62d1f74b92e7eae11a38f1957))
+
+- Identification tab for an animal made from several photos
+  ([`95c9fc5`](https://github.com/Mateusz-Grycmacher/TarMass/commit/95c9fc57dd46f188d230546619c44e5e274aa0c5))
+
+- Identify from several photos of one animal, with trait explanations
+  ([`02f0a50`](https://github.com/Mateusz-Grycmacher/TarMass/commit/02f0a50ff85a1e1d8c7fbd4bfaa7d3f399454471))
+
+- One list of traits with answers, mark identification as experimental
+  ([`ed32809`](https://github.com/Mateusz-Grycmacher/TarMass/commit/ed3280942ba6e2b8b90bd7f661cb463fafaa1745))
+
+- **gui**: Identify a tardigrade with the key to the genera from the correction tool
+  ([`52d40f0`](https://github.com/Mateusz-Grycmacher/TarMass/commit/52d40f0498403c9e2d03201231e586b0ab3425bb))
+
+- **report**: Identified taxa in results.csv, on the photos and in the pdf report
+  ([`b7cd749`](https://github.com/Mateusz-Grycmacher/TarMass/commit/b7cd749fdb1550d862e0a16880d9bf6ac80b1bd8))
+
+- **report**: Mark identified taxa as experimental in the tables and the report
+  ([`bb7794a`](https://github.com/Mateusz-Grycmacher/TarMass/commit/bb7794aa8da8247a3fe75e7f299b2789653c8a19))
+
+- **species-key**: Extend the key to 101 genera, common genera first
+  ([`b2a48dd`](https://github.com/Mateusz-Grycmacher/TarMass/commit/b2a48dd07a8e049ca96a828b00cb337775b94e21))
+
+- **species-key**: Fill gaps from open sources, fairer weight of unknown traits
+  ([`858c6aa`](https://github.com/Mateusz-Grycmacher/TarMass/commit/858c6aa7b202643a7fa735a34ae481b943257e54))
+
+- **species-key**: Multi-access key to tardigrade genera with a deterministic engine
+  ([`521255f`](https://github.com/Mateusz-Grycmacher/TarMass/commit/521255f568ec87de88de938803aca98472426cc7))
+
+
 ## v1.2.0 (2026-12-11)
 
 ### Features
