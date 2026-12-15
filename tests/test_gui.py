@@ -352,7 +352,7 @@ def widest(widget, depth=0):
         if child.isVisibleTo(widget):
             rows.append((child.minimumSizeHint().width(), child.width(), type(child).__name__, child.objectName(),
                          getattr(child, "text", lambda: "")()[:40] if callable(getattr(child, "text", None)) else ""))
-    return f"font {widget.font().family()} {widget.font().pointSizeF()}; " + "; ".join(map(str, sorted(rows)[-25:]))
+    return f"font {widget.font().family()} {widget.font().pointSizeF()}; " + "; ".join(map(str, sorted(rows)[-40:]))
 
 
 def test_window_fits_a_small_screen(window):
@@ -716,7 +716,8 @@ def test_identification_panel_fits_in_the_tab(animals):
         for trait in tab.panel.key.traits:
             tab.panel.choose_trait(trait)
             QApplication.processEvents()
-            assert tab.panel.width() <= tab.scroll.viewport().width(), (trait, widest(tab.panel))  # nothing is cut off on the right
+            if tab.panel.width() > tab.scroll.viewport().width():  # something is cut off on the right
+                pytest.fail(f"{trait}: {tab.panel.width()} > {tab.scroll.viewport().width()}; {widest(tab.panel)}", pytrace=False)
     w.hide()
     w.resize(size)
 
