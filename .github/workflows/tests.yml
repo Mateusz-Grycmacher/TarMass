@@ -23,7 +23,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env:
-      QT_QPA_PLATFORM: offscreen
+      # Windows: its own platform with the fonts of the system; offscreen there has none and measures text wrong
+      QT_QPA_PLATFORM: ${{ matrix.os == 'windows-latest' && 'windows' || 'offscreen' }}
       QTWEBENGINE_DISABLE_SANDBOX: "1"
       PYTHONUTF8: "0"  # as in the installed program: the system code page on Windows
     defaults:
