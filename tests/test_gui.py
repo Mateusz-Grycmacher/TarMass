@@ -350,7 +350,7 @@ def widest(widget, depth=0):
     rows = []
     for child in widget.findChildren(QWidget):
         if child.isVisibleTo(widget):
-            rows.append((child.minimumSizeHint().width(), type(child).__name__, child.objectName(),
+            rows.append((child.minimumSizeHint().width(), child.width(), type(child).__name__, child.objectName(),
                          getattr(child, "text", lambda: "")()[:40] if callable(getattr(child, "text", None)) else ""))
     return f"font {widget.font().family()} {widget.font().pointSizeF()}; " + "; ".join(map(str, sorted(rows)[-25:]))
 
@@ -716,7 +716,7 @@ def test_identification_panel_fits_in_the_tab(animals):
         for trait in tab.panel.key.traits:
             tab.panel.choose_trait(trait)
             QApplication.processEvents()
-            assert tab.panel.width() <= tab.scroll.viewport().width(), trait  # nothing is cut off on the right
+            assert tab.panel.width() <= tab.scroll.viewport().width(), (trait, widest(tab.panel))  # nothing is cut off on the right
     w.hide()
     w.resize(size)
 
