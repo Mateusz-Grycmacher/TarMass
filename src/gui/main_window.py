@@ -13,7 +13,9 @@ from PyQt5.QtWidgets import (QApplication, QComboBox, QFileDialog, QLabel, QMess
 from gui import theme
 from gui.correction_tool import CorrectionTool
 from gui.help_window import HelpWindow
+from gui.identification_tab import EXPERIMENTAL, IdentificationTab
 from gui.utils import MsgWorker
+from project.photos import list_photos, protected_photos
 from version import VERSION
 
 
@@ -49,6 +51,8 @@ class UI(CorrectionTool):
         self.start_msg_thread()
         self.spline_interpolation_algorithm = None
         self.inference_model_name = None
+        self.redetect = False  # detect also the corrected photos, chosen in start_inference
+        self.reload_photo = False  # the detection may have written new results of the opened photo
         self.structured_decoding = True  # YOLO26 + HRNet / DINOv2: the skeleton prior (structuredBox)
         self.scale_method = None
 
@@ -77,6 +81,9 @@ class UI(CorrectionTool):
             'Linear': 'slinear'
         }
 
+        self.identification = IdentificationTab(self)
+        self.identificationLayout.addWidget(self.identification)
+        self.tabWidget.setTabToolTip(self.tabWidget.indexOf(self.identificationTab), EXPERIMENTAL)
         self.tabWidget.tabBar().setDrawBase(False)
         self.set_icons()
         self.create_status_bar()
@@ -97,6 +104,7 @@ class UI(CorrectionTool):
                 (self.reportButton, "file-analytics", theme.TEXT), (self.stopButton, "player-stop", theme.DANGER),
                 (self.previousButton, "arrow-left", theme.TEXT), (self.nextButton, "arrow-right", theme.TEXT),
                 (self.instanceButton, "plus", theme.TEXT), (self.deleteButton, "trash", theme.TEXT),
+                (self.identifyButton, "microscope", theme.TEXT),
                 (self.saveButton, "device-floppy", theme.TEXT), (self.actionOpen_Dir, "folder", theme.TEXT),
                 (self.actionChange_Save_Dir, "folder", theme.TEXT), (self.actionSave, "device-floppy", theme.TEXT),
                 (self.actionHelp, "help-circle", theme.TEXT), (self.actionAbout, "info-circle", theme.TEXT)):
@@ -149,6 +157,11 @@ class UI(CorrectionTool):
         self.status_label.setText("Ready")
         self.progress_label.clear()
         self.update_buttons()
+        if self.reload_photo:
+            self.reload_photo = False
+            if self.photo_opened() and not self.has_unsaved_changes():
+                self.set_scene(self.images_paths[self.current_image])
+            self.reload_identification()  # the tardigrades of the photos are other now
 
     def update_buttons(self):
         for button in (self.inferenceButton, self.calculateButton, self.reportButton):
@@ -180,9 +193,11 @@ class UI(CorrectionTool):
         self.detectionComboBox.currentTextChanged.connect(self.detection_algorithm_change)
         self.structuredBox.toggled.connect(self.structured_decoding_change)
         self.scaleComboBox.currentTextChanged.connect(self.scale_method_change)
+        self.tabWidget.currentChanged.connect(lambda: self.reload_identification())
         # correction tool tab
         self.imagesListWidget.itemDoubleClicked.connect(self.open_image)
         self.deleteButton.clicked.connect(self.delete_selected)
+        self.identifyButton.clicked.connect(self.identify_selected)
         self.saveButton.clicked.connect(self.save_points)
         self.nextButton.pressed.connect(self.next_image)
         self.previousButton.pressed.connect(self.previous_image)
@@ -256,25 +271,37 @@ class UI(CorrectionTool):
         self.imagesListWidget.clear()
         self._folder_path_in = Path(folder)
         self.first_image = True
-        images_extensions = ("png", "tif", "jpg", "jpeg")
-        for ext in images_extensions:
-            ext_paths = sorted(self._folder_path_in.glob(f"*.{ext}"))
-            self.images_paths.extend(ext_paths)
-            for pth in ext_paths:
-                self.imagesListWidget.addItem(pth.name)
-                self.imagesListWidget.item(self.imagesListWidget.count() - 1).setToolTip(str(pth))
+        for pth in list_photos(self._folder_path_in):
+            self.images_paths.append(pth)
+            self.imagesListWidget.addItem(pth.name)
+            self.imagesListWidget.item(self.imagesListWidget.count() - 1).setToolTip(str(pth))
         self.photosEdit.setText(str(self._folder_path_in))
         self.photosEdit.setToolTip(str(self._folder_path_in))
         self.update_photos_count()
+        self.reload_identification()
 
     def select_folder_out(self):
         """Set output folder for the 'Inference' and 'Calculate statistics' processes"""
         path = self.dialog_dir(self._folder_path_out, self._folder_path_in)
         folder = QFileDialog.getExistingDirectory(self, "Choose output directory", path, QFileDialog.ShowDirsOnly)
         if folder:  # cancelled: keep the previous directory
+            if self.auto_save:
+                self.save_points()  # the opened photo, still in the previous directory
             self._folder_path_out = Path(folder)
             self.resultsEdit.setText(str(self._folder_path_out))
             self.resultsEdit.setToolTip(str(self._folder_path_out))
+            if self.photo_opened() and not self.has_unsaved_changes():  # its results in the new directory
+                self.set_scene(self.images_paths[self.current_image])
+            self.reload_identification()
+
+    def reload_identification(self):
+        """Shows the current folders and answers in the 'Identification' tab, when it is opened"""
+        if self.tabWidget.currentWidget() is self.identificationTab:
+            self.identification.reload()
+
+    def show_identification_tab(self, tard_item):
+        self.tabWidget.setCurrentWidget(self.identificationTab)
+        self.identification.open_tardigrade(self.opened_photo(), tard_item)
 
     def update_photos_count(self):
         n = len(self.images_paths)
@@ -303,14 +330,15 @@ class UI(CorrectionTool):
 
     def open_context_help(self):
         """F1: the page of the manual about the current bookmark"""
-        self.help_window.open("correcting" if self.tabWidget.currentWidget() is self.correctionToolTab else "quick-start")
+        pages = {self.correctionToolTab: "correcting", self.identificationTab: "identifying"}
+        self.help_window.open(pages.get(self.tabWidget.currentWidget(), "quick-start"))
 
     def show_about(self):
         QMessageBox.about(self, "About TarMass", (
             f"<h3>TarMass {VERSION}</h3><p>Tardigrade biomass estimation from microscope images.</p>"
             "<p>License: GNU Affero General Public License v3.0 (AGPL-3.0), without warranty of any kind.<br>"
             "Icons: Tabler Icons (MIT License).</p>"
-            '<p><a href="https://github.com/Mateusz-Grycmacher/Tardigrada">Source code</a></p>'))
+            '<p><a href="https://github.com/Mateusz-Grycmacher/TarMass">Source code</a></p>'))
 
     def inference_worker(self, stop):
         """Override this method - detect tardigrades and scales in images"""
@@ -324,9 +352,36 @@ class UI(CorrectionTool):
         """Override this method - generate final report"""
         pass
 
+    def save_before_run(self):
+        """The changes of the opened photo go to the step that starts; without Autosave they are only mentioned"""
+        if self.auto_save:
+            self.save_points()
+        elif self.has_unsaved_changes():
+            self.msg_queue.put("The changes of the opened photo are not saved, this step does not see them.\n")
+
+    def ask_redetect(self, count):
+        """Photos with corrections are about to be detected
+        :return: bool - True: detect them again, False: keep them; None: cancelled"""
+        box = QMessageBox(QMessageBox.Question, "Detect tardigrades",
+                          f"{count} photo(s) have corrections or are marked as reviewed.", parent=self)
+        box.setInformativeText("Keep them and detect only the other photos, or detect them again? Detecting again "
+                               "replaces the corrections; a copy is kept in the backup folder of the results.")
+        keep = box.addButton("Keep corrections", QMessageBox.AcceptRole)
+        again = box.addButton("Detect again", QMessageBox.DestructiveRole)
+        box.addButton(QMessageBox.Cancel)
+        box.setDefaultButton(keep)
+        box.exec()
+        return {keep: False, again: True}.get(box.clickedButton())
+
     def start_inference(self):
         """Connected to the 'Detect tardigrades' button - runs inference thread"""
         if self.stop_flag and self.check_folders():
+            self.save_before_run()
+            protected = protected_photos(list_photos(self._folder_path_in), self._folder_path_out)
+            self.redetect = self.ask_redetect(len(protected)) if protected else False
+            if self.redetect is None:
+                return
+            self.reload_photo = True
             self.set_running("Detecting tardigrades")
             self.msg_queue.put("Inference started.\n")
             self.inference_thread = Thread(target=self.inference_worker, daemon=True, args=(lambda: self.stop_proc_threads_flag,))
@@ -335,6 +390,7 @@ class UI(CorrectionTool):
     def start_calc_mass(self):
         """Connected to the 'Measure' button - runs calc mass thread"""
         if self.stop_flag and self.check_folders():
+            self.save_before_run()
             self.set_running("Measuring")
             self.msg_queue.put("Calculating biomass started.\n")
             self.mass_calc_thread = Thread(target=self.calc_mass_worker, daemon=True, args=(lambda: self.stop_proc_threads_flag,))
@@ -343,6 +399,7 @@ class UI(CorrectionTool):
     def start_report(self):
         """Connected to the 'Create report' button - runs report thread"""
         if self.stop_flag and self.check_folders():
+            self.save_before_run()
             self.set_running("Creating the report")
             self.msg_queue.put("Report generation started.\n")
             self.report_thread = Thread(target=self.report_worker, daemon=True, args=(lambda: self.stop_proc_threads_flag,))

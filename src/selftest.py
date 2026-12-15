@@ -109,8 +109,17 @@ def check_manual():
     return str(index[0].parent.name)
 
 
+def check_species_key():
+    from species_key import KeyEngine, load_key
+    key = load_key()
+    engine = KeyEngine(key)
+    engine.apply("claw_type", "macrobiotus")
+    return f"{key.name} {key.version}, {len(key.taxa)} taxa, first question: {KeyEngine(key).next_question().trait.id}"
+
+
 CHECKS = [("version", check_version), ("qt", check_qt), ("yolo", check_yolo), ("hrnet", check_hrnet),
-          ("dinov2", check_dinov2), ("scale", check_scale), ("report", check_report), ("manual", check_manual)]
+          ("dinov2", check_dinov2), ("scale", check_scale), ("report", check_report), ("manual", check_manual),
+          ("species_key", check_species_key)]
 
 
 def main(names=()):

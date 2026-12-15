@@ -600,15 +600,15 @@
            </property>
            <item>
             <widget class="QPushButton" name="previousButton">
-             <property name="text">
-              <string>  Previous</string>
+             <property name="toolTip">
+              <string>Previous photo</string>
              </property>
             </widget>
            </item>
            <item>
             <widget class="QPushButton" name="nextButton">
-             <property name="text">
-              <string>  Next</string>
+             <property name="toolTip">
+              <string>Next photo</string>
              </property>
             </widget>
            </item>
@@ -642,6 +642,16 @@
              </property>
              <property name="toolTip">
               <string>Delete the selected tardigrade (Delete)</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="identifyButton">
+             <property name="text">
+              <string>  Identify</string>
+             </property>
+             <property name="toolTip">
+              <string>Identify the selected tardigrade with the key to the genera</string>
              </property>
             </widget>
            </item>
@@ -907,11 +917,40 @@
                </property>
               </widget>
              </item>
+             <item>
+              <widget class="QCheckBox" name="reviewedBox">
+               <property name="text">
+                <string>Reviewed</string>
+               </property>
+               <property name="toolTip">
+                <string>This photo is checked: a new detection does not replace it without asking</string>
+               </property>
+              </widget>
+             </item>
             </layout>
            </widget>
           </item>
          </layout>
         </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="identificationTab">
+       <attribute name="title">
+        <string>Identification (experimental)</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="identificationLayout">
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
        </layout>
       </widget>
      </widget>

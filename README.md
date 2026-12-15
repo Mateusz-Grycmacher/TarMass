@@ -12,75 +12,141 @@
 <img src="https://img.shields.io/badge/ONNX_Runtime-005CED?logo=onnx&logoColor=white">
 <img src="https://img.shields.io/badge/OpenCV-5C3EE8?logo=opencv&logoColor=white">
 <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white">
-<img src="https://img.shields.io/github/v/release/Mateusz-Grycmacher/Tardigrada?label=version&color=blue">
-<img src="https://img.shields.io/github/license/Mateusz-Grycmacher/Tardigrada">
+<img src="https://img.shields.io/github/v/release/Mateusz-Grycmacher/TarMass?label=version&color=blue">
+<img src="https://img.shields.io/github/license/Mateusz-Grycmacher/TarMass">
 </p>
 
-TarMass is a desktop application that **detects, classifies and measures tardigrades** in stereomicroscope images and **estimates their biomass**. It replaces manual measurement of each specimen, lets the user correct any detection, and exports a PDF report with statistics.
+TarMass is a desktop application that **finds tardigrades in microscope photos, measures them and estimates their biomass**. It replaces measuring every animal by hand: you check the detections, correct what is wrong, and get a table and a PDF report.
 
 It was developed in cooperation with **Adam Mickiewicz University in Poznań** and is used in glacial field research in Europe.
-
-TarMass was presented as a poster at the [15th International Symposium on Tardigrada](https://tardigrada.uj.edu.pl/documents/149510060/0/Symposium+Book/d65a7235-deb1-47f4-b479-7fc69a532cb9) (Kraków, August 2022): *TarMass – a fast, accurate and easy to use tool for tardigrade biomass calculation* (Buda, Grycmacher & Zawierucha).
 
 <p align="center">
 <img src="images/tarmass_usage.gif" width="800">
 </p>
 
+**[Quick start](#quick-start)** · **[Limitations](#limitations)** · **[How it works](#how-it-works)** · **[Accuracy](#accuracy)** · **[User manual](docs/manual/index.md)** · **[Releases](https://github.com/Mateusz-Grycmacher/TarMass/releases)**
+
+## What it does
+
+- **Detects** every tardigrade in a photo and tells *Eutardigrada* from *Heterotardigrada*
+- **Reads the scale bar**, so the results are in µm
+- **Measures** length and width, also of curved animals, and calculates the **biomass**
+- **Lets you correct** everything: boxes, keypoints, classes and the scale
+- **Exports** a table (`results.csv`) and a PDF report with statistics
+- **Helps to identify the genus** of an animal with a key to 101 genera (*experimental*)
+
+It works offline and does not need a GPU.
+
+## Quick start
+
+### 1. Install
+
+**Windows:** download `TarMass-Setup-<version>.exe` from the [latest release](https://github.com/Mateusz-Grycmacher/TarMass/releases/latest) and run it. The models are included and no administrator rights are needed.
+
+**Linux (Docker):**
+```bash
+git clone https://github.com/Mateusz-Grycmacher/TarMass.git
+cd TarMass
+curl -LO https://github.com/Mateusz-Grycmacher/TarMass/releases/latest/download/tarmass_weights.zip
+unzip tarmass_weights.zip                           # the models
+docker compose build cpu                            # or gpu, with an NVIDIA GPU
+TARMASS_DATA=~/photos docker compose run --rm cpu   # your photos are in /data in the application
+```
+
+<details>
+<summary><b>Python environment, without Docker</b></summary>
+
+Python 3.10–3.12. Clone the repository and unzip `tarmass_weights.zip` in it as above, then:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt   # its comments describe the CUDA and CPU builds of torch
+cd src && python run_gui_app.py
+```
+</details>
+
+<details>
+<summary><b>Docker: GPU, display and file owner</b></summary>
+
+- The `gpu` image (CUDA 12.1) needs the NVIDIA Container Toolkit.
+- The window needs X11 or XWayland.
+- Files are saved as user 1000. If `id -u` gives another number, set `TARMASS_UID` and `TARMASS_GID`, e.g. in a `.env` file.
+</details>
+
+### 2. Measure your photos
+
+1. In **Analysis**, choose the folder with your **photos** and a folder for the **results**. The photos should show a scale bar with its value; otherwise enter the scale by hand.
+2. Click **1. Detect tardigrades**.
+3. Open **Correction** and check the photos, at least the scale of each one.
+4. Back in **Analysis**, click **2. Measure**, then **3. Create report**.
+
+Press **F1** in the application for help on the current tab. The [user manual](docs/manual/index.md) describes every step.
+
+<p align="center">
+<img src="docs/manual/images/manual_correction_tool.png" width="800"><br>
+<i>The Correction tab: every detection can be moved, changed, added or deleted</i>
+</p>
+
+## Identification (experimental)
+
+The **Identification** tab helps to find the genus of one animal:
+
+1. Select all photos of the animal (whole body, claws, mouth, eggs) and click **New animal**.
+2. Answer the questions about its traits. The key suggests the next one, explains what to look at, and accepts *Cannot see*.
+3. Watch which genera remain. You can change any answer later.
+
+The key works from your answers, not from the photos, so the result is only as good as the answers. It has **not been checked by a taxonomist yet**: use it as a hint. See [the manual](docs/manual/identifying.md) and [how the key is made](docs/species_key.md).
+
+<p align="center">
+<img src="docs/manual/images/manual_identification.png" width="800"><br>
+<i>Photos: Jane V Thomas (<a href="https://www.inaturalist.org/observations/354722309">iNaturalist</a>) and Robert Martin, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></i>
+</p>
+
+## Limitations
+
+**Detection, keypoints and classes**
+- The models were trained and tested on a **limited set of photos**: 270 from one stereomicroscope setup and 267 from the internet, plus synthetic scenes made from them.
+- **Aquatic tardigrades are not covered.** Marine Heterotardigrada were left out of the training, and there are only a few photos of freshwater species.
+- The *Heterotardigrada* in the training photos are almost only *Echiniscus* and its relatives. Other genera may be missed or get the wrong class, and the class decides which biomass equation is used.
+- On **photos of other microscopes**, especially at a high magnification, about a quarter of the tardigrades are missed. Check such photos in **Correction**.
+
+**Biomass**
+- It is an estimate from the length, the width and a general equation for each class, not a weighing. A scale that is wrong by 10 % changes the biomass by about 30 %.
+
+**Identification key**
+- **Not all genera are in the key.** It has 101, almost all genera of the land, but no marine ones. An animal of a missing genus can end in a similar one.
+- Some rare genera have only a few known traits, and some pairs can hardly be told apart ([list](docs/species_key.md)).
+- It ends at the genus and does not name the species.
+
+Corrections from taxonomists and new photos are welcome: please [open an issue](https://github.com/Mateusz-Grycmacher/TarMass/issues).
+
 ## How it works
 
 ```
-image ──► scale detection ──► species detection + anatomical keypoints ──► spline body fit ──► biomass ──► PDF report
-          (bar + OCR)          (YOLO26-pose / YOLO26 + HRNet / YOLO26 + DINOv2)             (length & width)    (Hallas & Yeates)
+photo ──► scale bar ──► tardigrades + 7 keypoints ──► length and width ──► biomass ──► report
 ```
 
-1. **Scale detection:** finds the scale bar and reads its value with OCR (EasyOCR), so measurements are in µm. By default a classifier trained on synthetic scale bars chooses the bar; the older method (`cv2.findContours` [3] and a custom contour selector) can be selected in the app.
-2. **Detection and keypoints:** a deep learning model detects each tardigrade, classifies it as *Eutardigrada* or *Heterotardigrada* (the 2 classes that set the biomass equation), and localises **7 anatomical keypoints**: 5 along the body axis and the 2 ends of the width behind the third pair of legs. Three approaches can be chosen in the app:
-
-   | approach | how it works | initial weights |
-   |---|---|---|
-   | **YOLO26m-pose** [1] | one-stage detector and keypoints at 1280 px, the fastest | COCO-pose (Ultralytics) |
-   | **YOLO26 + HRNet** [6] | top-down: YOLO26 finds the tardigrades, HRNet-W32 (MMPose [7]) places the keypoints in a 256×256 crop of each one, so also a small tardigrade is seen at the full input size; aimed at the highest keypoint accuracy | AP-10K animal keypoints [8] |
-   | **YOLO26 + DINOv2** [9] | top-down as above, with a DINOv2 ViT-S/14 (with registers [10]) and a DPT-style neck [11] that joins the features of 4 blocks into heatmaps, in a 448×448 crop; more robust on photos of other microscopes | DINOv2 self-supervised weights (Meta AI) |
-
-   The models are fine-tuned on a custom-annotated dataset of 270 stereomicroscope photos (5257 tardigrades), on 267 annotated, openly licensed photos of other microscopes from iNaturalist and on synthetic scenes made of the train tardigrades, with the same train / validation / test split for all of them. Keypoint R-CNN [2], the first approach of TarMass, is no longer part of the app since 1.1.0; its training code remains in `kpt_rcnn/`.
-3. **Body geometry:** a spline (quadratic, cubic or slinear) is fitted through the body axis keypoints to measure the length, even for curved specimens; the width is the distance between the two width keypoints.
-4. **Biomass:** mass is computed with the equations of Hallas & Yeates [4], [5]:
+1. **Scale:** a classifier finds the scale bar and OCR (EasyOCR) reads its value. An older method based on contours [2] can be chosen instead.
+2. **Detection and keypoints:** a neural network finds each tardigrade, gives its class and places 7 keypoints: 5 along the body and 2 at the ends of its width, behind the third pair of legs.
+3. **Length and width:** a curve through the 5 body points gives the length; the distance between the 2 width points gives the width.
+4. **Biomass:** the equations of Hallas & Yeates [3], [4], where *L* is the length in µm and *R* the length-to-width ratio:
 
    - *Eutardigrada*: $$W = L \pi ({L \over 2R})^2 \times 1.04 \times 10^{-6}\ [\mu g]$$
    - *Heterotardigrada*: $$W = {1 \over 12} L \pi ({L \over R})^2 \times 1.04 \times 10^{-6}\ [\mu g]$$
 
-   where *L* is the length in µm and *R* is the length-to-width ratio.
+### Models
 
-5. **Review and report:** a built-in correction and annotation tool lets the user fix detections or add new ones, then generates a PDF report.
+Three models can be chosen in the application:
 
-<p align="center">
-<img src="images/example_detection.jpg" width="49%">
-<img src="images/tarmass_desktop.png" width="49%">
-</p>
+| model | when to use it | how it works | initial weights |
+|---|---|---|---|
+| **YOLO26m-pose** [1] | many photos, no GPU: the fastest | detects and places the keypoints in one pass | COCO-pose (Ultralytics) |
+| **YOLO26 + HRNet** [5], [6] | precise measurements at a moderate speed | YOLO26 finds the animals, HRNet-W32 places the keypoints in a close-up of each | AP-10K animal keypoints [7] |
+| **YOLO26 + DINOv2** [8] | the most precise, also on other microscopes; the slowest | the same with DINOv2 ViT-S/14 [9] and a DPT-style neck [10] | DINOv2 (Meta AI) |
 
-## Features
+## Accuracy
 
-- Automatic detection, species classification and keypoint estimation, with three models to choose from
-- Automatic scale reading, so no manual calibration is needed
-- Interactive correction and annotation tool (PyQt5)
-- PDF reports with biomass statistics
-- Runs in Docker, or installed on Windows (PyInstaller + Inno Setup, the ONNX models on the CPU); without a GPU the models run with ONNX Runtime
-
-## ML engineering
-
-- **Keypoint approaches** trained on one shared split: YOLO26m-pose (zoom augmentation, oversampling of the rare class), a top-down YOLO26 + HRNet pipeline (MMPose; UDP heatmaps with DARK decoding, rotation ±180°, higher loss weight of the width points), and YOLO26 + DINOv2 (a ViT backbone and a DPT neck written for MMPose, frozen then layer-wise fine-tuning)
-- **Synthetic training data**: tardigrades of the train split cut out with SAM 2.1, re-posed with their keypoints and pasted on procedural and real backgrounds through a simulated microscope, with the classes balanced (`src/synthetic/`)
-- **Evaluation that follows the biomass**: detection without classes, classification, keypoint error, where the width is measured along the body, and the relative error of length, width and biomass computed exactly as in the app; all of it overall, per object size and per crowding (isolated / touching / overlapping tardigrades) (`src/keypoints_detector/metrics.py`)
-- **Comparison and benchmark** of the approaches: accuracy on several photo sets (`evaluate_sets.py`, `compare_models.py`) and speed / memory on the GPU and the CPU (`benchmark.py`, `plot_tradeoff.py`)
-- **Experiment tracking** with TensorBoard: losses, learning rate and val metrics of the YOLO, HRNet and DINOv2 runs
-- **CPU inference with ONNX Runtime**: ONNX exports of all models; the top-down crops and heatmap decoding are reimplemented in NumPy, so the app runs HRNet and DINOv2 without MMPose
-- **Datasets** published as GitHub releases: `dataset_270` under CC BY 4.0 (photos by Jakub Buda and Krzysztof Zawierucha, [v1.0.0](https://github.com/Mateusz-Grycmacher/Tardigrada/releases/tag/v1.0.0)) and the annotated internet photos, each photo with its author and licence (v1.1.0)
-- **Releases** with semantic-release from Conventional Commits; the Windows installer is built and tested in GitHub Actions
-- Exploratory data analysis notebook (`src/keypoints_detector/EDA.ipynb`)
-
-## Results
-
-Test photos never used for training or model selection: the test split of `dataset_270` (32 photos, 630 tardigrades) and, as photos of other microscopes, the test split of the annotated internet photos (74 tardigrades; released with the models). Errors are relative to the manual measurement of each tardigrade; the time is per photo on an RTX 3060 Laptop GPU and on 4 threads of a Ryzen 7 5800H CPU (ONNX Runtime).
+Measured on photos never used for training or for choosing the models: 32 photos of `dataset_270` (630 tardigrades) and the test part of the internet photos (74 tardigrades). Errors are relative to the manual measurement of each animal.
 
 <p align="center"><img src="images/biomass_error_vs_speed.png" width="95%"></p>
 
@@ -98,107 +164,25 @@ Test photos never used for training or model selection: the test split of `datas
 | internet photos: biomass error, median | 18.0 % | 10.4 % | **9.1 %** |
 | time per photo with 20 tardigrades, GPU / CPU | **0.05 s / 1.1 s** | 0.33 s / 3.3 s | 0.92 s / 12.7 s |
 
-YOLO26 + HRNet and YOLO26 + DINOv2 give the most accurate keypoints and biomass; DINOv2 is a little more accurate, but about 3–4 times slower, and YOLO26-pose is the fastest. The internet test set is small (74 tardigrades), so its differences are rough. On photos of other microscopes the detector still misses about a quarter of the tardigrades: check such photos in the correction tool.
+The times are for an RTX 3060 Laptop GPU and for 4 threads of a Ryzen 7 5800H CPU. The internet test set is small, so its differences are rough. All metrics are in [docs/training.md](docs/training.md#comparison-and-benchmark), and the time for more or fewer tardigrades in [docs/development.md](docs/development.md#time-per-photo).
 
-The time of YOLO26-pose hardly depends on the number of tardigrades (one pass over the photo); the two top-down approaches run the keypoint model once per tardigrade, so their time grows with it:
+## Documentation
 
-**time per photo ≈ a + n × b**, with n the number of tardigrades in the photo; least-squares fit to the times of the 32 test photos (2 to 135 tardigrades found per photo):
+| | |
+|---|---|
+| [User manual](docs/manual/index.md) | installation, every step and every control of the application |
+| [Identification key](docs/species_key.md) | coverage, limits, sources and how the key counts |
+| [Training](docs/training.md) | datasets, and how to train a [model on your own photos](docs/training.md#a-new-keypoint-model-on-your-own-photos) |
+| [Development](docs/development.md) | project structure, model weights, tests, Windows installer, releases |
+| [Changelog](docs/CHANGELOG.md) | what changed in each version |
 
-| | a: per photo (GPU / CPU) | b: per tardigrade (GPU / CPU) |
-|---|---|---|
-| YOLO26-pose | 0.05 s / 1.1 s | – (the same pass) |
-| YOLO26 + HRNet | 0.05 s / 1.1 s | 13 ms / 110 ms |
-| YOLO26 + DINOv2 | 0.05 s / 1.0 s | 43 ms / 578 ms |
+The photos and annotations are published in the releases: `dataset_270` in [v1.0.0](https://github.com/Mateusz-Grycmacher/TarMass/releases/tag/v1.0.0), the internet photos in [v1.1.0](https://github.com/Mateusz-Grycmacher/TarMass/releases/tag/v1.1.0).
 
-<p align="center"><img src="images/time_vs_tardigrades.png" width="95%"></p>
+## Citation
 
-All metrics, per object size and per crowding, are in [docs/training.md](docs/training.md#comparison-and-benchmark).
+TarMass was presented as a poster at the [15th International Symposium on Tardigrada](https://tardigrada.uj.edu.pl/documents/149510060/0/Symposium+Book/d65a7235-deb1-47f4-b479-7fc69a532cb9) (Kraków, August 2022):
 
-See [docs/training.md](docs/training.md) for how to train a new [keypoint model](docs/training.md#a-new-keypoint-model-on-your-own-photos) or [scale bar classifier](docs/training.md#scale-bar-classifier), and the [user manual](docs/manual/index.md) for the application (built with `mkdocs build`, see `mkdocs.yml`; Help > User manual or F1 in the application).
-
-## Getting started
-
-### Model weights
-The weights are not kept in the repository. `tarmass_weights.zip` in the [releases](https://github.com/Mateusz-Grycmacher/Tardigrada/releases) has all of them: unzip it in the repository root. The Windows installer already includes them. The models were trained on the train splits of `dataset_270` (190 photos; 48 for validation, 32 left out for the test; `src/keypoints_detector/splits`) and of the internet photos (`datasets/annotate_*/splits`), and on synthetic scenes, starting from the initial weights in the table above; [docs/training.md](docs/training.md) describes how to train them. The app looks for them at (`config.py`):
-
-| model | weights | ONNX export (used without a GPU) |
-|---|---|---|
-| YOLO26m-pose (also the detector of YOLO26 + HRNet and YOLO26 + DINOv2) | `src/keypoints_detector/yolo/runs/pose/train/weights/best.pt` | `best.onnx` next to it |
-| HRNet-W32 | `src/keypoints_detector/hrnet/checkpoints/hrnet_best.pth` with its config `hrnet_best.py` | `hrnet_best.onnx` next to it |
-| DINOv2 ViT-S/14 | `src/keypoints_detector/dinov2/checkpoints/dinov2_best.pth` with its config `dinov2_best.py` | `dinov2_best.onnx` next to it |
-
-### Compare the models
-```bash
-cd src/keypoints_detector
-python compare_models.py --split test -o ../../results     # accuracy: one table per group of tardigrades
-python benchmark.py --threads 4 -o ../../results           # time per photo and memory: GPU, CPU, ONNX
-```
-
-### Installation
-Docker (Ubuntu 24.04, Python 3.12). There are two images, `cpu` (smaller) and `gpu` (torch with CUDA 12.1, needs the NVIDIA Container Toolkit):
-```bash
-docker compose build cpu   # or gpu
-```
-
-or a Python 3.10–3.12 environment (the comments in `requirements.txt` describe the CUDA and CPU builds of torch):
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### Run the app
-In Docker (Linux with X11 or XWayland), from the repository root:
-```bash
-docker compose run --rm cpu                               # or gpu
-TARMASS_DATA=~/photos docker compose run --rm cpu         # a folder with photos, seen in the app as /data
-docker compose run --rm cpu bash                          # a shell in the container
-docker compose run --rm -w /tarmass cpu python -m pytest  # the tests
-```
-The repository is mounted at `/tarmass`, with the model weights and the results. Files are saved as user 1000; if `id -u` gives another number, set `TARMASS_UID` and `TARMASS_GID` (e.g. in a `.env` file).
-
-In a Python environment:
-```bash
-cd src/
-./run_gui_app.py
-```
-
-### Build the Windows installer
-The installed app is a ready product: the ONNX exports of the models run on the CPU, without the training code. It is built with PyInstaller (`packaging/tarmass.spec`) and [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`packaging/windows/tarmass.iss`, installs for the current user, without administrator rights). With [uv](https://docs.astral.sh/uv/) and Inno Setup installed and `tarmass_weights.zip` unzipped in the repository root, in PowerShell:
-```powershell
-powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1 -Test   # dist\TarMass-Setup-<version>.exe
-```
-The script builds the user manual, downloads the OCR models of the scale reading, builds `dist\TarMass` and the installer, and with `-Test` installs it, runs `tarmass-cli selftest` (models, scale reading, window, report, manual) and uninstalls it. `tarmass-cli selftest` also checks an installed copy.
-
-### Releases
-Releases are made by GitHub Actions from the commit messages ([Conventional Commits](https://www.conventionalcommits.org/), [python-semantic-release](https://python-semantic-release.readthedocs.io/), `pyproject.toml`). Every merge into `main` with a `feat:` commit releases a new minor version, with `fix:` or `perf:` a patch version, and with `feat!:` (or `BREAKING CHANGE:`) a major one; `docs:`, `test:`, `refactor:`, `build:`, `ci:`, `chore:` and `style:` release nothing. The workflow sets the version in `src/version.py`, writes `docs/CHANGELOG.md`, tags `vX.Y.Z`, makes the GitHub Release and attaches the Windows installer (built and tested at that tag), the model weights and the annotated internet photos. A pull request into `main` shows the version its merge would release and builds the installer at it. The model weights come from the GitHub Release named in `packaging/models_release.txt`; new models are published there first.
-
-## Project structure
-
-```
-src/
-├── gui/                 PyQt5 application and correction tool
-├── keypoints_detector/
-│   ├── yolo/            YOLO26-pose training, evaluation, ONNX export
-│   ├── hrnet/           HRNet (MMPose) configs, training, top-down inference, ONNX export
-│   ├── dinov2/          DINOv2 ViT backbone and DPT neck for MMPose (configs in hrnet/configs)
-│   ├── open_dataset/    internet photos: download, pre-annotation, COCO, release package
-│   ├── splits/          the shared train / val / test split
-│   ├── metrics.py       evaluation shared by all models
-│   ├── morphometry.py   length, width and biomass from the keypoints (app and evaluation)
-│   ├── evaluate_sets.py   accuracy of the approaches on several photo sets
-│   ├── compare_models.py  accuracy per group of tardigrades on one split
-│   ├── benchmark.py     speed and memory of the approaches (GPU, CPU, ONNX)
-│   └── EDA.ipynb        exploratory data analysis
-├── synthetic/           synthetic training scenes and scale bars
-├── scale_detector/      scale-bar detection and OCR
-├── report/              PDF report generation
-├── selftest.py          self-test of an installed copy (tarmass-cli selftest)
-└── estimate_biomass.py  geometry and biomass calculation
-tests/                   unit tests (pytest)
-packaging/               PyInstaller spec and the Windows installer (Inno Setup)
-.github/workflows/       releases and the installer build (GitHub Actions)
-docs/                    user manual (mkdocs), training, changelog
-```
+> Buda, Grycmacher & Zawierucha. *TarMass – a fast, accurate and easy to use tool for tardigrade biomass calculation*.
 
 ## License
 TarMass is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0), because it uses Ultralytics YOLO, which is AGPL-3.0 (or an Ultralytics Enterprise license); according to Ultralytics, models trained with it are AGPL-3.0 as well. A distributed copy of the app (executable, Docker image), or a service built on it, must come with its complete source code under the same license.
@@ -213,22 +197,20 @@ The DINOv2 weights the DINOv2 model started from are by Meta AI ([facebookresear
 
 [1] Ultralytics YOLO26: https://github.com/ultralytics/ultralytics
 
-[2] He, K., Gkioxari, G., Dollár, P., & Girshick, R. (2017). Mask R-CNN. *ICCV*, pp. 2961–2969.
+[2] Suzuki, S. (1985). Topological structural analysis of digitized binary images by border following. *Computer Vision, Graphics, and Image Processing*, 30(1), 32–46.
 
-[3] Suzuki, S. (1985). Topological structural analysis of digitized binary images by border following. *Computer Vision, Graphics, and Image Processing*, 30(1), 32–46.
+[3] Hallas, T. E., & Yeates, G. W. (1972). Tardigrada of the soil and litter of a Danish beech forest. *Pedobiologia*.
 
-[4] Hallas, T. E., & Yeates, G. W. (1972). Tardigrada of the soil and litter of a Danish beech forest. *Pedobiologia*.
+[4] Jennings, P. G. (1976). The Tardigrada of Signy Island, South Orkney Islands, with a note on the Rotifera. *British Antarctic Survey Bulletin*, 44, 1–25.
 
-[5] Jennings, P. G. (1976). The Tardigrada of Signy Island, South Orkney Islands, with a note on the Rotifera. *British Antarctic Survey Bulletin*, 44, 1–25.
+[5] Sun, K., Xiao, B., Liu, D., & Wang, J. (2019). Deep high-resolution representation learning for human pose estimation. *CVPR*, pp. 5693–5703.
 
-[6] Sun, K., Xiao, B., Liu, D., & Wang, J. (2019). Deep high-resolution representation learning for human pose estimation. *CVPR*, pp. 5693–5703.
+[6] MMPose Contributors (2020). OpenMMLab pose estimation toolbox and benchmark. https://github.com/open-mmlab/mmpose
 
-[7] MMPose Contributors (2020). OpenMMLab pose estimation toolbox and benchmark. https://github.com/open-mmlab/mmpose
+[7] Yu, H., Xu, Y., Zhang, J., Zhao, W., Guan, Z., & Tao, D. (2021). AP-10K: A benchmark for animal pose estimation in the wild. *NeurIPS Datasets and Benchmarks*.
 
-[8] Yu, H., Xu, Y., Zhang, J., Zhao, W., Guan, Z., & Tao, D. (2021). AP-10K: A benchmark for animal pose estimation in the wild. *NeurIPS Datasets and Benchmarks*.
+[8] Oquab, M., Darcet, T., Moutakanni, T., et al. (2024). DINOv2: Learning robust visual features without supervision. *Transactions on Machine Learning Research*.
 
-[9] Oquab, M., Darcet, T., Moutakanni, T., et al. (2024). DINOv2: Learning robust visual features without supervision. *Transactions on Machine Learning Research*.
+[9] Darcet, T., Oquab, M., Mairal, J., & Bojanowski, P. (2024). Vision transformers need registers. *ICLR*.
 
-[10] Darcet, T., Oquab, M., Mairal, J., & Bojanowski, P. (2024). Vision transformers need registers. *ICLR*.
-
-[11] Ranftl, R., Bochkovskiy, A., & Koltun, V. (2021). Vision transformers for dense prediction. *ICCV*, pp. 12179–12188.
+[10] Ranftl, R., Bochkovskiy, A., & Koltun, V. (2021). Vision transformers for dense prediction. *ICCV*, pp. 12179–12188.

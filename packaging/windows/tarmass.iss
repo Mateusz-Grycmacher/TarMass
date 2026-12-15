@@ -16,7 +16,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppName}
-AppPublisherURL=https://github.com/Mateusz-Grycmacher/Tardigrada
+AppPublisherURL=https://github.com/Mateusz-Grycmacher/TarMass
 ; Per-user install without administrator rights: {autopf} is %LOCALAPPDATA%\Programs then.
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\{#AppName}

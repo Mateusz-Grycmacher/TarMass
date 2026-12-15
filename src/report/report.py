@@ -5,14 +5,15 @@ import io
 import shutil
 from pathlib import Path
 
+import cv2
 import matplotlib
 import numpy as np
 import pandas as pd
-import ujson
 from PIL import Image, ImageDraw, ImageFont
 
 import keypoints_detector.config as cfg
 from estimate_biomass import prepare_paths
+from project.photos import changed_since, labels_path, photo_name, read_image, read_json
 from report.pdf import ReportPDF
 
 FONTS = Path(matplotlib.get_data_path()) / "fonts/ttf"  # DejaVu: also µ and the letters of other languages
@@ -40,10 +41,24 @@ def load_results(results_path):
     df["fitted_points"] = df["fitted_points"].apply(lambda x: np.array(ast.literal_eval(x), dtype=float))
     if "group" not in df:  # results.csv of an older version
         df["group"] = df["class"].map(cfg.training_class)
-    for column, default in (("suspect", False), ("score", np.nan), ("um_per_px", np.nan), ("spline", "quadratic")):
+    for column, default in (("suspect", False), ("score", np.nan), ("um_per_px", np.nan), ("spline", "quadratic"),
+                            ("taxon", ""), ("taxon_rank", "")):
         if column not in df:
             df[column] = default
+    df[["taxon", "taxon_rank"]] = df[["taxon", "taxon_rank"]].fillna("")
     return df
+
+
+def measurements_of(df, img_path, js):
+    """The rows of results.csv of a photo: by the path in its json, which 'Measure' copies to results.csv, or by the
+    name when the folder was moved and the json was saved again since"""
+    for path in (js.get("path"), str(img_path)):
+        rows = df[df["img_path"] == path]
+        if len(rows):
+            return rows
+    rows = df[df["img_path"].map(photo_name) == img_path.name]
+    # a photo of the same name that still exists in another folder is not this one
+    return rows[~rows["img_path"].map(lambda path: Path(path).is_file()).astype(bool)]
 
 
 def photo_summary(img_path, js, objects):
@@ -79,7 +94,7 @@ def free_corner(size, boxes, panel):
 def draw_photo(img_path, js, objects, summary):
     """The photo with each tardigrade (its number in results.csv, spline, width and biomass), the scale bar and a
     panel with the totals. Every mark is drawn in its colour over a dark or light edge, so it is seen on any photo."""
-    img = Image.open(img_path).convert("RGB")
+    img = Image.fromarray(cv2.cvtColor(read_image(img_path), cv2.COLOR_BGR2RGB))
     k = max(img.size) / 2560  # the sizes below are for a 2560 px photo
     line = max(2, round(4 * k))
     font = ImageFont.truetype(str(FONTS / "DejaVuSans-Bold.ttf"), max(14, round(40 * k)))
@@ -103,6 +118,8 @@ def draw_photo(img_path, js, objects, summary):
             right, left = np.asarray(ann["keypoints"][-2:], dtype=float)[:, :2]
             edged_line([tuple(right), tuple(left)], colour)
             label = f"{i + 1}  {measured.iloc[0]['biomass']:.2f} µg"
+            if measured.iloc[0]["taxon"]:
+                label += f"  {measured.iloc[0]['taxon']} (experimental)"
         else:
             label = f"{i + 1}  not measured"
         if ann.get("suspect"):
@@ -154,26 +171,28 @@ def generate_report(args, icon_path, queue, stop):
         queue.put(f"[Error!] No measurements in {results_path}, run 'Measure' first.\n")
         return
 
-    summaries, pdf_photos, settings = [], [], {}
-    for img_path in sorted(prepare_paths(args)):
+    df["photo"] = ""  # the photo of the report each row was found for
+    summaries, pdf_photos, json_paths, settings = [], [], [], {}
+    for img_path in prepare_paths(args):
         if stop():
             queue.put("Processing stopped.\n")
             return
-        json_path = args.output_dir / f"{img_path.stem}.json"
+        json_path = labels_path(img_path, args.output_dir)
         if not json_path.is_file():  # not processed by the inference
             queue.put(f"[Error!] Skipping {str(img_path)}: no {json_path.name}.\n")
             continue
         try:
-            with json_path.open("r") as f:
-                js = ujson.load(f)
+            js = read_json(json_path)
             settings = settings or js.get("inference", {})
-            objects = df[df["img_path"] == str(img_path)]
+            objects = measurements_of(df, img_path, js)
             summary = photo_summary(img_path, js, objects)
             img = draw_photo(img_path, js, objects, summary)
         except Exception as e:  # a broken photo or json: the others still go to the report
             queue.put(f"[Error!] Skipping {str(img_path)}: {e}\n")
             continue
-        img.save(report_path / "images" / f"{img_path.stem}_results.jpg", quality=90)
+        df.loc[objects.index, "photo"] = img_path.name
+        json_paths.append(json_path)
+        img.save(report_path / "images" / f"{json_path.stem}_results.jpg", quality=90)
         small = img.copy()
         small.thumbnail((PDF_PHOTO_WIDTH, PDF_PHOTO_WIDTH))
         jpeg = io.BytesIO()  # as a JPEG: fpdf2 would keep a PIL image lossless, about 2 MB per photo
@@ -182,13 +201,17 @@ def generate_report(args, icon_path, queue, stop):
         summaries.append(summary)
         queue.put(f"Image processed: {str(img_path)}\n")
 
+    changed = changed_since(json_paths, results_path)
+    if changed:
+        queue.put(f"[Error!] {len(changed)} photo(s) were corrected or detected again after 'Measure': the report has "
+                  f"the old measurements. Run 'Measure' and create the report again.\n")
     photos = pd.DataFrame(summaries)
     if len(photos):
         photos.to_csv(report_path / "summary_per_photo.csv", index=False)
     settings = {"version": settings.get("version"),
                 "model": MODEL_NAMES.get(settings.get("model"), settings.get("model")),
                 "skeleton_prior": settings.get("skeleton_prior"), "scale_method": settings.get("scale_method"),
-                "spline": df["spline"].iloc[0]}
+                "spline": df["spline"].iloc[0], "changed": [path.stem for path in changed]}
     pdf = ReportPDF(df, photos, pdf_photos, settings, Path(args.input_dir), icon_path)
     pdf.generate()
     pdf.output(str(report_path / "BiomassReport.pdf"))

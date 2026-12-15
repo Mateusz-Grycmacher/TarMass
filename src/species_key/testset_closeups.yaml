@@ -1,0 +1,169 @@
+# Photos of whole animals with close-ups, cut out of figures of open articles (python -m species_key.testset closeups).
+# The figures are the images in the PDF files of the articles in the open data set of PubMed Central.
+# articles: key = PMC id. All are under CC BY 4.0, which allows cutting out parts with the authors named.
+# photos: view (model.VIEWS), page of the PDF, box of the panel (x1, y1, x2, y2) in fractions of the figure; image: which
+# figure of the page, 1 when left out. The first photo of a set is the main one and shows the whole animal.
+articles:
+  PMC5830310:
+    citation: >-
+      Stec D., Arakawa K., Michalczyk Ł. (2018). An integrative description of Macrobiotus shonaicus sp. nov.
+      (Tardigrada: Macrobiotidae) from Japan with notes on its phylogenetic position within the hufelandi group. PLoS
+      ONE. doi:10.1371/journal.pone.0192210
+    doi: 10.1371/journal.pone.0192210
+    license: CC BY 4.0
+  PMC6192594:
+    citation: >-
+      Kaczmarek Ł., Zawierucha K., Buda J., Stec D., Gawlak M., Michalczyk Ł., Roszkowska M. (2018). An integrative
+      redescription of the nominal taxon for the Mesobiotus harmsworthi group (Tardigrada: Macrobiotidae) leads to
+      descriptions of two new Mesobiotus species from Arctic. PLoS ONE. doi:10.1371/journal.pone.0204756
+    doi: 10.1371/journal.pone.0204756
+    license: CC BY 4.0
+  PMC6317227:
+    citation: >-
+      Guidetti R., Cesari M., Bertolani R., Altiero T., Rebecchi L. (2019). High diversity in species, reproductive
+      modes and distribution within the Paramacrobiotus richtersi complex (Eutardigrada, Macrobiotidae). Zoological
+      Letters. doi:10.1186/s40851-018-0113-z
+    doi: 10.1186/s40851-018-0113-z
+    license: CC BY 4.0
+  PMC4042828:
+    citation: >-
+      Zawierucha K., Dziamięcki J., Jakubowska N., Michalczyk Ł., Kaczmarek Ł. (2014). New tardigrade records for the
+      Baltic states with a description of Minibiotus formosus sp. n. (Eutardigrada, Macrobiotidae). ZooKeys.
+      doi:10.3897/zookeys.408.6612
+    doi: 10.3897/zookeys.408.6612
+    license: CC BY 4.0
+  PMC7003491:
+    citation: >-
+      Stec D., Krzywański Ł., Arakawa K., Michalczyk Ł. (2020). A new redescription of Richtersius coronifer,
+      supported by transcriptome, provides resources for describing concealed species diversity within the monotypic
+      genus Richtersius (Eutardigrada). Zoological Letters. doi:10.1186/s40851-020-0154-y
+    doi: 10.1186/s40851-020-0154-y
+    license: CC BY 4.0
+  PMC7272612:
+    citation: >-
+      Kihm J.H., Kim S., McInnes S.J., Zawierucha K., Rho H.S., Kang P., Park T.Y.S. (2020). Integrative description
+      of a new Dactylobiotus (Eutardigrada: Parachela) from Antarctica that reveals an intraspecific variation in
+      tardigrade egg morphology. Scientific Reports. doi:10.1038/s41598-020-65573-1
+    doi: 10.1038/s41598-020-65573-1
+    license: CC BY 4.0
+  PMC6834724:
+    citation: >-
+      Kaczmarek Ł., Grobys D., Kulpa A., Bartylak T., Kmita H., Kepel M., Kepel A., Roszkowska M. (2019). Two new
+      species of the genus Milnesium Doyère, 1840 (Tardigrada, Apochela, Milnesiidae) from Madagascar. ZooKeys.
+      doi:10.3897/zookeys.884.29469
+    doi: 10.3897/zookeys.884.29469
+    license: CC BY 4.0
+  PMC9440035:
+    citation: >-
+      Ono M., Takeuchi N., Zawierucha K. (2022). Description of a new species of Tardigrada Hypsibius nivalis sp. nov.
+      and new phylogenetic line in Hypsibiidae from snow ecosystem in Japan. Scientific Reports.
+      doi:10.1038/s41598-022-19183-8
+    doi: 10.1038/s41598-022-19183-8
+    license: CC BY 4.0
+  PMC10680360:
+    citation: >-
+      Kihm J.H., Zawierucha K., Rho H.S., Park T.Y.S. (2023). Homology of the head sensory structures between
+      Heterotardigrada and Eutardigrada supported in a new species of water bear (Ramazzottiidae: Ramazzottius).
+      Zoological Letters. doi:10.1186/s40851-023-00221-w
+    doi: 10.1186/s40851-023-00221-w
+    license: CC BY 4.0
+  PMC8040243:
+    citation: >-
+      Gąsiorek P., Vončina K., Ciosek J., Veloso M., Fontoura P., Michalczyk Ł. (2021). New Indomalayan Nebularmis
+      species (Heterotardigrada: Echiniscidae) provoke a discussion on its intrageneric diversity. Zoological Letters.
+      doi:10.1186/s40851-021-00172-0
+    doi: 10.1186/s40851-021-00172-0
+    license: CC BY 4.0
+
+sets:
+  - taxon: Macrobiotus shonaicus
+    article: PMC5830310
+    photos:
+      - {view: whole, page: 9, box: [0, 0, 1, 0.388], panel: Fig 1A}
+      - {view: mouth, page: 12, box: [0, 0, 1, 0.465], panel: Fig 3A}
+      - {view: claws, page: 15, box: [0, 0, 0.497, 0.497], panel: Fig 5A}
+      - {view: claws, page: 15, box: [0, 0.505, 0.497, 1], panel: Fig 5C}
+      - {view: eggs, page: 16, box: [0, 0, 0.497, 0.33], panel: Fig 6A}
+      - {view: eggs, page: 16, box: [0, 0.67, 0.497, 1], panel: Fig 6E}
+  - taxon: Mesobiotus harmsworthi
+    article: PMC6192594
+    photos:
+      - {view: whole, page: 10, box: [0, 0, 1, 0.245], panel: Fig 2A}
+      - {view: mouth, page: 11, box: [0, 0, 0.515, 0.39], panel: Fig 3A}
+      - {view: mouth, page: 11, box: [0, 0.735, 0.515, 1], panel: Fig 3G}
+      - {view: claws, page: 12, box: [0, 0, 0.477, 0.515], panel: Fig 4A}
+      - {view: claws, page: 12, box: [0, 0.525, 0.477, 1], panel: Fig 4C}
+      - {view: eggs, page: 13, box: [0, 0.335, 1, 0.65], panel: Fig 5B}
+      - {view: eggs, page: 13, box: [0, 0.66, 1, 1], panel: Fig 5C}
+  - taxon: Paramacrobiotus richtersi
+    article: PMC6317227
+    photos:
+      - {view: whole, page: 5, box: [0, 0, 0.298, 1], panel: Fig. 2a}
+      - {view: mouth, page: 5, box: [0.305, 0, 0.545, 0.62], panel: Fig. 2b}
+      - {view: mouth, page: 5, box: [0.552, 0, 0.782, 0.62], panel: Fig. 2c}
+      - {view: claws, page: 5, box: [0.305, 0.632, 0.517, 1], panel: Fig. 2f}
+      - {view: claws, page: 5, box: [0.522, 0.632, 0.74, 1], panel: Fig. 2g}
+      - {view: eggs, page: 12, image: 2, box: [0, 0, 0.492, 0.495], panel: Fig. 9a}
+  - taxon: Minibiotus formosus
+    article: PMC4042828
+    photos:
+      - {view: whole, page: 13, box: [0, 0, 1, 0.357], panel: Fig. 8}
+      - {view: mouth, page: 13, box: [0, 0.8, 0.497, 1], panel: Fig. 10}
+      - {view: mouth, page: 13, box: [0.505, 0.8, 1, 1], panel: Fig. 11}
+      - {view: claws, page: 15, box: [0, 0, 0.497, 0.497], panel: Fig. 12}
+      - {view: claws, page: 15, box: [0.503, 0, 1, 0.497], panel: Fig. 13}
+      - {view: eggs, page: 15, box: [0, 0.503, 0.497, 1], panel: Fig. 14}
+  - taxon: Richtersius coronifer
+    article: PMC7003491
+    photos:
+      - {view: whole, page: 9, box: [0, 0, 1, 0.33], panel: Fig. 1a}
+      - {view: mouth, page: 12, box: [0, 0, 1, 0.382], panel: Fig. 4a}
+      - {view: mouth, page: 12, box: [0, 0.697, 0.497, 1], panel: Fig. 4d}
+      - {view: claws, page: 10, box: [0, 0, 0.5, 0.33], panel: Fig. 2a}
+      - {view: claws, page: 10, box: [0, 0.335, 0.5, 0.665], panel: Fig. 2c}
+      - {view: eggs, page: 15, box: [0, 0, 0.497, 0.497], panel: Fig. 7a}
+      - {view: eggs, page: 15, box: [0.503, 0, 1, 0.497], panel: Fig. 7b}
+  - taxon: Dactylobiotus ovimutans
+    article: PMC7272612
+    photos:
+      - {view: whole, page: 2, box: [0, 0, 0.495, 0.487], panel: Fig. 1a}
+      - {view: whole, page: 2, box: [0, 0.51, 0.495, 1], panel: Fig. 1c}
+      - {view: mouth, page: 4, box: [0.505, 0, 1, 0.243], panel: Fig. 3b}
+      - {view: mouth, page: 4, box: [0.505, 0.757, 1, 1], panel: Fig. 3h}
+      - {view: claws, page: 5, box: [0, 0.51, 0.49, 1], panel: Fig. 4c}
+      - {view: claws, page: 5, box: [0.505, 0.51, 1, 1], panel: Fig. 4d}
+      - {view: eggs, page: 6, box: [0.337, 0, 0.665, 0.245], panel: Fig. 5b}
+      - {view: eggs, page: 6, box: [0, 0.253, 0.33, 0.495], panel: Fig. 5d}
+  - taxon: Milnesium matheusi
+    article: PMC6834724
+    photos:
+      - {view: whole, page: 7, box: [0, 0, 1, 0.54], panel: Fig. 1}
+      - {view: mouth, page: 7, box: [0.422, 0.55, 1, 1], panel: Fig. 3}
+      - {view: claws, page: 7, image: 2, box: [0, 0, 0.378, 1], panel: Fig. 4}
+      - {view: claws, page: 7, image: 2, box: [0.385, 0, 1, 1], panel: Fig. 5}
+  - taxon: Hypsibius nivalis
+    article: PMC9440035
+    photos:
+      - {view: whole, page: 5, box: [0, 0, 1, 0.247], panel: Fig. 3a}
+      - {view: mouth, page: 7, box: [0, 0, 1, 0.463], panel: Fig. 5a}
+      - {view: mouth, page: 7, box: [0, 0.468, 1, 0.747], panel: Fig. 5b}
+      - {view: claws, page: 8, box: [0, 0, 0.5, 0.335], panel: Fig. 6a}
+      - {view: claws, page: 8, box: [0, 0.342, 0.5, 0.673], panel: Fig. 6c}
+  - taxon: Ramazzottius groenlandensis
+    article: PMC10680360
+    photos:
+      - {view: whole, page: 5, box: [0, 0, 0.497, 0.493], panel: Fig. 1A}
+      - {view: whole, page: 5, box: [0.503, 0, 1, 0.493], panel: Fig. 1B}
+      - {view: mouth, page: 7, box: [0.672, 0, 1, 0.33], panel: Fig. 4C}
+      - {view: mouth, page: 7, box: [0, 0.34, 0.329, 0.663], panel: Fig. 4D}
+      - {view: claws, page: 8, box: [0.337, 0.673, 0.665, 1], panel: Fig. 5H}
+      - {view: claws, page: 8, box: [0.672, 0.673, 1, 1], panel: Fig. 5I}
+      - {view: eggs, page: 10, box: [0, 0, 0.33, 0.495], panel: Fig. 6A}
+      - {view: eggs, page: 10, box: [0.336, 0, 0.664, 0.495], panel: Fig. 6B}
+  - taxon: Nebularmis auratus
+    article: PMC8040243
+    photos:
+      - {view: whole, page: 5, box: [0, 0, 1, 1], panel: Fig. 1}
+      - {view: whole, page: 6, box: [0, 0, 1, 0.595], panel: Fig. 2A}
+      - {view: claws, page: 6, box: [0, 0.607, 0.496, 1], panel: Fig. 2B}
+      - {view: claws, page: 6, box: [0.503, 0.607, 1, 1], panel: Fig. 2C}

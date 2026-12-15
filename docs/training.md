@@ -11,10 +11,10 @@ export PYTHONPATH=$PWD/src
 HRNet needs MMPose in the same environment; `mmcv` has no wheels for torch 2.5 and is built from source, see the comment in `requirements-train.txt`. Training times below are for an RTX 3060 Laptop GPU (6 GB) in the performance power mode; in a power saver mode the GPU runs several times slower.
 
 ## Dataset
-The dataset (270 annotated photos taken for this project, COCO keypoints and YOLO labels) is in the [v1.0.0 release](https://github.com/Mateusz-Grycmacher/Tardigrada/releases/tag/v1.0.0). From the repository root:
+The dataset (270 annotated photos taken for this project, COCO keypoints and YOLO labels) is in the [v1.0.0 release](https://github.com/Mateusz-Grycmacher/TarMass/releases/tag/v1.0.0). From the repository root:
 
 ```bash
-curl -L -o /tmp/dataset_270.zip https://github.com/Mateusz-Grycmacher/Tardigrada/releases/download/v1.0.0/dataset_270.zip
+curl -L -o /tmp/dataset_270.zip https://github.com/Mateusz-Grycmacher/TarMass/releases/download/v1.0.0/dataset_270.zip
 unzip /tmp/dataset_270.zip -d src/keypoints_detector/datasets
 ```
 
@@ -22,7 +22,7 @@ This gives `datasets/dataset_270/{images,labels,Tardigrada_270.json}`.
 
 The photos were taken by **Jakub Buda** and **Krzysztof Zawierucha**. The dataset (photos and annotations) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): it may be used, shared and adapted for any purpose, also commercially, with credit to the authors and a link to the license, e.g.:
 
-> Tardigrade stereomicroscope photos by Jakub Buda and Krzysztof Zawierucha, annotations from the TarMass project (https://github.com/Mateusz-Grycmacher/Tardigrada), CC BY 4.0.
+> Tardigrade stereomicroscope photos by Jakub Buda and Krzysztof Zawierucha, annotations from the TarMass project (https://github.com/Mateusz-Grycmacher/TarMass), CC BY 4.0.
 
 All models use the same split, stored in `src/keypoints_detector/splits/{train,val,test}.txt` (190 / 48 / 32 images). It was made with `python src/keypoints_detector/split_dataset.py`: photos of one series stay in one split, and val and test contain all three classes.
 

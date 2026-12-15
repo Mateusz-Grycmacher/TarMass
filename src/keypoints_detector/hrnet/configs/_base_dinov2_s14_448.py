@@ -1,4 +1,4 @@
-# DINOv2 ViT-S/14 + heatmap head (keypoints_detector/dinov2, docs/plans/dinov2_keypoints.md): the data, augmentation,
+# DINOv2 ViT-S/14 + heatmap head (keypoints_detector/dinov2): the data, augmentation,
 # evaluation and keypoint metadata of the HRNet models (_base_tardigrade_256.py), at a 448 x 448 crop (32 x 32 patches
 # of 14 px) with 128 x 128 heatmaps (3.5 px of the crop each, as 4 px for HRNet's 64 x 64 of 256).
 _base_ = ["./_base_tardigrade_256.py"]

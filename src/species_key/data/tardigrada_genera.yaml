@@ -1,0 +1,3134 @@
+# Multi-access key to tardigrade genera (stage 0: data and engine).
+# Each taxon lists the states it can show; a trait not listed for a taxon is unknown and does not exclude it.
+# The character states are facts taken from the sources below and written in our own words: no text, key couplets
+# or figures are copied. Check a result against the sources before relying on it.
+# Images of trait states (traits.<id>.images) are files in data/images with a credit and an open licence
+# (model.IMAGE_LICENCES); figures of articles that are not under an open licence are never added.
+name: Tardigrada, limnoterrestrial genera
+version: "0.6.0"
+scope: >-
+  Eutardigrada: 78 genera, from the key of Bingemer & Hohberg (2017) to the eutardigrades of European soils, the keys
+  of Pilato & Binda (2010) and articles on single genera; not Fujiscon, whose validity is disputed, and the marine
+  Halobiotus. Heterotardigrada of the land: 22 genera of Echiniscidae (not Emydium, a doubtful name from 1840) and
+  Oreella. Not the marine tardigrades. Ranks above the genus after WoRMS.
+
+sources:
+  - id: bingemer2017
+    citation: >-
+      Bingemer J., Hohberg K. (2017). An illustrated identification key to the eutardigrade species (Tardigrada,
+      Eutardigrada) presently known from European soils. Soil Organisms 89(3): 127-149.
+    url: https://www.soil-organisms.org/index.php/SO/article/view/74
+    licence: free access; articles before Soil Organisms 96(3) allow non-commercial, private and scientific use
+    use: character states of the genera (facts), paraphrased
+  - id: pilato2010
+    citation: >-
+      Pilato G., Binda M.G. (2010). Definition of families, subfamilies, genera and subgenera of the Eutardigrada,
+      and keys to their identification. Zootaxa 2404: 1-54. doi:10.11646/zootaxa.2404.1.1
+    url: https://www.gbif.org/dataset/8e9e99c9-423f-49ff-8556-b05ec9db04f2
+    licence: CC0 1.0 (taxonomic treatments extracted by Plazi; the article itself is not open)
+    use: keys to the genera of Milnesiidae, Eohypsibiidae, Calohypsibiidae and Macrobiotidae, claw types of
+      Murrayidae and Macrobiotidae (facts), paraphrased
+  - id: gasiorek2020
+    citation: >-
+      Gąsiorek P., Michalczyk Ł. (2020). Revised Cornechiniscus (Heterotardigrada) and new phylogenetic analyses
+      negate echiniscid subfamilies and tribes. Royal Society Open Science 7: 200581. doi:10.1098/rsos.200581
+    url: https://royalsocietypublishing.org/doi/10.1098/rsos.200581
+    licence: CC BY 4.0
+    use: characters of Echiniscidae (dorsal plates, cirri A, external and internal claws)
+  - id: gasiorek2020b
+    citation: >-
+      Gąsiorek P., Vončina K., Michalczyk Ł. (2020). Small is beautiful: the first phylogenetic analysis of
+      Bryodelphax Thulin, 1928 (Heterotardigrada, Echiniscidae). Zoosystematics and Evolution 96(1): 217-236.
+      doi:10.3897/zse.96.50821
+    url: https://zse.pensoft.net/article/50821/
+    licence: CC BY 4.0
+    use: characters of Echiniscidae (dorsal and ventral plates, cirri A, external and internal claws)
+  - id: marley2011
+    citation: >-
+      Marley N.J., McInnes S.J., Sands C.J. (2011). Phylum Tardigrada: A re-evaluation of the Parachela. Zootaxa 2819:
+      51-64.
+    url: https://doi.org/10.5281/zenodo.201757
+    licence: the article is not open; only facts are taken, from its treatment at Plazi
+    use: eggs and claws of Ramazzottiidae, cephalic papillae of Apochela
+  - id: trygvadottir2011
+    citation: >-
+      Trygvadóttir B.V., Kristensen R.M. (2011). Eohypsibiidae (Eutardigrada, Tardigrada) from the Faroe Islands with the
+      description of a new genus containing three new species. Zootaxa 2886: 39-62.
+    url: https://doi.org/10.5281/zenodo.277617
+    licence: the article is not open; only facts are taken, from its treatment at Plazi
+    use: eggs of Bertolanius
+  - id: stec2020
+    citation: >-
+      Stec D., Vecchi M., Maciejowski W., Michalczyk Ł. (2020). Resolving the systematics of Richtersiidae by multilocus
+      phylogeny and an integrative redescription of the nominal species for the genus Crenubiotus (Tardigrada). Scientific
+      Reports 10. doi:10.1038/s41598-020-75962-1
+    url: https://www.nature.com/articles/s41598-020-75962-1
+    licence: CC BY 4.0
+    use: placoids, pores and eggs of Adorybiotus, Richtersius and Murrayidae
+  - id: stec2021
+    citation: >-
+      Stec D., Vecchi M., Dudziak M., Bartels P.J., Calhim S., Michalczyk Ł. (2021). Integrative taxonomy resolves species
+      identities within the Macrobiotus pallarii complex (Eutardigrada: Macrobiotidae). Zoological Letters 7.
+      doi:10.1186/s40851-021-00176-w
+    url: https://doi.org/10.1186/s40851-021-00176-w
+    licence: CC BY 4.0
+    use: characters of Macrobiotus in its present, narrower sense
+  - id: massa2021
+    citation: >-
+      Massa E., Guidetti R., Cesari M., Rebecchi L., Jönsson K.I. (2021). Tardigrades of Kristianstads Vattenrike Biosphere
+      Reserve with description of four new species from Sweden. Scientific Reports 11. doi:10.1038/s41598-021-83627-w
+    url: https://www.nature.com/articles/s41598-021-83627-w
+    licence: CC BY 4.0
+    use: claws and pharyngeal tube of Itaquascon
+  - id: atherton2025
+    citation: >-
+      Atherton S., Hulterström J., Guidetti R., Jönsson K.I. (2025). Three new species of Mesobiotus (Eutardigrada:
+      Macrobiotidae) from Sweden with an updated phylogeny of the genus. Scientific Reports 15: 4535.
+      doi:10.1038/s41598-025-88063-8
+    url: https://www.nature.com/articles/s41598-025-88063-8
+    licence: CC BY 4.0
+    use: placoids, cuticle and eggs of Mesobiotus
+  - id: wargula2025
+    citation: >-
+      Warguła J., Dmuchowska W., Stec D., Kaczmarek Ł. (2025). Integrative taxonomy elucidates phylogenetic position of a
+      clawless African eutardigrade (Tardigrada) supporting the erection of a new genus. Scientific Reports 15: 34511.
+      doi:10.1038/s41598-025-17679-7
+    url: https://www.nature.com/articles/s41598-025-17679-7
+    licence: CC BY 4.0
+    use: mouth parts of Hexapodibiidae, placoids of Apodibius
+  - id: camarda2025
+    citation: >-
+      Camarda D., Pai C.-Y., Kristensen R.M., Stec D. (2025). Integrative description of a new freshwater tardigrade species,
+      Dactylobiotus taiwanensis (Tardigrada: Eutardigrada: Murrayidae), discovered through social media. Zoological Studies
+      64: 14. doi:10.6620/ZS.2025.64-14
+    url: https://zoolstud.sinica.edu.tw/Journals/64/64-14.pdf
+    licence: open access; only facts are taken
+    use: placoids and eggs of Dactylobiotus
+  - id: gasiorek2019
+    citation: >-
+      Gąsiorek P., Stec D., Morek W., Michalczyk Ł. (2019). Deceptive conservatism of claws: distinct phyletic
+      lineages concealed within Isohypsibioidea (Eutardigrada) revealed by molecular and morphological evidence.
+      Contributions to Zoology 88(1): 78-132. doi:10.1163/18759866-20191350
+    url: https://doi.org/10.1163/18759866-20191350
+    licence: CC BY 4.0
+    use: gibbosities, claws and mouth of the genera of Isohypsibioidea
+  - id: gasiorek2019b
+    citation: >-
+      Gąsiorek P., Morek W., Stec D., Michalczyk Ł. (2019). Untangling the Echiniscus Gordian knot: paraphyly of the
+      "arctomys group" (Heterotardigrada: Echiniscidae). Cladistics 35(6): 633-653. doi:10.1111/cla.12377
+    url: https://doi.org/10.1111/cla.12377
+    licence: the article is not open; only facts are taken, from its abstract
+    use: trunk appendages and sculpture of Barbaria, Claxtonia, Kristenseniscus, Nebularmis and Viridiscus
+  - id: gasiorek2018
+    citation: >-
+      Gąsiorek P., Suzuki A.C., Kristensen R.M., Lachowska-Cierlik D., Michalczyk Ł. (2018). Untangling the Echiniscus
+      Gordian knot: Stellariscus gen. nov. (Heterotardigrada: Echiniscidae) from Far East Asia. Invertebrate
+      Systematics 32(5): 1234-1247. doi:10.1071/IS18023
+    url: https://doi.org/10.1071/IS18023
+    licence: the article is not open; only facts are taken, from its abstract
+    use: eyes, sculpture, appendages and ventral plates of Stellariscus
+  - id: gasiorek2021
+    citation: >-
+      Gąsiorek P., Vončina K., Zając K., Michalczyk Ł. (2021). Phylogeography and morphological evolution of
+      Pseudechiniscus (Heterotardigrada: Echiniscidae). Scientific Reports 11: 7606. doi:10.1038/s41598-021-84910-6
+    url: https://doi.org/10.1038/s41598-021-84910-6
+    licence: CC BY 4.0
+    use: eyes, sculpture and appendages of Pseudechiniscus
+  - id: gasiorek2021b
+    citation: >-
+      Gąsiorek P., Vončina K., Kristensen R.M., Michalczyk Ł. (2021). High Mountain Echiniscid (Heterotardigrada) Fauna
+      of Taiwan. Zoological Studies 60: 70. doi:10.6620/ZS.2021.60-70
+    url: https://zoolstud.sinica.edu.tw/Journals/60/60-70.pdf
+    licence: open access; only facts are taken
+    use: eyes, plates and ventral side of Hypechiniscus and Nebularmis, subcephalic plates of Claxtonia
+  - id: gasiorek2024
+    citation: >-
+      Gąsiorek P., Michalczyk Ł. (2024). Novel integrative data for Indomalayan echiniscids (Heterotardigrada): new
+      species and old problems. Organisms Diversity & Evolution 25: 81-116. doi:10.1007/s13127-023-00628-5
+    url: https://doi.org/10.1007/s13127-023-00628-5
+    licence: CC BY 4.0
+    use: facets of the plates of Kristenseniscus
+  - id: momeni2023
+    citation: >-
+      Momeni S., Gąsiorek P., Loeffelholz J. et al. (2023). Green armoured tardigrades (Echiniscidae: Viridiscus),
+      including a new species from the Southern Nearctic, exemplify problems with tardigrade variability research.
+      Scientific Reports 13: 16329. doi:10.1038/s41598-023-40609-4
+    url: https://doi.org/10.1038/s41598-023-40609-4
+    licence: CC BY 4.0
+    use: colour, sculpture and appendages of Viridiscus, colour of other Echiniscidae
+  - id: claxton2011
+    citation: >-
+      Claxton S., Kristensen R.M. (2011). Echiniscidae. Australian Faunal Directory, Australian Biological Resources
+      Study.
+    url: https://biodiversity.org.au/afd/taxa/ECHINISCIDAE
+    licence: Commonwealth of Australia, all rights reserved; only facts are taken
+    use: mouth, buccal tube, cirri and pseudosegmental plates of the genera of Echiniscidae
+  - id: vecchi2023
+    citation: >-
+      Vecchi M., Tsvetkova A., Stec D., Ferrari C., Calhim S., Tumanov D. (2023). Expanding Acutuncus: Phylogenetics
+      and morphological analyses reveal a considerably wider distribution for this tardigrade genus. Molecular
+      Phylogenetics and Evolution 180: 107707. doi:10.1016/j.ympev.2023.107707
+    url: https://jyx.jyu.fi/jyx/Record/jyx_123456789_85396
+    licence: CC BY 4.0
+    use: claws, buccal tube, placoids and eggs of Acutuncus
+  - id: lisi2019
+    citation: >-
+      Lisi O., Daza A., Londoño R., Quiroga S., Pilato G. (2019). Meplitumen aluna gen. nov., sp. nov. an interesting
+      eutardigrade (Hypsibiidae, Itaquasconinae) from the Sierra Nevada de Santa Marta, Colombia. ZooKeys 865: 1-20.
+      doi:10.3897/zookeys.865.30705
+    url: https://doi.org/10.3897/zookeys.865.30705
+    licence: CC BY 4.0
+    use: characters of Meplitumen and the start of the spiral in the related genera
+  - id: stec2022
+    citation: >-
+      Stec D., Morek W. (2022). Reaching the Monophyly: Re-Evaluation of the Enigmatic Species Tenuibiotus hyperonyx
+      (Maucci, 1983) and the Genus Tenuibiotus (Eutardigrada). Animals 12(3): 404. doi:10.3390/ani12030404
+    url: https://doi.org/10.3390/ani12030404
+    licence: CC BY 4.0
+    use: claws, pores and placoids of Tenuibiotus
+  - id: guidetti2022
+    citation: >-
+      Guidetti R., Giovannini I., Del Papa V. et al. (2022). Phylogeny of the asexual lineage Murrayidae
+      (Macrobiotoidea, Eutardigrada) with the description of Paramurrayon gen. nov. and Paramurrayon meieri sp. nov.
+      Invertebrate Systematics 36(12): 1099-1117. doi:10.1071/IS22031
+    url: https://doi.org/10.1071/IS22031
+    licence: the article is not open; only facts are taken, from its abstract
+    use: epicuticular pillars of Paramurrayon and Murrayon
+  - id: dastych2011
+    citation: >-
+      Dastych H. (2011). Bergtrollus dzimbowski gen. n., sp. n., a remarkable new tardigrade genus and species from the
+      nival zone of the Lyngen Alps, Norway (Tardigrada: Milnesiidae). Entomologische Mitteilungen aus dem Zoologischen
+      Museum Hamburg 15(186): 335-359.
+    url: https://www.marinespecies.org/tardigrada/aphia.php?p=taxdetails&id=955591
+    licence: was free to read at the University of Hamburg; only facts are taken
+    use: snout, buccal tube and place of the stylet supports in Bergtrollus, Limmenius, Milnesioides and Milnesium
+  - id: dastych2019
+    citation: >-
+      Dastych H. (2019). Cryobiotus roswithae gen. n., sp. n., a new genus and species of glacier-dwelling tardigrades
+      from northern Norway (Tardigrada, Panarthropoda). Entomologie heute 31: 95-111.
+    url: https://www.zobodat.at/pdf/Entomologie-heute_31_0095-0111.pdf
+    licence: free to read; only facts are taken
+    use: colour, claws, mouth and placoids of Cryobiotus
+  - id: dastych1992
+    citation: >-
+      Dastych H. (1992). Paradiphascon manningi gen. n. sp. n., a new water-bear from South Africa, with the erecting of
+      a new subfamily Diphasconinae (Tardigrada). Mitteilungen aus dem Hamburgischen Zoologischen Museum und Institut
+      89: 125-139.
+    url: https://www.marinespecies.org/tardigrada/
+    licence: was free to read at the University of Hamburg; only facts are taken
+    use: pharyngeal tube, placoids and eggs of Paradiphascon
+  - id: gasiorek2024b
+    citation: >-
+      Gąsiorek P., Sørensen M.V., Lillemark M.R., Leerhøi F., Tøttrup A.P. (2024). Too rough to be a Hypsibius:
+      multipopulation survey accentuates the phylogenetic position and apomorphies of Hypsibius scabropygus (Eutardigrada: Hypsibiidae). Zoological Journal of the Linnean
+      Society 202(4): zlae160. doi:10.1093/zoolinnean/zlae160
+    url: https://doi.org/10.1093/zoolinnean/zlae160
+    licence: CC BY 4.0
+    use: colour, claws, apophyses of the buccal tube and eggs of Borealibius, Cryobiotus, Hypsibius, Acutuncus and
+      Notahypsibius (its table of genera)
+  - id: dey2023
+    citation: >-
+      Dey P.K., López-López A., Morek W., Michalczyk Ł. (2023). Tardigrade Augean stables - a challenging phylogeny and
+      taxonomy of the family Ramazzottiidae (Eutardigrada: Hypsibioidea). Zoological Journal of the Linnean Society
+      200(1): 95-110. doi:10.1093/zoolinnean/zlad161
+    url: https://doi.org/10.1093/zoolinnean/zlad161
+    licence: CC BY 4.0
+    use: colour and claws of Cryoconicus
+  - id: zawierucha2018
+    citation: >-
+      Zawierucha K., Stec D., Lachowska-Cierlik D., Takeuchi N., Li Z., Michalczyk Ł. (2018). High mitochondrial
+      diversity in a new water bear species (Tardigrada: Eutardigrada) from mountain glaciers in central Asia, with the
+      erection of a new genus Cryoconicus. Annales Zoologici 68(1): 179-201. doi:10.3161/00034541ANZ2018.68.1.007
+    url: https://doi.org/10.3161/00034541ANZ2018.68.1.007
+    licence: the article is not open; only facts are taken, from its abstract
+    use: colour of Cryoconicus
+  - id: zawierucha2023
+    citation: >-
+      Zawierucha K., Stec D., Dearden P.K., Shain D.H. (2023). Two new tardigrade genera from New Zealand's Southern Alp
+      glaciers display morphological stasis and parallel evolution. Molecular Phylogenetics and Evolution 178: 107634.
+      doi:10.1016/j.ympev.2022.107634
+    url: https://doi.org/10.1016/j.ympev.2022.107634
+    licence: CC BY-NC-ND 4.0; only facts are taken, from its abstract
+    use: colour, claws and placoids of Kopakaius, likeness of Kararehius to Adropion
+  - id: tumanov2023
+    citation: >-
+      Tumanov D.V., Tsvetkova A.Yu. (2023). Some have drops and some do not, but can we rely on that? Re-investigation of
+      Diphascon tenue (Tardigrada: Eutardigrada) with discussion of the phylogeny and taxonomy of the superfamily
+      Hypsibioidea. Zoosystematica Rossica 32(1): 50-74. doi:10.31610/zsr/2023.32.1.50
+    url: https://www.zin.ru/journals/zsr/content/2023/zr_2023_32_1_Tumanov.pdf
+    licence: free to read; only facts are taken
+    use: pharyngeal tube and its thickening in Kararehius, Kopakaius and Insulobius
+  - id: gasiorek2020c
+    citation: >-
+      Gąsiorek P., Michalczyk Ł. (2020). Phylogeny of Itaquasconinae in the light of the evolution of the flexible
+      pharyngeal tube in Tardigrada. Zoologica Scripta 49(4): 499-515. doi:10.1111/zsc.12424
+    url: https://doi.org/10.1111/zsc.12424
+    licence: the article is not open; only facts are taken, from its abstract
+    use: stylet supports of Insulobius
+  - id: kaczmarek2021
+    citation: >-
+      Kaczmarek Ł., Roszkowska M. (2021). Zealandiscus gen. nov., a new genus erected in the family Echiniscidae Thulin,
+      1928 (Heterotardigrada). Annales Zoologici 71(3): 651-659. doi:10.3161/00034541ANZ2021.71.3.004
+    url: https://doi.org/10.3161/00034541ANZ2021.71.3.004
+    licence: the article is not open; only facts are taken, from its abstract
+    use: plates of Zealandiscus
+  - id: plazi
+    citation: >-
+      Plazi (2026). Treatments of tardigrade species and genera, read through GBIF, e.g. Ramazzottius libycus, Richtersius
+      nicolai, Minibiotus claxtonae, Paramacrobiotus pius, Xerobiotus litus, Pilatobius, and the diagnoses of genera, e.g.
+      Oreella, Testechiniscus, Diploechiniscus, Cornechiniscus, Austeruseus, Bindius, Crenubiotus, Sisubiotus,
+      Microhypsibius, Discrepunguis.
+    url: https://plazi.org
+    licence: CC0 1.0 for the treatment datasets checked, CC BY 4.0 for the GBIF Backbone; only facts are taken
+    use: states shown by the described species of a genus, when no source gives them for the genus
+  - id: worms
+    citation: >-
+      Degma P., Guidetti R. (eds). World List of Tardigrada. World Register of Marine Species (WoRMS).
+    url: https://www.marinespecies.org/tardigrada/
+    licence: CC BY 4.0
+    use: accepted names and the ranks above the genus (lineage)
+
+  - id: gbif
+    citation: GBIF.org (2026). Numbers of occurrence records of the genera, read on 14 and 15 December 2026.
+    url: https://www.gbif.org/species/14
+    licence: free access; only the numbers are taken
+    use: records of each taxon (how often it is found), which orders the candidates
+
+# observation.cost: effort of seeing the trait (1: whole animal at low magnification ... 3: details of the
+# bucco-pharyngeal apparatus at 100x with oil immersion, phase contrast or DIC).
+# observation.views: the photos the trait can be seen on (model.VIEWS): the whole animal, a close-up of the claws, of the
+# mouth and pharynx, or of the eggs. The app asks only about the traits its photos can show.
+# help: what the structure is and what it is mixed up with, for people who do not know the term. General knowledge in our
+# own words, not yet checked by a taxonomist.
+traits:
+  dorsal_plates:
+    name: Dorsal armour plates
+    question: Is the back covered with distinct cuticular plates (armour)?
+    states:
+      present: dorsal cuticle divided into plates
+      absent: no dorsal plates (cuticle smooth or sculptured, but not divided into plates)
+    observation: {region: whole body, magnification: 10-40x, views: [whole], cost: 1}
+    help: >-
+      Plates are thicker fields of the cuticle with clear edges, across the back like the segments of an armour,
+      often dotted or with a net pattern. Folds of a soft skin are not plates: they have no edges and change with
+      the bending of the body. Armoured animals are often orange or red, but the colour alone proves nothing.
+  cephalic_cirri:
+    name: Cephalic cirri
+    question: Are there long lateral cirri (cirrus A) at the sides of the head?
+    states:
+      present: cirri A present at the sides of the head
+      absent: no cephalic cirri
+    observation: {region: head, magnification: 40x, views: [whole], cost: 1}
+    help: >-
+      Cirri are thin hairs standing out from the head; cirrus A is the long one on each side, near the border of the
+      head and the first plate. Armoured animals may have more hairs along the body. Focus on the outline of the
+      head; debris sticking to the animal can look like a hair.
+  claws:
+    name: Claws on the legs
+    question: Which legs carry claws?
+    states:
+      all_legs: claws on all four pairs of legs
+      legs_I_III: claws on legs I-III; none or only rudiments on legs IV
+      none: no claws on any leg (legs I-III may have minute forceps-like structures)
+    observation: {region: legs, magnification: 40x, views: [whole, claws], cost: 1.5}
+    help: >-
+      Look at the ends of the legs. The hind pair (IV) points backwards and is often partly hidden under the body.
+      Answer only about the legs you can see well: when the hind legs are hidden, tick 'all legs' and 'legs I III'
+      together.
+  claw_kind:
+    name: Kind of claws
+    question: Is each claw double (a primary and a secondary branch), or are the claws simple?
+    states:
+      double: double claws, each with a primary and a secondary branch
+      simple: simple claws without a secondary branch (spurs may be present)
+    observation: {region: legs, magnification: 40x, views: [whole, claws], cost: 1.5}
+    requires: {claws: [all_legs, legs_I_III]}
+    help: >-
+      A double claw has one base and two branches, like a fork; most legs then carry two such claws. Simple claws
+      are separate hooks, each attached to the leg on its own, usually four on a leg. From the side a second branch
+      can be hidden behind the first one, so compare several legs. Simple claws go together with plates on the back:
+      check both.
+  claw_symmetry:
+    name: Arrangement of the double claws
+    question: >-
+      Do the two double claws of a leg point the same way (asymmetric, 2121), or are they mirror images
+      (symmetric, 2112)?
+    states:
+      asymmetric: both branches of both claws point in the same direction (2121)
+      symmetric: the two primary and the two secondary branches point in opposite directions (2112)
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2}
+    requires: {claw_kind: [double]}
+    note: claws can fold or rotate in mounted specimens; check all legs
+    help: >-
+      Needs a leg seen from the front or the back, with both of its claws visible. Number the branches from one
+      side: primary (longer) is 1, secondary is 2. The patterns 2-1-2-1 and 1-2-1-2 are asymmetric, 2-1-1-2 and 1-2-2-1 are
+      symmetric. In Eohypsibiidae the inner claw can turn round, so that an asymmetric leg looks symmetric.
+  cephalic_papillae:
+    name: Cephalic and peribuccal papillae
+    question: Are there two cephalic papillae and six peribuccal papillae around the mouth?
+    states:
+      present: two cephalic and six peribuccal papillae
+      absent: no cephalic papillae
+    observation: {region: head, magnification: 40-100x, views: [whole, mouth], cost: 2}
+    help: >-
+      Papillae are small cones that stand out from the outline of the head: six in a ring around the mouth and one
+      on each side of the head. They differ from cirri, which are thin hairs, and from peribuccal papulae, which are
+      low bumps seen only at 100x. Answer 'absent' only when the outline of the head is sharp.
+  snout:
+    name: Protrusible snout
+    question: Is the mouth at the tip of a protrusible snout, with a long buccal tube?
+    states:
+      present: mouth on a protrusible snout, buccal tube long
+      absent: no snout, buccal tube shorter
+    observation: {region: head, magnification: 40x, views: [whole, mouth], cost: 1.5}
+    help: >-
+      The snout is a narrow cone at the front of the head that the animal can push out, with the mouth at its tip.
+      It can be pulled in on the photo, so 'absent' needs a relaxed, stretched animal.
+  claw_type:
+    name: Claw type
+    question: Which claw type do the legs have?
+    states:
+      milnesium: primary and secondary branch clearly separated; primary branch long and straight
+      isohypsibius: both claws of a leg similar; secondary branch at about a right angle to the basal section
+      hypsibius: claws of a leg very different; secondary branch in a continuous curve with the basal section
+      ramazzottius: >-
+        like Hypsibius; external claw with a long basal section and a very long, slender primary branch,
+        constricted between them; internal claw short and stout
+      mixibius: >-
+        the two claws of a leg of different types: the external one like Isohypsibius (secondary branch at a right angle),
+        the internal one like Hypsibius (branches in a continuous curve)
+      sarascon: like Ramazzottius (very long, slender primary branch) but without the constriction
+      macrobiotus: >-
+        claws similar, Y-shaped; branches joined in a long rigid common tract; basal section a thin flexible stem
+        and a poorly sclerotised part ending at a septum (hufelandi type)
+      tenuibiotus: >-
+        Y-shaped with a very long common tract; the short secondary branch leaves the primary one at almost a right angle
+      xerobiotus: Y-shaped like Macrobiotus, but evenly sclerotised, the basal section not divided, no septa
+      calcarobiotus: >-
+        branches similar; basal section a thin flexible stem and a wide part shaped like an upside-down triangle,
+        ending at a septum; basal spurs may be present
+      biserovus: Biserovus type (described in Pilato & Binda 2010, Fig. 20F; no description in our sources yet)
+      murrayon: basal section a trapezoidal lamina; branches joined only very shortly, at an acute angle (V-shaped)
+      dactylobiotus: >-
+        basal section a trapezoidal lamina; secondary branch clearly shorter, inserted near the base of the
+        primary branch, at about a right angle (L-shaped)
+      macroversum: >-
+        basal section a thin flexible stem and a weakly sclerotised distal part; branches joined shortly, at about
+        a right angle (L-shaped)
+      hexapodibius: claws similar; branches joined in a broad basal tract with a suture between them
+      eohypsibiidae: claws similar; basal section, secondary and primary branch in a row, separated by septa
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2}
+    requires: {claws: [all_legs, legs_I_III], claw_kind: [double]}
+    help: >-
+      Only for double claws; when you see separate single hooks, answer 'Kind of claws' and look for plates on the
+      back. Compare first the shape: Y (branches joined in a common stem), V (joined only at the base), L (the
+      second branch short, at a right angle), or two branches quite apart (Milnesium). Then see if the two claws of
+      a leg are alike or very different. A wide base at the leg is not a branch: what counts is the free end.
+      Easily mixed up: Hypsibius and Ramazzottius (both have one longer claw; in Ramazzottius its long branch is thin, nearly
+      straight and much longer than the hook beside it), Dactylobiotus, Eohypsibiidae and Isohypsibius (all with branches at
+      about a right angle). Tick all the types that fit when you are not sure.
+  secondary_branches:
+    name: Secondary branches of the claws
+    question: Are the secondary branches of the claws normally developed, or reduced?
+    states:
+      normal: normally developed on all legs
+      reduced: reduced to a small spur or absent on all legs
+      reduced_hind: reduced only on the hind legs (IV)
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2}
+    requires: {claw_kind: [double]}
+    help: >-
+      The secondary branch is the shorter one of a double claw. 'Reduced' means only a small spur is left. A branch
+      can be hidden behind the other one, so check several legs.
+  accessory_points:
+    name: Accessory points of the claws
+    question: Are the accessory points of the claws normal, or very long and joined to the primary branch by a flexible tract?
+    states:
+      normal: normally developed
+      very_long: very long, joined to the primary branch by a flexible tract
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2.5}
+    requires: {claw_type: [calcarobiotus]}
+    help: >-
+      Accessory points are two fine spines next to the tip of the primary branch. They are the smallest detail of
+      the claw and need a claw seen exactly from the side.
+  ventral_lamina:
+    name: Ventral lamina
+    question: Is the buccal tube strengthened by a ventral lamina?
+    states:
+      present: ventral lamina present (only a ventral apophysis for the stylet muscles, AISM asymmetrical)
+      absent: no ventral lamina
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    help: >-
+      The ventral lamina is a bar along the belly side of the buccal tube (the tube from the mouth to the pharynx).
+      It is seen on an animal lying on its side as an extra line below the front part of the tube, so the two sides
+      of the tube look different. Without it they look alike. From above it is easy to miss: choose 'Cannot see'
+      then.
+  pharyngeal_tube:
+    name: Flexible pharyngeal tube
+    question: Does the rigid buccal tube continue into a flexible pharyngeal tube with spiral thickening?
+    states:
+      present: flexible pharyngeal tube with spiral thickening after the rigid buccal tube
+      absent: only a rigid buccal tube
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 2.5}
+    help: >-
+      The tube from the mouth has a rigid part with smooth walls. In some genera a flexible part follows before the
+      pharynx, with a fine spiral like a spring or a hose; it is often bent. Follow the tube from the mouth to the
+      pharynx and look for the place where the spiral starts, behind the stylet supports.
+  buccal_dorsal_wall:
+    name: Dorsal wall of the buccal tube
+    question: Is the dorsal wall of the buccal tube smooth, or does it have a ridge or a hook?
+    states:
+      smooth: smooth, without ridge or hook
+      ridge: a dorsal ridge, no hook
+      hook: a dorsal hook (also on the anterior part of the ventral lamina)
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    requires: {pharyngeal_tube: [absent]}
+    help: >-
+      The dorsal wall is the side of the buccal tube towards the back. The ridge or hook is a small outgrowth at its
+      front end, seen only exactly from the side. Not seeing a hook is not the same as a smooth wall: answer
+      'smooth' only when this wall is sharp.
+  armature_ridges:
+    name: Transverse ridges of the buccal armature
+    question: >-
+      Is there one set of transverse ridges in the mouth cavity (dorsal and ventral together), or two sets, one behind
+      the other?
+    states:
+      single: one system of transverse ridges
+      double: two systems of transverse ridges
+    observation: {region: mouth, magnification: 100x oil, views: [mouth], cost: 3}
+    help: >-
+      The buccal armature are the teeth inside the mouth cavity. The ridges on the back side and on the belly side
+      together make ONE system; 'two' means two such sets, one behind the other.
+  macroplacoids:
+    name: Number of macroplacoids
+    question: How many macroplacoids are in one row of the pharynx, not counting the microplacoid?
+    states:
+      none: no placoids
+      one: one undivided placoid
+      two: two macroplacoids
+      three: three macroplacoids
+    observation: {region: pharynx, magnification: 40-100x, views: [mouth], cost: 2}
+    help: >-
+      Macroplacoids are hard rods inside the pharynx, the oval muscular bulb behind the mouth tube. They lie in
+      parallel rows, of which usually two are seen: count in ONE row only, from front to back. Do not count the
+      small dot at the end (microplacoid), nor the knobs or triangles at the very end of the mouth tube (apophyses),
+      in front of the first rod; they can be as large as the rods. One rod can have a narrowing in the middle and look like
+      two: count two rods only when there is a full gap between them. When in doubt, tick both numbers.
+  microplacoid:
+    name: Microplacoid
+    question: Is there a microplacoid behind the macroplacoids?
+    states:
+      present: microplacoid present
+      absent: no microplacoid
+    observation: {region: pharynx, magnification: 100x oil, views: [mouth], cost: 2.5}
+    requires: {macroplacoids: [two, three]}
+    help: >-
+      The microplacoid is a small dot or short rod behind the last macroplacoid of a row, much smaller than the
+      others. Answer 'absent' only when the end of the row is sharp.
+  microplacoid_position:
+    name: Position of the microplacoid
+    question: Is the microplacoid close to the last macroplacoid, or further than its own length from it?
+    states:
+      close: close to the last macroplacoid
+      far: further than its own length from the last macroplacoid
+    observation: {region: pharynx, magnification: 100x oil, views: [mouth], cost: 2.5}
+    requires: {microplacoid: [present]}
+    help: >-
+      Compare the gap between the last macroplacoid and the microplacoid with the length of the microplacoid.
+  drop_thickening:
+    name: Thickening between buccal and pharyngeal tube
+    question: Is there a cuticular thickening, often drop-shaped, between the buccal tube and the pharyngeal tube?
+    states:
+      present: thickening present
+      absent: no thickening
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    requires: {pharyngeal_tube: [present]}
+    help: >-
+      Look at the place where the rigid tube passes into the flexible one with the spiral. The thickening is a small
+      dark drop on the back side of the tube.
+  macroplacoid_row:
+    name: Row of macroplacoids
+    question: Are the macroplacoids in a straight or in a curved row?
+    states:
+      straight: straight row
+      curved: curved row
+    observation: {region: pharynx, magnification: 100x oil, views: [mouth], cost: 2.5}
+    requires: {macroplacoids: [two, three]}
+    help: >-
+      Look at one row of the rods in the pharynx: do they lie on a straight line or on an arc? Pressure of the cover
+      slip can bend the rows.
+  pharyngeal_tube_length:
+    name: Length of the pharyngeal tube
+    question: Is the pharyngeal tube longer than, about as long as, or shorter than the buccal tube?
+    states:
+      longer: clearly longer than the buccal tube
+      similar: about as long as the buccal tube
+      shorter: clearly shorter than the buccal tube
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    requires: {pharyngeal_tube: [present]}
+    help: >-
+      Compare the rigid part of the tube (from the mouth to the start of the spiral) with the flexible part (from
+      there to the pharynx). Measure along the bend, not straight across.
+  buccal_tube_length:
+    name: Buccal tube against the stylet muscle apophyses
+    question: Is the buccal tube barely longer than the apophyses for the stylet muscles (AISM), or clearly longer?
+    states:
+      barely_longer: barely longer than the AISM
+      clearly_longer: clearly longer than the AISM
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    requires: {pharyngeal_tube: [present]}
+    help: >-
+      The apophyses are the ridges or hooks on the front part of the buccal tube, to which the muscles of the
+      stylets attach. Compare how far they reach with the length of the rigid tube.
+  stylet_supports:
+    name: Stylet supports
+    question: Are there stylet supports (they can be slender and hard to see)?
+    states:
+      present: stylet supports present
+      absent: no stylet supports
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    help: >-
+      Stylets are the two needles beside the buccal tube. Their supports are thin arms that join the back end of
+      each stylet with the tube. They can be very thin, so 'absent' needs a sharp photo of the place where the
+      stylets end.
+  furca:
+    name: Stylet furca
+    question: Which shape has the stylet furca?
+    states:
+      typical: typically shaped, branches with thickened, swollen, rounded apices
+      not_swollen: branches with thickened but not swollen apices
+      insuetifurca: branches arched and converging backwards
+      milnesium: Milnesium type
+      astatumen: Astatumen type
+      eohypsibius: Eohypsibius type, branches with slightly swollen apices
+      mesocrista: Mesocrista type
+      platicrista: Platicrista type
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    help: >-
+      The furca is the fork at the back end of each stylet, the needle beside the buccal tube. The differences are
+      in the ends of its two arms. It is only a few micrometres long: without a sharp 100x photo choose 'Cannot
+      see'. 'Typical' ends look like the heads of matches. The types named only after a genus are not described in our
+      sources yet: do not choose them by the name.
+  peribuccal_lamellae:
+    name: Peribuccal lamellae
+    question: Is the mouth opening surrounded by peribuccal lamellae?
+    states:
+      present: peribuccal lamellae present
+      absent: no peribuccal lamellae
+    observation: {region: mouth, magnification: 100x oil, views: [mouth], cost: 2.5}
+    help: >-
+      Lamellae are thin flat plates in a ring around the mouth, like petals. From the side they look like fine lines
+      or a fringe at the edge of the mouth. Papulae, in contrast, are low rounded bumps. Answer 'absent' only when
+      the edge of the mouth is sharp.
+  peribuccal_papulae:
+    name: Peribuccal papulae
+    question: How many peribuccal papulae surround the mouth opening?
+    states:
+      none: no papulae
+      six: six papulae
+      ten: ten papulae
+    observation: {region: mouth, magnification: 100x oil, views: [mouth], cost: 2.5}
+    help: >-
+      Papulae are low rounded bumps in a ring around the mouth, best seen when the mouth faces you. Lamellae are
+      flat plates and papillae are cones that stand out from the outline of the head. Not seeing them is not 'none':
+      answer 'none' only when the edge of the mouth is sharp.
+  cuticular_pores:
+    name: Pores of the cuticle
+    question: Has the cuticle of the body or the legs small pores?
+    states:
+      present: round or oval pores scattered over the cuticle
+      absent: no pores
+    observation: {region: skin of the back or the legs, magnification: 100x oil, views: [claws], cost: 3}
+    help: >-
+      Pores are tiny bright or dark dots or ovals, 1 micrometre or so, scattered singly over the skin. Granulation, in
+      contrast, is a dense field of fine points, mostly on the legs. Very small pores are easy to miss: answer 'absent'
+      only when the surface of the skin is sharp on a 100x photo, otherwise choose 'Cannot see'.
+  buccal_tube_bend:
+    name: Posterior bend of the buccal tube
+    question: Is the buccal tube bent in its posterior part?
+    states:
+      present: posterior bend present
+      absent: straight buccal tube
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 2.5}
+    requires: {pharyngeal_tube: [absent]}
+    help: >-
+      Look at the last part of the rigid tube, just before the pharynx, on an animal seen from the side. A bend of
+      the head or of a flexible tube does not count. A tube crushed by the cover slip cannot be judged.
+  legs_IV_claws_modified:
+    name: Modified claws on legs IV
+    question: Are the claws of legs IV shaped differently from those of legs I-III?
+    states:
+      present: claws of legs IV modified
+      absent: claws of legs IV like those of legs I-III
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2}
+    requires: {claws: [all_legs]}
+    help: >-
+      Compare the claws of the hind legs with those of the other legs: shape and proportions of the branches. The
+      hind claws are often a little larger; that alone does not count.
+  eggs:
+    name: Eggs
+    question: Are the eggs laid freely with an ornamented shell, or smooth and laid in the exuvia (moulted cuticle)?
+    states:
+      free_ornamented: laid freely, shell with processes or ornamentation
+      smooth_in_exuvia: smooth, laid in the exuvia
+    observation: {region: eggs (when found with the animal), magnification: 40x, views: [eggs], cost: 2}
+    note: only when eggs are found together with the animals
+    help: >-
+      Free eggs lie next to the animals and have a shell with spikes, cones or a net. Smooth eggs lie inside an
+      empty skin (exuvia), often several together. Smooth round eggs still inside the body of a female do not tell
+      how they will be laid.
+
+  trunk_cirri:
+    name: Hairs or spines of the trunk
+    question: Apart from the cirri of the head, are there hairs or spines along the sides or on the back?
+    states:
+      none: no hairs or spines behind cirrus A
+      present: hairs or spines at the sides or on the back, behind cirrus A
+      single_dorsal: one single hair in the middle line of the back
+    observation: {region: whole body, magnification: 40x, views: [whole], cost: 1.5}
+    requires: {dorsal_plates: [present]}
+    help: >-
+      Cirrus A is the long hair at the border of the head and the first large plate. Look behind it, along the edges
+      of the plates, for further hairs, spines or teeth; they can be as long as the body or as short as a thorn. The
+      small spines on the legs and the teeth on the collar of the hind legs do not count. Hairs break off easily, so
+      check both sides.
+  armour_colour:
+    name: Colour of the armoured animal
+    question: Which colour has the living or fresh animal?
+    states:
+      orange_red: yellow, orange or red
+      green_dark: green, olive, brown or almost black
+      pale: white or colourless
+    observation: {region: whole body, magnification: 10-40x, views: [whole], cost: 1.5}
+    requires: {dorsal_plates: [present]}
+    note: colours are lost in mounted animals
+    help: >-
+      Judge only a living or freshly caught animal. On a slide the colours fade within days, and the food in the gut
+      can be green while the plates are not: look at the plates, not at the gut. When the photo shows a mounted animal
+      choose 'Cannot see'.
+  armour_eyes:
+    name: Eyes of the armoured animal
+    question: Which colour are the eye spots?
+    states:
+      red: red or dark red
+      black: black, often large and oval
+      none: no eye spots
+    observation: {region: head, magnification: 40x, views: [whole], cost: 2}
+    requires: {dorsal_plates: [present]}
+    note: eyes dissolve in mounted animals
+    help: >-
+      The eyes are two small spots in the head, one on each side. The red ones are loose grains of pigment; the black
+      ones are compact and stay sharp. Eyes dissolve in the mounting medium, so no eyes on a slide does not mean
+      'none': choose 'Cannot see' then.
+  armour_strength:
+    name: Edges of the dorsal plates
+    question: Are the plates of the back clearly outlined, or weak and hard to tell from the skin?
+    states:
+      distinct: thick plates with clear edges
+      weak: weak plates, poorly marked off from the skin
+    observation: {region: whole body, magnification: 40x, views: [whole], cost: 1.5}
+    requires: {dorsal_plates: [present]}
+    help: >-
+      In most armoured animals every plate has a sharp edge and a pattern. Weak plates look like slightly thicker
+      fields without a clear border. A plate out of focus also looks weak, so move the focus through the back.
+  pseudosegmental_plates:
+    name: Additional plates of the back (pseudosegmental)
+    question: Is there an additional transverse plate just before the last plate, and more of them further forward?
+    states:
+      none: no additional plates
+      one: one, only just before the last (terminal) plate
+      three: three, also behind the paired plates
+      four: four, one for every segment
+    observation: {region: back, magnification: 40-100x, views: [whole], cost: 2.5}
+    requires: {dorsal_plates: [present]}
+    help: >-
+      From the head: a plate on the head, a large shoulder plate, two pairs of large plates, and the last plate above
+      the hind legs. Small median plates lie between them in the middle line. A pseudosegmental plate is a further
+      band across the whole back, like the large plates but narrower. First look between the second pair and the last
+      plate. When you see such a band but cannot count the others, tick all the numbers that are possible.
+  terminal_plate_notches:
+    name: Notches of the last plate
+    question: Has the last plate of the back two notches at its hind edge?
+    states:
+      present: two notches (incisions) that run forward from the hind edge
+      absent: no notches
+    observation: {region: last plate of the back, magnification: 40-100x, views: [whole], cost: 2.5}
+    requires: {dorsal_plates: [present]}
+    help: >-
+      The last plate covers the rump above the hind legs. The notches are two short cuts, one on each side, from its
+      hind edge forward; they divide the edge into three flaps. Ridges or folds on the plate are not notches.
+  third_median_plate:
+    name: Third median plate
+    question: Is the small median plate in front of the last plate whole, or divided across?
+    states:
+      undivided: in one piece
+      divided: divided by transverse lines
+    observation: {region: back, magnification: 100x, views: [whole], cost: 3}
+    requires: {dorsal_plates: [present], pseudosegmental_plates: [none]}
+    help: >-
+      The median plates are the small plates in the middle line between the large ones; the third is the last of them,
+      behind the second pair of large plates. See if a line runs across it.
+  plate_sculpture:
+    name: Pattern of the dorsal plates
+    question: Which pattern do the plates of the back have?
+    states:
+      polygons: large polygonal fields or dark polygonal dots
+      polygons_and_grains: polygonal net with a second layer of white grains
+      stars: dots with rays, like small stars
+      pillars: dense fine dots, joined in places by thin lines
+      pores_and_dots: dark dots together with bright pores
+      faint_net: faint net or widely spaced grains joined by lines
+      subplates: plates divided by ridges into many smaller facets
+      small_grains: dense, small, flat grains
+      knobs_and_grains: a few large half-round knobs with very tiny grains between them
+    observation: {region: plates of the back, magnification: 100x oil, views: [whole, claws], cost: 3}
+    requires: {dorsal_plates: [present]}
+    help: >-
+      Focus on the surface of one large plate. The pattern is made of dots (small pillars inside the cuticle), pores
+      (bright holes) and nets. It changes with the focus, so compare a few heights. The differences are small and need
+      a sharp photo at 100x: tick all that fit, or choose 'Cannot see'. Echiniscus has species with several different
+      patterns, so a pattern alone never excludes it.
+  ventral_plates:
+    name: Plates of the belly
+    question: Are there plates also on the belly?
+    states:
+      rows: several rows of plates along the belly
+      few: only a few weak plates, behind the mouth or at the genital opening
+      none: no plates on the belly
+    observation: {region: belly, magnification: 40-100x, views: [whole], cost: 2.5}
+    requires: {dorsal_plates: [present]}
+    help: >-
+      Look at an animal lying on its back, or focus through to the belly side. Plates of the belly are weaker than
+      those of the back. Take care not to mistake the plates of the back, seen through the animal, for them.
+  cirrus_a_shape:
+    name: Shape of cirrus A
+    question: Is cirrus A a thin hair or a thick horn?
+    states:
+      hair: a thin, flexible hair
+      horn: a thick, stiff cone like a horn
+    observation: {region: head, magnification: 40x, views: [whole, mouth], cost: 1.5}
+    requires: {cephalic_cirri: [present]}
+    help: >-
+      Cirrus A is the longest appendage at each side of the head. Usually it is a hair that narrows evenly and bends.
+      A horn is short, thick at the base and stiff.
+  buccal_cirri:
+    name: Small cirri around the mouth
+    question: Are there short cirri around the mouth, in front of the long cirrus A?
+    states:
+      present: two pairs of short cirri near the mouth
+      absent: no cirri near the mouth, only cirrus A
+    observation: {region: head, magnification: 40-100x, views: [whole, mouth], cost: 2}
+    requires: {dorsal_plates: [present]}
+    help: >-
+      Most armoured animals have two pairs of short, stiff hairs at the front of the head, with a papilla between
+      them. Look at the front edge of the head. They are short and can lie against the head: answer 'absent' only when
+      this edge is sharp.
+  mouth_position:
+    name: Position of the mouth
+    question: Is the mouth at the front end of the head, or on its belly side?
+    states:
+      terminal: at the front end
+      ventral: on the belly side, behind the front edge
+    observation: {region: head, magnification: 40-100x, views: [mouth], cost: 2.5}
+    requires: {dorsal_plates: [present]}
+    help: >-
+      Seen from the side, the buccal tube runs either straight to the front tip of the head or down to the belly side.
+      From above, the mouth of the second kind is hidden under the head.
+  buccal_tube_end:
+    name: Hind end of the buccal tube in armoured animals
+    question: Is the buccal tube rigid to its end, or does it have a thin flexible part before the pharynx?
+    states:
+      rigid: rigid to its end
+      flexible: with a thin flexible part before the pharynx
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    requires: {dorsal_plates: [present]}
+    help: >-
+      Follow the tube from the mouth to the round pharynx. A flexible part has thinner walls and often bends. The
+      plates cover the tube, so focus through them to it.
+  gibbosities:
+    name: Humps of the back
+    question: Are there regular humps on the back of the animal without plates?
+    states:
+      none: no humps (the skin can be smooth or finely sculptured)
+      small_pointed: small, low, pointed humps
+      large_rounded: large, rounded humps
+    observation: {region: back, magnification: 40x, views: [whole], cost: 2}
+    requires: {dorsal_plates: [absent]}
+    help: >-
+      Humps (gibbosities) stand in transverse rows over the back and are seen best at the outline of an animal lying
+      on its side. Folds of a contracted animal are irregular and do not count, nor do the fine grains of the skin.
+  claw_branches:
+    name: Branches of the Isohypsibius type claws
+    question: Is the secondary branch clearly shorter than the primary one, or of a similar height?
+    states:
+      shorter: secondary branch clearly shorter
+      similar: both branches of a similar height, the common base long
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2.5}
+    requires: {claw_type: [isohypsibius]}
+    help: >-
+      Compare the heights of the two branches of one claw, from the base of the claw to each tip. Use a claw lying
+      flat, seen from the side.
+  external_claw:
+    name: External claw against the internal one
+    question: Are the two claws of a leg similar in size, or is the external one much longer?
+    states:
+      similar: similar in size
+      twice_longer: external claw at least two times longer and very thin
+      long_branch: only the primary branch of the external claw is extremely long
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2.5}
+    requires: {claw_type: [isohypsibius]}
+    help: >-
+      The external claw is the one on the outer side of the leg; on the hind legs it is the posterior one. Measure
+      both claws from their base to the tip of the longer branch.
+  aism_ridges:
+    name: Long ridges on the buccal tube
+    question: Do ridges run along the buccal tube from its front almost to the stylet supports?
+    states:
+      present: long ridges that reach almost to the stylet supports
+      absent: only short crests or hooks at the front of the tube
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    requires: {pharyngeal_tube: [absent]}
+    help: >-
+      The muscles of the stylets attach to small outgrowths of the buccal tube (apophyses, AISM), on its back and
+      belly side. They are normally short hooks or crests near the mouth. Look at an animal lying on its side.
+  spiral_start:
+    name: Start of the spiral in the tube
+    question: Does the spiral thickening of the tube start already in front of the stylet supports?
+    states:
+      before_supports: the spiral starts in front of the place of the stylet supports
+      after_supports: the spiral starts only behind the stylet supports
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    requires: {pharyngeal_tube: [present]}
+    help: >-
+      Find the place where the thin arms of the stylets (stylet supports) join the tube, then see on which side of it
+      the fine spiral of the tube begins.
+  epicuticular_pillars:
+    name: Dots of the skin in Murrayidae
+    question: Are the fine dots of the skin large and easy to see, or very small?
+    states:
+      large: large, evident dots
+      small: very small dots
+    observation: {region: skin of the back, magnification: 100x oil, views: [whole, claws], cost: 3}
+    requires: {claw_type: [murrayon]}
+    help: >-
+      The skin of Murrayidae has tiny pillars that look like dots from above. They are not pores: pillars look dark in
+      one focus and bright in another.
+  dark_body:
+    name: Dark body
+    question: Is the body of the animal without plates very dark, so that the organs inside are hardly visible?
+    states:
+      present: black or very dark brown
+      absent: colourless, white or lightly coloured
+    observation: {region: whole animal, magnification: 40x, views: [whole], cost: 1}
+    requires: {dorsal_plates: [absent]}
+    help: >-
+      Judge a living or fresh animal in bright light. A full gut alone can look dark green or brown: it is a band in the
+      middle of the body, while a dark animal is coloured up to its edges. Very dark animals live mostly on glaciers.
+      The colour can fade on a slide.
+  stylet_support_place:
+    name: Place of the stylet supports
+    question: Where along the buccal tube do the stylet supports join it?
+    states:
+      middle: a little behind the middle, at about 60 % of the length of the tube
+      far_back: near the end, at about 80 % of the length of the tube
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 2.5}
+    requires: {cephalic_papillae: [present]}
+    help: >-
+      The stylet supports are thin arms that join the stylets to the tube. Measure the tube from the mouth to the
+      pharynx, then from the mouth to the place where the arms touch it, and divide the second length by the first.
+  apophysis_knob:
+    name: Knobs at the front of the buccal tube
+    question: Do the small crests at the front of the buccal tube end in a large, rounded knob that sticks out?
+    states:
+      present: a large rounded or two-lobed knob, bent away from the tube
+      absent: ordinary hooks or crests without a knob
+    observation: {region: bucco-pharyngeal apparatus, magnification: 100x oil, views: [mouth], cost: 3}
+    requires: {pharyngeal_tube: [absent]}
+    help: >-
+      The crests (apophyses for the muscles of the stylets, AISM) are on the back and belly side of the tube, just
+      behind the mouth. Look at an animal lying on its side.
+  claw_bases:
+    name: Edge of the claw bases
+    question: Is the lower edge of the claw bases straight, or does it have a deep notch?
+    states:
+      straight: straight or evenly rounded
+      notched: concave, with a deep rounded notch
+    observation: {region: legs, magnification: 100x oil, views: [claws], cost: 2.5}
+    requires: {claw_kind: [double]}
+    help: >-
+      The base is the part of the claw that sits in the leg. Focus on the external claws, whose bases are larger.
+  lamellae_number:
+    name: Number of peribuccal lamellae
+    question: Are there only a few wide lamellae around the mouth, or about thirty narrow ones?
+    states:
+      few: six to twelve
+      thirty: about thirty
+    observation: {region: mouth opening, magnification: 100x oil, views: [mouth], cost: 3}
+    requires: {peribuccal_lamellae: [present]}
+    help: >-
+      The lamellae are thin flaps that stand around the mouth opening like a ring. Count them on an animal that faces
+      the camera, or count those of one side and double the number.
+
+# records: occurrences of the taxon in GBIF. They only order the candidates (engine._prior).
+# lineage: the ranks above the taxon, after WoRMS (checked with python -m species_key.check_worms).
+taxa:
+  # --- Echiniscoidea: Oreellidae and Echiniscidae
+  oreella:
+    name: Oreella
+    rank: genus
+    records: 31
+    lineage: {class: Heterotardigrada, order: Echiniscoidea, family: Oreellidae}
+    sources: [plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      stylet_supports: present
+      eggs: free_ornamented
+  echiniscus:
+    name: Echiniscus
+    rank: genus
+    records: 6655
+    lineage: &echiniscidae {class: Heterotardigrada, order: Echiniscoidea, family: Echiniscidae}
+    sources: [gasiorek2020, claxton2011, gasiorek2019b, momeni2023, plazi, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      trunk_cirri: [present, none]
+      armour_colour: orange_red
+      armour_eyes: red
+      armour_strength: distinct
+      pseudosegmental_plates: none
+      terminal_plate_notches: present
+      ventral_plates: [few, none]
+      buccal_tube_end: rigid
+  testechiniscus:
+    name: Testechiniscus
+    rank: genus
+    records: 360
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, plazi, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      trunk_cirri: present
+      armour_eyes: black
+      armour_strength: distinct
+      pseudosegmental_plates: none
+      terminal_plate_notches: present
+      plate_sculpture: polygons
+      ventral_plates: rows
+      buccal_tube_end: rigid
+      stylet_supports: present
+  diploechiniscus:
+    name: Diploechiniscus
+    rank: genus
+    records: 535
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, plazi, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      trunk_cirri: present
+      armour_eyes: black
+      armour_strength: distinct
+      pseudosegmental_plates: none
+      terminal_plate_notches: present
+      plate_sculpture: polygons_and_grains
+      ventral_plates: few
+      buccal_tube_end: rigid
+      stylet_supports: present
+  barbaria:
+    name: Barbaria
+    rank: genus
+    records: 155
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, gasiorek2019b, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      plate_sculpture: pores_and_dots
+      trunk_cirri: none
+      pseudosegmental_plates: none
+      buccal_tube_end: rigid
+  claxtonia:
+    name: Claxtonia
+    rank: genus
+    records: 345
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, gasiorek2019b, gasiorek2021b, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      plate_sculpture: polygons
+      ventral_plates: few
+      trunk_cirri: none
+      pseudosegmental_plates: none
+      buccal_tube_end: rigid
+  kristenseniscus:
+    name: Kristenseniscus
+    rank: genus
+    records: 115
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, gasiorek2019b, gasiorek2024, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      plate_sculpture: subplates
+      trunk_cirri: none
+      pseudosegmental_plates: none
+      buccal_tube_end: rigid
+  nebularmis:
+    name: Nebularmis
+    rank: genus
+    records: 88
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, gasiorek2019b, gasiorek2021b, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      armour_colour: orange_red
+      armour_eyes: red
+      plate_sculpture: faint_net
+      terminal_plate_notches: present
+      ventral_plates: few
+      trunk_cirri: none
+      pseudosegmental_plates: none
+      buccal_tube_end: rigid
+  viridiscus:
+    name: Viridiscus
+    rank: genus
+    records: 228
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, gasiorek2019b, momeni2023, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      armour_colour: green_dark
+      plate_sculpture: small_grains
+      terminal_plate_notches: present
+      trunk_cirri: none
+      pseudosegmental_plates: none
+      buccal_tube_end: rigid
+  stellariscus:
+    name: Stellariscus
+    rank: genus
+    records: 4
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, gasiorek2018, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      armour_eyes: black
+      plate_sculpture: stars
+      ventral_plates: [rows, few]
+      trunk_cirri: none
+      pseudosegmental_plates: none
+      buccal_tube_end: rigid
+  hypechiniscus:
+    name: Hypechiniscus
+    rank: genus
+    records: 128
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, gasiorek2021b, plazi, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      trunk_cirri: [none, single_dorsal]
+      armour_eyes: black
+      armour_strength: weak
+      pseudosegmental_plates: none
+      terminal_plate_notches: present
+      third_median_plate: undivided
+      plate_sculpture: pillars
+      ventral_plates: none
+      buccal_tube_end: rigid
+  bryodelphax:
+    name: Bryodelphax
+    rank: genus
+    records: 348
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, gasiorek2020b, plazi, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      trunk_cirri: none
+      armour_eyes: [red, none]
+      armour_strength: distinct
+      pseudosegmental_plates: none
+      terminal_plate_notches: absent
+      third_median_plate: undivided
+      ventral_plates: [rows, none]
+      buccal_tube_end: rigid
+  bryochoerus:
+    name: Bryochoerus
+    rank: genus
+    records: 23
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, gasiorek2020b, plazi, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      trunk_cirri: none
+      armour_strength: distinct
+      pseudosegmental_plates: none
+      terminal_plate_notches: absent
+      third_median_plate: divided
+      ventral_plates: none
+      buccal_tube_end: rigid
+  parechiniscus:
+    name: Parechiniscus
+    rank: genus
+    records: 42
+    lineage: *echiniscidae
+    note: >-
+      few traits are known to the key: weak armour, eyes not black
+    sources: [gasiorek2020, claxton2011, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      armour_eyes: [red, none]
+      armour_strength: weak
+      pseudosegmental_plates: none
+  novechiniscus:
+    name: Novechiniscus
+    rank: genus
+    records: 49
+    lineage: *echiniscidae
+    note: >-
+      few traits are known to the key: weak armour, flexible end of the buccal tube
+    sources: [gasiorek2020, claxton2011, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      armour_strength: weak
+      buccal_tube_end: flexible
+  pseudechiniscus:
+    name: Pseudechiniscus
+    rank: genus
+    records: 2942
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, gasiorek2021, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      trunk_cirri: none
+      armour_eyes: black
+      armour_strength: distinct
+      pseudosegmental_plates: one
+      plate_sculpture: pillars
+      buccal_tube_end: rigid
+  antechiniscus:
+    name: Antechiniscus
+    rank: genus
+    records: 39
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      armour_strength: distinct
+      pseudosegmental_plates: three
+      buccal_tube_end: [rigid, flexible]
+      ventral_plates: [few, none]
+  acanthechiniscus:
+    name: Acanthechiniscus
+    rank: genus
+    records: 172
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, plazi, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      trunk_cirri: present
+      armour_eyes: black
+      armour_strength: distinct
+      pseudosegmental_plates: one
+      ventral_plates: none
+      buccal_tube_end: rigid
+  cornechiniscus:
+    name: Cornechiniscus
+    rank: genus
+    records: 239
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, plazi, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: horn
+      buccal_cirri: present
+      mouth_position: ventral
+      trunk_cirri: [none, present]
+      armour_eyes: black
+      armour_strength: distinct
+      pseudosegmental_plates: [one, four]
+      ventral_plates: none
+      buccal_tube_end: flexible
+  proechiniscus:
+    name: Proechiniscus
+    rank: genus
+    records: 34
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      trunk_cirri: present
+      armour_eyes: black
+      armour_strength: distinct
+      pseudosegmental_plates: three
+      ventral_plates: none
+      buccal_tube_end: flexible
+  multipseudechiniscus:
+    name: Multipseudechiniscus
+    rank: genus
+    records: 36
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: present
+      mouth_position: terminal
+      trunk_cirri: present
+      armour_eyes: black
+      armour_strength: distinct
+      pseudosegmental_plates: four
+      ventral_plates: none
+      buccal_tube_end: flexible
+  mopsechiniscus:
+    name: Mopsechiniscus
+    rank: genus
+    records: 83
+    lineage: *echiniscidae
+    sources: [gasiorek2020, claxton2011, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      cirrus_a_shape: hair
+      buccal_cirri: absent
+      mouth_position: ventral
+      armour_strength: distinct
+      pseudosegmental_plates: one
+      buccal_tube_end: flexible
+
+  # --- Apochela: Milnesiidae
+  milnesium:
+    name: Milnesium
+    rank: genus
+    records: 4076
+    lineage: &milnesiidae {class: Eutardigrada, order: Apochela, family: Milnesiidae}
+    sources: [bingemer2017, pilato2010, dastych2011, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      cephalic_papillae: present
+      snout: absent
+      claw_type: milnesium
+      pharyngeal_tube: absent
+      macroplacoids: none
+      ventral_lamina: absent
+      stylet_supports: present
+      furca: milnesium
+      peribuccal_lamellae: present
+      peribuccal_papulae: none
+      eggs: smooth_in_exuvia
+      secondary_branches: normal
+      stylet_support_place: middle
+  limmenius:
+    name: Limmenius
+    rank: genus
+    records: 8
+    lineage: *milnesiidae
+    sources: [pilato2010, marley2011, dastych2011, worms]
+    traits:
+      cephalic_papillae: present
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      pharyngeal_tube: present
+      ventral_lamina: absent
+      peribuccal_lamellae: present
+      snout: present
+      stylet_support_place: middle
+  milnesioides:
+    name: Milnesioides
+    rank: genus
+    records: 12
+    lineage: *milnesiidae
+    sources: [pilato2010, marley2011, dastych2011, worms]
+    traits:
+      cephalic_papillae: present
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      snout: present
+      pharyngeal_tube: absent
+      ventral_lamina: absent
+      peribuccal_lamellae: present
+      stylet_support_place: far_back
+
+  # --- Parachela: Eohypsibiidae
+  eohypsibius:
+    name: Eohypsibius
+    rank: genus
+    records: 17
+    lineage: &eohypsibiidae {class: Eutardigrada, order: Parachela, superfamily: Eohypsibioidea, family: Eohypsibiidae}
+    sources: [bingemer2017, pilato2010, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: eohypsibiidae
+      pharyngeal_tube: present
+      macroplacoids: [two, three]
+      drop_thickening: absent
+      pharyngeal_tube_length: shorter
+      ventral_lamina: absent
+      furca: eohypsibius
+      peribuccal_lamellae: present
+      secondary_branches: normal
+  bertolanius:
+    name: Bertolanius
+    rank: genus
+    records: 264
+    lineage: *eohypsibiidae
+    sources: [pilato2010, trygvadottir2011, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: eohypsibiidae
+      pharyngeal_tube: absent
+      ventral_lamina: absent
+      furca: typical
+      peribuccal_lamellae: present
+      peribuccal_papulae: none
+      eggs: free_ornamented
+      secondary_branches: normal
+
+  # --- Hypsibioidea
+  diphascon:
+    name: Diphascon
+    rank: genus
+    records: 2129
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Diphasconinae}
+    sources: [bingemer2017, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: hypsibius
+      pharyngeal_tube: present
+      macroplacoids: three
+      microplacoid: [present, absent]
+      macroplacoid_row: straight
+      drop_thickening: present
+      pharyngeal_tube_length: longer
+      ventral_lamina: absent
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: absent
+      peribuccal_papulae: none
+      eggs: smooth_in_exuvia
+      secondary_branches: normal
+  hypsibius:
+    name: Hypsibius
+    rank: genus
+    records: 2619
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Hypsibiinae}
+    sources: [bingemer2017, plazi, gasiorek2024b, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: hypsibius
+      pharyngeal_tube: absent
+      macroplacoids: [two, three]
+      microplacoid: [present, absent]
+      ventral_lamina: absent
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: absent
+      peribuccal_papulae: none
+      eggs: smooth_in_exuvia
+      secondary_branches: normal
+      aism_ridges: absent
+      dark_body: absent
+      apophysis_knob: absent
+  adropion:
+    name: Adropion
+    rank: genus
+    records: 503
+    lineage: &itaquasconinae {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Itaquasconinae}
+    sources: [bingemer2017, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: hypsibius
+      pharyngeal_tube: present
+      macroplacoids: [two, three]
+      microplacoid: [present, absent]
+      drop_thickening: absent
+      pharyngeal_tube_length: longer
+      ventral_lamina: absent
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: absent
+      peribuccal_papulae: none
+      eggs: smooth_in_exuvia
+      secondary_branches: normal
+  astatumen:
+    name: Astatumen
+    rank: genus
+    records: 80
+    lineage: *itaquasconinae
+    sources: [bingemer2017, lisi2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: hypsibius
+      pharyngeal_tube: present
+      macroplacoids: [none, one]
+      drop_thickening: absent
+      pharyngeal_tube_length: longer
+      buccal_tube_length: barely_longer
+      ventral_lamina: absent
+      stylet_supports: absent
+      furca: astatumen
+      peribuccal_lamellae: absent
+      eggs: smooth_in_exuvia
+      secondary_branches: normal
+      spiral_start: before_supports
+  itaquascon:
+    name: Itaquascon
+    rank: genus
+    records: 89
+    lineage: *itaquasconinae
+    sources: [bingemer2017, massa2021, plazi, lisi2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      cephalic_papillae: absent
+      pharyngeal_tube: present
+      macroplacoids: [none, one]
+      buccal_tube_length: clearly_longer
+      stylet_supports: present
+      claw_type: hypsibius
+      ventral_lamina: absent
+      peribuccal_lamellae: absent
+      peribuccal_papulae: none
+      drop_thickening: absent
+      secondary_branches: normal
+      spiral_start: after_supports
+  mesocrista:
+    name: Mesocrista
+    rank: genus
+    records: 121
+    lineage: *itaquasconinae
+    sources: [bingemer2017, lisi2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: hypsibius
+      pharyngeal_tube: present
+      macroplacoids: [two, three]
+      microplacoid: present
+      drop_thickening: absent
+      pharyngeal_tube_length: similar
+      furca: mesocrista
+      secondary_branches: normal
+      spiral_start: after_supports
+  platicrista:
+    name: Platicrista
+    rank: genus
+    records: 199
+    lineage: *itaquasconinae
+    sources: [bingemer2017, lisi2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: hypsibius
+      pharyngeal_tube: present
+      macroplacoids: [two, three]
+      microplacoid: absent
+      drop_thickening: absent
+      pharyngeal_tube_length: similar
+      furca: platicrista
+      secondary_branches: normal
+      spiral_start: after_supports
+  sarascon:
+    name: Sarascon
+    rank: genus
+    records: 0
+    lineage: *itaquasconinae
+    sources: [bingemer2017, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: sarascon
+      pharyngeal_tube: absent
+      secondary_branches: normal
+  pilatobius:
+    name: Pilatobius
+    rank: genus
+    records: 981
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Pilatobiinae}
+    sources: [bingemer2017, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      cephalic_papillae: absent
+      pharyngeal_tube: present
+      macroplacoids: two
+      macroplacoid_row: curved
+      drop_thickening: present
+      claw_symmetry: asymmetric
+      claw_type: hypsibius
+      microplacoid: absent
+      secondary_branches: normal
+  ramazzottius:
+    name: Ramazzottius
+    rank: genus
+    records: 1066
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Ramazzottiidae}
+    sources: [bingemer2017, pilato2010, marley2011, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: ramazzottius
+      pharyngeal_tube: absent
+      macroplacoids: two
+      microplacoid: absent
+      ventral_lamina: absent
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: absent
+      peribuccal_papulae: none
+      buccal_tube_bend: [present, absent]
+      eggs: free_ornamented
+      secondary_branches: normal
+      aism_ridges: absent
+  calohypsibius:
+    name: Calohypsibius
+    rank: genus
+    records: 145
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Calohypsibiidae}
+    sources: [pilato2010, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      pharyngeal_tube: absent
+      ventral_lamina: absent
+      peribuccal_lamellae: absent
+      peribuccal_papulae: six
+
+  # --- Isohypsibioidea
+  hexapodibius:
+    name: Hexapodibius
+    rank: genus
+    records: 20
+    lineage: &hexapodibiidae {class: Eutardigrada, order: Parachela, superfamily: Isohypsibioidea, family: Hexapodibiidae}
+    sources: [bingemer2017, pilato2010, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: legs_I_III
+      claw_kind: double
+      claw_symmetry: asymmetric
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_type: hexapodibius
+      pharyngeal_tube: absent
+      macroplacoids: [two, three]
+      microplacoid: absent
+      ventral_lamina: present
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: absent
+      peribuccal_papulae: six
+      eggs: smooth_in_exuvia
+  parhexapodibius:
+    name: Parhexapodibius
+    rank: genus
+    records: 4
+    lineage: *hexapodibiidae
+    sources: [bingemer2017, pilato2010, wargula2025, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      secondary_branches: [normal, reduced_hind]
+      cephalic_papillae: absent
+      claw_type: hexapodibius
+      pharyngeal_tube: absent
+      ventral_lamina: present
+      furca: typical
+      peribuccal_lamellae: absent
+      peribuccal_papulae: six
+  haplomacrobiotus:
+    name: Haplomacrobiotus
+    rank: genus
+    records: 66
+    lineage: *hexapodibiidae
+    sources: [pilato2010, wargula2025, gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: reduced
+      cephalic_papillae: absent
+      pharyngeal_tube: absent
+      ventral_lamina: present
+      furca: typical
+      peribuccal_lamellae: [present, absent]
+      peribuccal_papulae: six
+  haplohexapodibius:
+    name: Haplohexapodibius
+    rank: genus
+    records: 0
+    lineage: *hexapodibiidae
+    sources: [pilato2010, wargula2025, gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: legs_I_III
+      claw_kind: simple
+      cephalic_papillae: absent
+      pharyngeal_tube: absent
+      ventral_lamina: present
+      furca: typical
+      peribuccal_lamellae: [present, absent]
+      peribuccal_papulae: six
+  apodibius:
+    name: Apodibius
+    rank: genus
+    records: 20
+    lineage: &isohypsibiidae {class: Eutardigrada, order: Parachela, superfamily: Isohypsibioidea, family: Isohypsibiidae}
+    sources: [bingemer2017, wargula2025, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: none
+      cephalic_papillae: absent
+      pharyngeal_tube: absent
+      ventral_lamina: present
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: absent
+      peribuccal_papulae: six
+      macroplacoids: two
+  doryphoribius:
+    name: Doryphoribius
+    rank: genus
+    records: 552
+    lineage: *isohypsibiidae
+    sources: [bingemer2017, gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: isohypsibius
+      legs_IV_claws_modified: absent
+      pharyngeal_tube: absent
+      macroplacoids: [two, three]
+      ventral_lamina: present
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: absent
+      peribuccal_papulae: six
+      eggs: smooth_in_exuvia
+      secondary_branches: normal
+      claw_branches: similar
+      aism_ridges: absent
+      claw_bases: straight
+  isohypsibius:
+    name: Isohypsibius
+    rank: genus
+    records: 379
+    lineage: *isohypsibiidae
+    sources: [bingemer2017, gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: isohypsibius
+      legs_IV_claws_modified: absent
+      pharyngeal_tube: absent
+      macroplacoids: [two, three]
+      microplacoid: [present, absent]
+      ventral_lamina: absent
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: absent
+      peribuccal_papulae: none
+      eggs: smooth_in_exuvia
+      secondary_branches: normal
+      gibbosities: none
+      claw_branches: shorter
+      external_claw: similar
+      aism_ridges: absent
+      claw_bases: straight
+  eremobiotus:
+    name: Eremobiotus
+    rank: genus
+    records: 27
+    lineage: *isohypsibiidae
+    sources: [bingemer2017, gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: asymmetric
+      cephalic_papillae: absent
+      claw_type: isohypsibius
+      legs_IV_claws_modified: present
+      pharyngeal_tube: absent
+      macroplacoids: two
+      microplacoid: absent
+      ventral_lamina: absent
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: absent
+      peribuccal_papulae: six
+      eggs: smooth_in_exuvia
+      secondary_branches: normal
+      claw_branches: shorter
+      aism_ridges: absent
+      claw_bases: straight
+
+  # --- Macrobiotoidea: Macrobiotidae
+  macrobiotus:
+    name: Macrobiotus
+    rank: genus
+    records: 9318
+    lineage: &macrobiotidae {class: Eutardigrada, order: Parachela, superfamily: Macrobiotoidea, family: Macrobiotidae}
+    sources: [bingemer2017, pilato2010, stec2021, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: symmetric
+      cephalic_papillae: absent
+      claw_type: macrobiotus
+      pharyngeal_tube: absent
+      buccal_tube_bend: absent
+      buccal_dorsal_wall: smooth
+      armature_ridges: single
+      macroplacoids: two
+      microplacoid: present
+      microplacoid_position: close
+      ventral_lamina: present
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: present
+      peribuccal_papulae: none
+      eggs: free_ornamented
+      cuticular_pores: [present, absent]
+      secondary_branches: normal
+  mesobiotus:
+    name: Mesobiotus
+    rank: genus
+    records: 3802
+    lineage: *macrobiotidae
+    sources: [bingemer2017, atherton2025, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: symmetric
+      cephalic_papillae: absent
+      claw_type: macrobiotus
+      pharyngeal_tube: absent
+      buccal_tube_bend: absent
+      buccal_dorsal_wall: smooth
+      armature_ridges: single
+      macroplacoids: three
+      microplacoid: present
+      microplacoid_position: close
+      ventral_lamina: present
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: present
+      peribuccal_papulae: none
+      eggs: free_ornamented
+      cuticular_pores: absent
+      secondary_branches: normal
+  paramacrobiotus:
+    name: Paramacrobiotus
+    rank: genus
+    records: 2564
+    lineage: *macrobiotidae
+    sources: [bingemer2017, pilato2010, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: symmetric
+      cephalic_papillae: absent
+      claw_type: macrobiotus
+      pharyngeal_tube: absent
+      buccal_tube_bend: absent
+      buccal_dorsal_wall: smooth
+      armature_ridges: single
+      macroplacoids: three
+      microplacoid: [present, absent]
+      microplacoid_position: far
+      furca: typical
+      peribuccal_lamellae: present
+      peribuccal_papulae: none
+      eggs: free_ornamented
+      cuticular_pores: absent
+      ventral_lamina: present
+      secondary_branches: normal
+  minibiotus:
+    name: Minibiotus
+    rank: genus
+    records: 3298
+    lineage: *macrobiotidae
+    sources: [bingemer2017, pilato2010, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: symmetric
+      cephalic_papillae: absent
+      claw_type: macrobiotus
+      pharyngeal_tube: absent
+      buccal_tube_bend: [present, absent]
+      buccal_dorsal_wall: smooth
+      armature_ridges: single
+      ventral_lamina: present
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: absent
+      peribuccal_papulae: ten
+      eggs: free_ornamented
+      macroplacoids: [two, three]
+      microplacoid: present
+      cuticular_pores: [present, absent]
+      secondary_branches: normal
+  famelobiotus:
+    name: Famelobiotus
+    rank: genus
+    records: 0
+    lineage: *macrobiotidae
+    sources: [pilato2010, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      cephalic_papillae: absent
+      claw_type: macrobiotus
+      pharyngeal_tube: absent
+      buccal_dorsal_wall: smooth
+      armature_ridges: double
+      furca: typical
+      secondary_branches: normal
+  xerobiotus:
+    name: Xerobiotus
+    rank: genus
+    records: 78
+    lineage: *macrobiotidae
+    sources: [bingemer2017, pilato2010, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: symmetric
+      cephalic_papillae: absent
+      claw_type: xerobiotus
+      pharyngeal_tube: absent
+      peribuccal_lamellae: present
+      macroplacoids: two
+      microplacoid: present
+      eggs: free_ornamented
+      secondary_branches: normal
+  pseudohexapodibius:
+    name: Pseudohexapodibius
+    rank: genus
+    records: 6
+    lineage: *macrobiotidae
+    sources: [pilato2010, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: legs_I_III
+      claw_kind: double
+      cephalic_papillae: absent
+      claw_type: xerobiotus
+      secondary_branches: normal
+  calcarobiotus:
+    name: Calcarobiotus
+    rank: genus
+    records: 171
+    lineage: *macrobiotidae
+    sources: [pilato2010, worms]
+    note: Discrepunguis, once its subgenus, has claws of the Macrobiotus type on legs IV
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      cephalic_papillae: absent
+      claw_type: calcarobiotus
+      accessory_points: normal
+      pharyngeal_tube: absent
+      peribuccal_lamellae: present
+      secondary_branches: normal
+      legs_IV_claws_modified: absent
+  schusterius:
+    name: Schusterius
+    rank: genus
+    records: 2
+    lineage: *macrobiotidae
+    sources: [pilato2010, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      cephalic_papillae: absent
+      claw_type: calcarobiotus
+      accessory_points: very_long
+      pharyngeal_tube: absent
+      peribuccal_lamellae: present
+      secondary_branches: normal
+  biserovus:
+    name: Biserovus
+    rank: genus
+    records: 14
+    lineage: *macrobiotidae
+    sources: [pilato2010, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      cephalic_papillae: absent
+      claw_type: biserovus
+      pharyngeal_tube: present
+      peribuccal_lamellae: present
+      secondary_branches: normal
+  minilentus:
+    name: Minilentus
+    rank: genus
+    records: 7
+    lineage: *macrobiotidae
+    sources: [pilato2010, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      cephalic_papillae: absent
+      claw_type: macrobiotus
+      pharyngeal_tube: present
+      furca: typical
+      peribuccal_lamellae: absent
+      peribuccal_papulae: [six, ten]
+      secondary_branches: normal
+  insuetifurca:
+    name: Insuetifurca
+    rank: genus
+    records: 4
+    lineage: *macrobiotidae
+    sources: [pilato2010, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      cephalic_papillae: absent
+      claw_type: macrobiotus
+      pharyngeal_tube: present
+      furca: insuetifurca
+      peribuccal_lamellae: present
+      secondary_branches: normal
+
+  # --- Macrobiotoidea: Richtersiusidae
+  richtersius:
+    name: Richtersius
+    rank: genus
+    records: 192
+    lineage: &richtersiusidae {class: Eutardigrada, order: Parachela, superfamily: Macrobiotoidea, family: Richtersiusidae}
+    sources: [pilato2010, stec2020, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      cephalic_papillae: absent
+      claw_type: macrobiotus
+      pharyngeal_tube: absent
+      buccal_dorsal_wall: hook
+      ventral_lamina: present
+      furca: not_swollen
+      macroplacoids: two
+      microplacoid: absent
+      eggs: free_ornamented
+      cuticular_pores: [present, absent]
+      secondary_branches: normal
+  adorybiotus:
+    name: Adorybiotus
+    rank: genus
+    records: 64
+    lineage: *richtersiusidae
+    sources: [pilato2010, stec2020, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      cephalic_papillae: absent
+      claw_type: macrobiotus
+      pharyngeal_tube: absent
+      buccal_dorsal_wall: ridge
+      ventral_lamina: present
+      furca: not_swollen
+      macroplacoids: two
+      microplacoid: present
+      microplacoid_position: close
+      eggs: free_ornamented
+      cuticular_pores: present
+      secondary_branches: normal
+
+  # --- Macrobiotoidea: Murrayidae
+  murrayon:
+    name: Murrayon
+    rank: genus
+    records: 375
+    lineage: &murrayidae {class: Eutardigrada, order: Parachela, superfamily: Macrobiotoidea, family: Murrayidae}
+    sources: [pilato2010, stec2020, guidetti2022, worms]
+    traits: &murrayidae_traits
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      claw_symmetry: symmetric
+      cephalic_papillae: absent
+      claw_type: murrayon
+      pharyngeal_tube: absent
+      ventral_lamina: present
+      peribuccal_lamellae: present
+      peribuccal_papulae: none
+      cuticular_pores: absent
+      secondary_branches: normal
+      epicuticular_pillars: small
+  dactylobiotus:
+    name: Dactylobiotus
+    rank: genus
+    records: 1706
+    lineage: *murrayidae
+    sources: [pilato2010, stec2020, camarda2025, worms]
+    traits:
+      <<: *murrayidae_traits
+      claw_type: dactylobiotus
+      macroplacoids: two
+      cuticular_pores: absent
+      eggs: free_ornamented
+      secondary_branches: normal
+  macroversum:
+    name: Macroversum
+    rank: genus
+    records: 0
+    lineage: *murrayidae
+    sources: [pilato2010, worms]
+    traits:
+      <<: *murrayidae_traits
+      claw_type: macroversum
+      secondary_branches: normal
+
+  # --- Macrobiotoidea: Necopinatidae
+  necopinatum:
+    name: Necopinatum
+    rank: genus
+    records: 0
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Macrobiotoidea, family: Necopinatidae}
+    sources: [bingemer2017, pilato2010, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: none
+      cephalic_papillae: absent
+      pharyngeal_tube: absent
+      ventral_lamina: absent
+      macroplacoids: two
+      microplacoid: absent
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: absent
+      eggs: smooth_in_exuvia
+
+  # --- Eutardigrada added from articles on single genera
+  austeruseus:
+    name: Austeruseus
+    rank: genus
+    records: 21
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Eohypsibioidea, family: Eohypsibiidae}
+    sources: [trygvadottir2011, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: eohypsibiidae
+      pharyngeal_tube: absent
+      buccal_tube_bend: absent
+      ventral_lamina: absent
+      peribuccal_lamellae: present
+      eggs: free_ornamented
+  acutuncus:
+    name: Acutuncus
+    rank: genus
+    records: 1003
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae}
+    note: eggs of the Antarctic species are laid freely, those of the European ones in the exuvia
+    sources: [vecchi2023, gasiorek2024b, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: mixibius
+      pharyngeal_tube: absent
+      buccal_tube_bend: present
+      aism_ridges: absent
+      macroplacoids: two
+      microplacoid: absent
+      ventral_lamina: absent
+      furca: typical
+      eggs: [free_ornamented, smooth_in_exuvia]
+      dark_body: absent
+      apophysis_knob: absent
+  mixibius:
+    name: Mixibius
+    rank: genus
+    records: 38
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae}
+    sources: [plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: mixibius
+      pharyngeal_tube: absent
+      macroplacoids: two
+      microplacoid: absent
+      ventral_lamina: absent
+      peribuccal_lamellae: absent
+      peribuccal_papulae: none
+  notahypsibius:
+    name: Notahypsibius
+    rank: genus
+    records: 228
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae}
+    note: >-
+      the small dot behind the placoids (septulum) can be taken for a microplacoid; it is not certain that the eggs
+      are always laid in the exuvia
+    sources: [plazi, gasiorek2024b, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: ramazzottius
+      pharyngeal_tube: absent
+      macroplacoids: two
+      microplacoid: [present, absent]
+      ventral_lamina: absent
+      eggs: [smooth_in_exuvia, free_ornamented]
+      dark_body: absent
+      apophysis_knob: absent
+  bindius:
+    name: Bindius
+    rank: genus
+    records: 0
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Itaquasconinae}
+    sources: [plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: hypsibius
+      pharyngeal_tube: present
+      ventral_lamina: absent
+      peribuccal_lamellae: absent
+      peribuccal_papulae: none
+      furca: typical
+  guidettion:
+    name: Guidettion
+    rank: genus
+    records: 157
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Itaquasconinae}
+    sources: [plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: hypsibius
+      pharyngeal_tube: present
+      pharyngeal_tube_length: longer
+      macroplacoids: [two, three]
+      microplacoid: absent
+      drop_thickening: absent
+      ventral_lamina: absent
+      stylet_supports: present
+      furca: typical
+  raribius:
+    name: Raribius
+    rank: genus
+    records: 15
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Itaquasconinae}
+    sources: [plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: hypsibius
+      pharyngeal_tube: present
+      macroplacoids: [none, one]
+      drop_thickening: absent
+      ventral_lamina: absent
+      stylet_supports: present
+  parascon:
+    name: Parascon
+    rank: genus
+    records: 0
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Itaquasconinae}
+    note: the hind part of the tube is rigid and has no spiral
+    sources: [plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: hypsibius
+      pharyngeal_tube: absent
+      macroplacoids: none
+      ventral_lamina: absent
+      stylet_supports: present
+      furca: not_swollen
+  meplitumen:
+    name: Meplitumen
+    rank: genus
+    records: 12
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Itaquasconinae}
+    sources: [lisi2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: hypsibius
+      pharyngeal_tube: present
+      spiral_start: before_supports
+      macroplacoids: two
+      microplacoid: absent
+      ventral_lamina: absent
+      stylet_supports: present
+      furca: not_swollen
+  hebesuncus:
+    name: Hebesuncus
+    rank: genus
+    records: 171
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Ramazzottiidae}
+    sources: [marley2011, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      pharyngeal_tube: present
+      drop_thickening: absent
+      macroplacoids: two
+      microplacoid: absent
+      ventral_lamina: absent
+      stylet_supports: present
+      eggs: free_ornamented
+  ramajendas:
+    name: Ramajendas
+    rank: genus
+    records: 48
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Ramazzottiidae}
+    note: claws like Hypsibius, the main branch of the external one extremely long
+    sources: [plazi, gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: [hypsibius, ramazzottius]
+      pharyngeal_tube: absent
+      aism_ridges: present
+      ventral_lamina: absent
+      claw_bases: straight
+  fractonotus:
+    name: Fractonotus
+    rank: genus
+    records: 48
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Microhypsibiidae}
+    sources: [plazi, gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      gibbosities: large_rounded
+      claw_symmetry: asymmetric
+      claw_type: isohypsibius
+      pharyngeal_tube: absent
+      macroplacoids: two
+      ventral_lamina: absent
+      eggs: smooth_in_exuvia
+      claw_bases: straight
+  dianea:
+    name: Dianea
+    rank: genus
+    records: 232
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Isohypsibioidea, family: Isohypsibiidae}
+    sources: [gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      gibbosities: small_pointed
+      claw_symmetry: asymmetric
+      claw_type: isohypsibius
+      claw_branches: shorter
+      external_claw: similar
+      pharyngeal_tube: absent
+      ventral_lamina: absent
+      peribuccal_lamellae: absent
+      claw_bases: straight
+  ursulinius:
+    name: Ursulinius
+    rank: genus
+    records: 100
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Isohypsibioidea}
+    sources: [gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      gibbosities: large_rounded
+      claw_symmetry: asymmetric
+      claw_type: isohypsibius
+      claw_branches: shorter
+      external_claw: similar
+      pharyngeal_tube: absent
+      ventral_lamina: absent
+      peribuccal_lamellae: absent
+      claw_bases: straight
+  dastychius:
+    name: Dastychius
+    rank: genus
+    records: 5
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Isohypsibioidea, family: Isohypsibiidae}
+    sources: [plazi, gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: isohypsibius
+      pharyngeal_tube: absent
+      aism_ridges: present
+      ventral_lamina: absent
+      peribuccal_lamellae: absent
+      furca: typical
+      eggs: smooth_in_exuvia
+      claw_bases: straight
+  vladimirobius:
+    name: Vladimirobius
+    rank: genus
+    records: 14
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Isohypsibioidea, family: Isohypsibiidae}
+    sources: [plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      gibbosities: none
+      claw_symmetry: asymmetric
+      claw_type: isohypsibius
+      external_claw: twice_longer
+      pharyngeal_tube: absent
+      macroplacoids: three
+      microplacoid: absent
+      ventral_lamina: absent
+      peribuccal_lamellae: absent
+      eggs: smooth_in_exuvia
+  weglarskobius:
+    name: Weglarskobius
+    rank: genus
+    records: 0
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Isohypsibioidea, family: Isohypsibiidae}
+    note: the first two macroplacoids lie so close that they can be taken for one
+    sources: [plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      gibbosities: none
+      claw_symmetry: asymmetric
+      claw_type: isohypsibius
+      external_claw: long_branch
+      pharyngeal_tube: absent
+      macroplacoids: [three, two]
+      microplacoid: present
+      ventral_lamina: absent
+      peribuccal_lamellae: absent
+  grevenius:
+    name: Grevenius
+    rank: genus
+    records: 639
+    lineage: {class: Eutardigrada, order: Parachela, family: Doryphoribiidae}
+    sources: [gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      gibbosities: none
+      claw_symmetry: asymmetric
+      claw_type: isohypsibius
+      claw_branches: similar
+      pharyngeal_tube: absent
+      ventral_lamina: absent
+      peribuccal_lamellae: absent
+      claw_bases: straight
+  thulinius:
+    name: Thulinius
+    rank: genus
+    records: 601
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Isohypsibioidea, family: Isohypsibiidae}
+    note: lives mostly in fresh water
+    sources: [gasiorek2019, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: isohypsibius
+      claw_branches: similar
+      pharyngeal_tube: absent
+      macroplacoids: three
+      ventral_lamina: absent
+      peribuccal_lamellae: present
+      lamellae_number: few
+      claw_bases: straight
+  paradiphascon:
+    name: Paradiphascon
+    rank: genus
+    records: 1
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Isohypsibioidea, family: Isohypsibiidae}
+    note: internal claws like Isohypsibius, external ones like Hypsibius with very broad bases
+    sources: [gasiorek2019, dastych1992, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: [isohypsibius, hypsibius]
+      pharyngeal_tube: present
+      ventral_lamina: absent
+      peribuccal_lamellae: present
+      macroplacoids: three
+      microplacoid: present
+      drop_thickening: present
+      pharyngeal_tube_length: shorter
+      eggs: smooth_in_exuvia
+  sisubiotus:
+    name: Sisubiotus
+    rank: genus
+    records: 58
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Macrobiotoidea, family: Macrobiotidae}
+    sources: [plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: symmetric
+      claw_type: macrobiotus
+      pharyngeal_tube: absent
+      macroplacoids: two
+      microplacoid: present
+      microplacoid_position: close
+      ventral_lamina: present
+      peribuccal_lamellae: present
+      cuticular_pores: absent
+      eggs: free_ornamented
+  tenuibiotus:
+    name: Tenuibiotus
+    rank: genus
+    records: 45
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Macrobiotoidea, family: Macrobiotidae}
+    sources: [stec2022, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: symmetric
+      claw_type: tenuibiotus
+      pharyngeal_tube: absent
+      macroplacoids: two
+      microplacoid: present
+      ventral_lamina: present
+      peribuccal_lamellae: present
+      cuticular_pores: absent
+      eggs: free_ornamented
+  crenubiotus:
+    name: Crenubiotus
+    rank: genus
+    records: 54
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Macrobiotoidea, family: Adorybiotidae}
+    sources: [stec2020, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: symmetric
+      claw_type: macrobiotus
+      pharyngeal_tube: absent
+      buccal_dorsal_wall: [smooth, ridge]
+      macroplacoids: two
+      microplacoid: present
+      ventral_lamina: present
+      peribuccal_lamellae: present
+      furca: typical
+      cuticular_pores: present
+      eggs: free_ornamented
+  diaforobiotus:
+    name: Diaforobiotus
+    rank: genus
+    records: 270
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Macrobiotoidea, family: Richtersiusidae}
+    note: one species, D. hyperonyx, has claws like Tenuibiotus
+    sources: [stec2020, stec2022, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_type: [macrobiotus, tenuibiotus]
+      pharyngeal_tube: absent
+      buccal_dorsal_wall: ridge
+      microplacoid: absent
+      ventral_lamina: present
+      peribuccal_lamellae: present
+      cuticular_pores: present
+      eggs: free_ornamented
+  paramurrayon:
+    name: Paramurrayon
+    rank: genus
+    records: 3
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Macrobiotoidea, family: Murrayidae}
+    sources: [guidetti2022, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: symmetric
+      claw_type: murrayon
+      epicuticular_pillars: large
+      pharyngeal_tube: absent
+      ventral_lamina: present
+      peribuccal_lamellae: present
+      cuticular_pores: absent
+
+  # --- rare Eutardigrada, several of them known only from glaciers
+  bergtrollus:
+    name: Bergtrollus
+    rank: genus
+    records: 0
+    lineage: *milnesiidae
+    note: >-
+      the buccal tube is long and flexible, but has no spiral thickening
+    sources: [dastych2011, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: present
+      snout: present
+      claw_type: milnesium
+      pharyngeal_tube: absent
+      macroplacoids: none
+      ventral_lamina: absent
+      stylet_supports: present
+      stylet_support_place: middle
+      peribuccal_lamellae: present
+      lamellae_number: few
+      cuticular_pores: absent
+  cryobiotus:
+    name: Cryobiotus
+    rank: genus
+    records: 22
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Hypsibiinae}
+    note: >-
+      lives on glaciers; claws short and stout, with wide, flat accessory points
+    sources: [dastych2019, gasiorek2024b, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: hypsibius
+      dark_body: present
+      pharyngeal_tube: absent
+      macroplacoids: two
+      microplacoid: absent
+      ventral_lamina: absent
+      stylet_supports: present
+      furca: typical
+      peribuccal_lamellae: absent
+      apophysis_knob: absent
+  borealibius:
+    name: Borealibius
+    rank: genus
+    records: 17
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Hypsibiinae}
+    sources: [gasiorek2024b, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: hypsibius
+      dark_body: absent
+      pharyngeal_tube: absent
+      macroplacoids: two
+      ventral_lamina: absent
+      apophysis_knob: present
+      eggs: smooth_in_exuvia
+  cryoconicus:
+    name: Cryoconicus
+    rank: genus
+    records: 9
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Ramazzottiidae}
+    note: >-
+      some authors doubt that it is separate from Ramazzottius
+    sources: [zawierucha2018, dey2023, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: ramazzottius
+      dark_body: present
+      pharyngeal_tube: absent
+      ventral_lamina: absent
+  kopakaius:
+    name: Kopakaius
+    rank: genus
+    records: 0
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae}
+    note: >-
+      lives on glaciers of New Zealand; claws like those of Cryobiotus
+    sources: [zawierucha2023, tumanov2023, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: hypsibius
+      dark_body: present
+      pharyngeal_tube: present
+      macroplacoids: none
+      drop_thickening: absent
+      ventral_lamina: absent
+  kararehius:
+    name: Kararehius
+    rank: genus
+    records: 1
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Diphasconinae}
+    note: >-
+      differs from Adropion mainly in its DNA, and in the lack of a septulum behind the placoids
+    sources: [zawierucha2023, tumanov2023, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: hypsibius
+      pharyngeal_tube: present
+      drop_thickening: absent
+      ventral_lamina: absent
+  insulobius:
+    name: Insulobius
+    rank: genus
+    records: 2
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Hypsibiidae, subfamily: Itaquasconinae}
+    note: >-
+      has traits of both Astatumen and Itaquascon
+    sources: [gasiorek2020c, tumanov2023, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: hypsibius
+      pharyngeal_tube: present
+      macroplacoids: [none, one]
+      drop_thickening: absent
+      ventral_lamina: absent
+      stylet_supports: absent
+  microhypsibius:
+    name: Microhypsibius
+    rank: genus
+    records: 84
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Microhypsibiidae}
+    note: >-
+      very small, mostly below 0.15 mm; the claws of a leg differ in shape but not in size
+    sources: [plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      gibbosities: none
+      pharyngeal_tube: absent
+      furca: typical
+      eggs: smooth_in_exuvia
+  thalerius:
+    name: Thalerius
+    rank: genus
+    records: 0
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Hypsibioidea, family: Ramazzottiidae}
+    note: >-
+      its family is not certain; traits of both Hypsibioidea and Isohypsibioidea
+    sources: [gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_bases: notched
+      pharyngeal_tube: absent
+      macroplacoids: three
+  discrepunguis:
+    name: Discrepunguis
+    rank: genus
+    records: 57
+    lineage: *macrobiotidae
+    note: >-
+      claws of the Calcarobiotus type on legs I-III and of the Macrobiotus type on legs IV
+    sources: [pilato2010, plazi, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_type: [calcarobiotus, macrobiotus]
+      legs_IV_claws_modified: present
+      accessory_points: normal
+      pharyngeal_tube: absent
+      ventral_lamina: present
+      stylet_supports: present
+      peribuccal_lamellae: present
+      lamellae_number: few
+      eggs: free_ornamented
+  pseudobiotus:
+    name: Pseudobiotus
+    rank: genus
+    records: 13
+    lineage: {class: Eutardigrada, order: Parachela, superfamily: Isohypsibioidea, family: Isohypsibiidae}
+    note: >-
+      lives in fresh water
+    sources: [gasiorek2019, worms]
+    traits:
+      dorsal_plates: absent
+      cephalic_cirri: absent
+      claws: all_legs
+      claw_kind: double
+      secondary_branches: normal
+      cephalic_papillae: absent
+      claw_symmetry: asymmetric
+      claw_type: isohypsibius
+      claw_branches: similar
+      claw_bases: straight
+      pharyngeal_tube: absent
+      ventral_lamina: absent
+      peribuccal_lamellae: present
+      lamellae_number: thirty
+
+  # --- Echiniscidae added later
+  zealandiscus:
+    name: Zealandiscus
+    rank: genus
+    records: 18
+    lineage: *echiniscidae
+    note: >-
+      one species, from New Zealand
+    sources: [kaczmarek2021, worms]
+    traits:
+      dorsal_plates: present
+      cephalic_cirri: present
+      claws: all_legs
+      claw_kind: simple
+      plate_sculpture: knobs_and_grains
+      third_median_plate: undivided
+      ventral_plates: few

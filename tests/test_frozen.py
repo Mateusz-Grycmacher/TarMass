@@ -24,4 +24,4 @@ def test_frozen_model_paths(monkeypatch, tmp_path):
     finally:
         monkeypatch.undo()
         importlib.reload(cfg)
-    assert not cfg.FROZEN and "src/keypoints_detector" in cfg.YOLO_MODEL_PATH
+    assert not cfg.FROZEN and "src/keypoints_detector" in cfg.YOLO_MODEL_PATH.replace("\\", "/")

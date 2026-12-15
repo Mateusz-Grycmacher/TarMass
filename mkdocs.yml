@@ -15,6 +15,7 @@ nav:
   - Installation: installation.md
   - Quick start: quick-start.md
   - Correcting the results: correcting.md
+  - Identifying the tardigrades: identifying.md
   - Models and options: models.md
   - Measurements: measurements.md
   - Reference: reference.md
@@ -55,7 +56,7 @@ plugins:
 extra:
   social:  # a plain link: repo_url would make each page ask the GitHub API, also offline in the app
     - icon: fontawesome/brands/github
-      link: https://github.com/Mateusz-Grycmacher/Tardigrada
+      link: https://github.com/Mateusz-Grycmacher/TarMass
       name: TarMass on GitHub
   generator: false
 

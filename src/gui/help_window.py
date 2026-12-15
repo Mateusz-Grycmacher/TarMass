@@ -6,7 +6,7 @@ from PyQt5.QtCore import QUrl
 from PyQt5.QtWebEngineWidgets import QWebEngineView
 from PyQt5.QtWidgets import QMainWindow
 
-ONLINE = "https://github.com/Mateusz-Grycmacher/Tardigrada/blob/main/docs/manual/"
+ONLINE = "https://github.com/Mateusz-Grycmacher/TarMass/blob/main/docs/manual/"
 
 
 def manual_dirs(repo_root):

@@ -7,10 +7,21 @@ measurement. The changes are saved to the `json` file of the photo in the result
 
 ## Opening the photos
 
-- Double-click a photo in the **Photos** list on the right to open it. **Previous** and **Next** move between the photos.
+- Double-click a photo in the **Photos** list on the right to open it. The arrow buttons (**Previous photo**, **Next photo**) move between the photos.
 - Zoom in and out with **Ctrl + mouse wheel**.
 - With **Autosave** on, the changes are saved when another photo is opened; otherwise use **Save**, **Ctrl+S** or
-  **File > Save**.
+  **File > Save**. A photo that was only looked at is not written.
+- Tick **Reviewed** under the list when the photo is checked, also if nothing had to be corrected.
+
+## Detecting again
+
+When some photos have corrections, an identification or the *Reviewed* mark, **1. Detect tardigrades** asks what to do:
+
+- **Keep corrections** detects only the other photos;
+- **Detect again** replaces them too, after a copy of their `json` files to `backup/<date and time>` in the results
+  folder. To go back, copy the files from there to the results folder.
+
+The `json` files of version 1.2.0 and older do not say whether they were corrected, so they may be listed as well.
 
 ## What to check
 
@@ -22,7 +33,7 @@ measurement. The changes are saved to the `json` file of the photo in the result
   the third pair of legs (see [Glossary](glossary.md)).
 - **The class**: *Eutardigrada* or *Heterotardigrada*; it selects the biomass equation.
 - With *YOLO26 + HRNet* or *YOLO26 + DINOv2* and *Skeleton prior*, a skeleton that breaks the usual geometry of a tardigrade is marked
-  `"suspect": true` in the `json` file of the photo: check those first.
+  `"suspect": true` in the `json` file of the photo: check those first. Moving its keypoints removes the mark.
 
 ## Editing the objects
 
@@ -34,6 +45,8 @@ measurement. The changes are saved to the `json` file of the photo in the result
   first corner of the rectangle, move the mouse and click again to place the second corner. The 7 keypoints are placed
   in the rectangle; drag them to the body.
 - **Delete** a tardigrade: click its rectangle, label or a keypoint and press **Delete** (or the **Delete** key).
+- **Identify** a tardigrade: click it and press **Identify**; it opens in the **Identification** bookmark
+  (see [Identifying the tardigrades](identifying.md)).
 
 ## The scale
 
